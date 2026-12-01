@@ -8,12 +8,12 @@ import { createLocalStorageBackend } from '@/platform/web/localStorageBackend';
 import { createRenderer } from '@/render/createRenderer';
 import { fitToScreen } from '@/render/layout';
 import { createSaveSlot, type SaveSlot } from '@/save/saveSlot';
-import type { UiActions } from '@/ui/store';
+import type { Aim, UiActions } from '@/ui/store';
 import { listenToCombatPointer, type CombatInput } from './combatInput';
 import { createCombatSession, type CombatSession } from './combatSession';
 import { applyLoopAction } from './loopControls';
 import { loadSettings, SETTINGS_SLOT, type Settings } from './settings';
-import { publishCombat, publishLoopState, publishSelection } from './uiBridge';
+import { publishAim, publishCombat, publishLoopState } from './uiBridge';
 
 export interface Game {
   app: Application;
@@ -24,19 +24,31 @@ export interface Game {
   combat: CombatSession;
   audio: AudioService;
   settingsSlot: SaveSlot<Partial<Settings>>;
-  /** Tower chosen in the build bar. */
-  selected: string | null;
+  /** What a left click on the map will do. */
+  aim: Aim | null;
   /** Single entry point for key actions, whatever their source (keyboard, debug panel). */
   dispatch: (action: Action) => void;
 }
 
-function select(game: Game, towerId: string | null): void {
-  game.selected = towerId;
-  publishSelection(towerId);
+function setAim(game: Game, aim: Aim | null): void {
+  game.aim = aim;
+  publishAim(aim);
+}
+
+const SPELL_SLOTS: Partial<Record<Action, number>> = { spell1: 0, spell2: 1, spell3: 2, spell4: 3 };
+
+/** A spell key aims the spell of its slot, or puts it down when it is already aimed. */
+function aimSpell(game: Game, slot: number): void {
+  const spell = game.combat.world.setup.spells[slot];
+  if (!spell) return;
+  const aimed = game.aim?.kind === 'spell' && game.aim.id === spell.id;
+  setAim(game, aimed ? null : { kind: 'spell', id: spell.id });
 }
 
 function handleAction(game: Game, action: Action): void {
-  if (action === 'cancel') select(game, null);
+  const slot = SPELL_SLOTS[action];
+  if (slot !== undefined) aimSpell(game, slot);
+  else if (action === 'cancel') setAim(game, null);
   else applyLoopAction(game.loop, action);
   publishLoopState(game.loop);
   game.audio.playSfx('uiChime');
@@ -53,8 +65,8 @@ export function createUiActions(game: Game): UiActions {
     callWave: () => {
       game.combat.command({ type: 'callWave' }, game.loop.paused);
     },
-    select: (towerId) => {
-      select(game, towerId);
+    aim: (aim) => {
+      setAim(game, aim);
     },
     retry: () => {
       restart(game);
@@ -87,7 +99,7 @@ export async function startGame(host: HTMLElement): Promise<Game> {
     combat: createCombatSession(ACT1_COMBAT, root),
     audio,
     settingsSlot,
-    selected: null,
+    aim: null,
     dispatch: (action) => {
       handleAction(game, action);
     },

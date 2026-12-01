@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACT1_COMBAT } from '@/content/combat';
-import { CREATURE_VISUALS, TOWER_VISUALS } from './visuals';
+import { hasProjectileVisual } from './projectileView';
+import { AVATAR_VISUALS, CREATURE_VISUALS, TOWER_VISUALS } from './visuals';
 
 /** Content validation, rendering side (GDD §14.6): every tower and enemy has its visual recipe. */
 describe('visuals', () => {
@@ -10,6 +11,16 @@ describe('visuals', () => {
     }
     for (const enemy of Object.values(ACT1_COMBAT.enemies)) {
       expect(CREATURE_VISUALS[enemy.visual], enemy.id).toBeDefined();
+    }
+    expect(AVATAR_VISUALS[ACT1_COMBAT.avatar.visual]).toBeDefined();
+  });
+
+  it('draw every projectile the content fires', () => {
+    const shooters = [...Object.values(ACT1_COMBAT.towers), ACT1_COMBAT.avatar];
+    for (const shooter of shooters) {
+      if ('projectile' in shooter) {
+        expect(hasProjectileVisual(shooter.projectile.visual), shooter.id).toBe(true);
+      }
     }
   });
 });

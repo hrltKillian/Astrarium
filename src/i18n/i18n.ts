@@ -25,7 +25,7 @@ export function isMessageKey(key: string): key is MessageKey {
 }
 
 /** Key of a content item's name, e.g. `tower.penitent_lantern.name` (checked by the content tests). */
-export function nameKey(kind: 'tower', id: string): MessageKey {
+export function nameKey(kind: 'tower' | 'spell', id: string): MessageKey {
   const key = `${kind}.${id}.name`;
   if (!isMessageKey(key)) throw new Error(`Missing text for "${key}"`);
   return key;

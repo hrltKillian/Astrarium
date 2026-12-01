@@ -1,0 +1,46 @@
+import { nameKey, t } from '@/i18n/i18n';
+import { combatView, type UiActions } from '../store';
+import { AimButton } from './AimButton';
+import styles from './hud.module.css';
+
+/** Mana and the spells of the Grimoire, in slot order (GDD §4.6, §13). */
+function ManaGauge() {
+  const mana = combatView.mana.value;
+  const max = combatView.manaMax.value;
+  const fill = max > 0 ? (mana / max) * 100 : 0;
+  return (
+    <div class={styles.mana}>
+      <span>{t('hud.mana', { mana, max })}</span>
+      <div class={styles.manaBar}>
+        <div class={styles.manaFill} style={{ width: `${String(fill)}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export function SpellPanel({ actions }: { actions: UiActions }) {
+  const mana = combatView.mana.value;
+  const cooldowns = combatView.spellCooldowns.value;
+  return (
+    <aside class={`${styles.panel} ${styles.spellPanel}`}>
+      <ManaGauge />
+      {combatView.spellOptions.value.map((option, slot) => {
+        const cooldown = cooldowns[slot] ?? 0;
+        const detail =
+          cooldown > 0
+            ? t('hud.cooldown', { seconds: cooldown })
+            : t('hud.manaCost', { cost: option.cost });
+        return (
+          <AimButton
+            key={option.id}
+            aim={{ kind: 'spell', id: option.id }}
+            label={t(nameKey('spell', option.id))}
+            detail={detail}
+            unavailable={cooldown > 0 || option.cost > mana}
+            actions={actions}
+          />
+        );
+      })}
+    </aside>
+  );
+}

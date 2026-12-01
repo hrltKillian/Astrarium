@@ -53,12 +53,15 @@ export function toScreen(position: Point): Point {
   return { x: MAP_AREA.x + position.x * TILE_SIZE, y: MAP_AREA.y + position.y * TILE_SIZE };
 }
 
+/** Converts logical pixels back into a simulation position (tile units). */
+export function toSimulation(point: Point): Point {
+  return { x: (point.x - MAP_AREA.x) / TILE_SIZE, y: (point.y - MAP_AREA.y) / TILE_SIZE };
+}
+
 /** Tile under a point given in logical pixels. */
 export function toTile(point: Point): Tile {
-  return [
-    Math.floor((point.x - MAP_AREA.x) / TILE_SIZE),
-    Math.floor((point.y - MAP_AREA.y) / TILE_SIZE),
-  ];
+  const position = toSimulation(point);
+  return [Math.floor(position.x), Math.floor(position.y)];
 }
 
 /** Centre of a tile, in logical pixels. */

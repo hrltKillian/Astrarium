@@ -27,6 +27,11 @@ export const SCHOOL_COLORS = {
 
 export type SchoolId = keyof typeof SCHOOL_COLORS;
 
+/** Colour of a school's magic; schoolless magic (the avatar, some spells) shines with starlight. */
+export function magicColor(school?: SchoolId): number {
+  return school ? SCHOOL_COLORS[school] : PALETTE.starlight;
+}
+
 export const RARITY_COLORS = {
   common: PALETTE.silver,
   rare: 0x5aa9ff,

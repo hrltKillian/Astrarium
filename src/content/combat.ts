@@ -1,6 +1,8 @@
 import type { CombatSetup } from '@/sim/definitions';
+import { astromancer } from './avatars';
 import { ENEMIES } from './enemies';
 import { act1Trail } from './sanctuaries';
+import { SPELLS } from './spells';
 import { TOWERS } from './towers';
 import { ACT1_WAVES } from './waves';
 
@@ -10,6 +12,8 @@ export const ACT1_COMBAT: CombatSetup = {
   towers: TOWERS,
   enemies: ENEMIES,
   waves: ACT1_WAVES,
+  avatar: astromancer,
+  spells: SPELLS,
   rules: {
     startingGlimmer: 150,
     coreHp: 30,
@@ -17,5 +21,6 @@ export const ACT1_COMBAT: CombatSetup = {
     earlyCallPerSecond: 1,
     firstCountdown: 10,
     betweenWaves: 8,
+    mana: { max: 100, start: 50, perSecond: 2, perKill: 1 },
   },
 };

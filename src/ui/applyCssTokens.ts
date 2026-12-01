@@ -15,4 +15,5 @@ export function applyCssTokens(root: HTMLElement): void {
   root.style.setProperty('--hud-top-height', percent(HUD_ZONES.top.height, LOGICAL_HEIGHT));
   root.style.setProperty('--hud-bottom-height', percent(HUD_ZONES.bottom.height, LOGICAL_HEIGHT));
   root.style.setProperty('--hud-bottom-width', percent(HUD_ZONES.bottom.width, LOGICAL_WIDTH));
+  root.style.setProperty('--hud-right-width', percent(HUD_ZONES.right.width, LOGICAL_WIDTH));
 }

@@ -604,7 +604,7 @@ Tout est généré en code, sans aucun fichier image.
 - **Accessibilité :** option de réduction des flashs, tremblement d'écran désactivable, rareté lisible sans les couleurs (nombre de sceaux, formes).
 - **Outillage :** une **galerie visuelle** de développement, `/tools/gallery/` avec `npm run dev`, hors du build de prod. Elle a deux vues :
   - **En jeu (taille réelle)** : le vrai combat (simulation et scène du jeu) sur le sanctuaire de l'acte 1, avec les zones du HUD. Des tours sont posées d'office, à tous les stades et rangs, en ligne, en colonne et en bloc 2×2 pour juger leurs chevauchements ; les vagues s'enchaînent en boucle ;
-  - **Atelier** : tous les états d'une recette, avec zoom (`?view=atelier&zoom=4`).
+  - **Atelier** : tous les états d'une recette (tours, puis chaque Creux et l'avatar), avec zoom (`?view=atelier&zoom=4`).
 
   Des réglages permettent de faire varier la graine, la vitesse du combat (×1 à ×3), le HUD et le mouvement des emblèmes ★3.
 
@@ -697,11 +697,13 @@ src/
   main.ts       # point d'entrée : jetons CSS, jeu, interface, outils de dev
   app/          # game (câblage, boucle de frame), combatSession (monde + scène d'un combat), combatInput (souris → commandes),
                 # settings, loopControls, uiBridge (état → signals) ; plus tard : GameFlow (machine à états)
-  core/         # PUR : rng, fixedLoop, tokens, vec2, polyline, intercept (visée anticipée), dispatch (tables de handlers typées) ;
+  core/         # PUR : rng, fixedLoop, tokens, vec2, polyline, intercept (visée anticipée), dispatch (tables de handlers typées), gridPath (A* sur la grille) ;
                 # plus tard : TypedEmitter, Pool, ids
   sim/          # PUR et DÉTERMINISTE : world, grid, definitions (types du contenu), commands, fxEvents, hash,
-                # spawn, queries (ciblage), damage, actions (damage, applyStatus), statuses (brûlure, ralenti) ;
-                # systems/ : waves, movement (archétypes marcheur, volant), leaks, building, towers, projectiles ;
+                # spawn, queries (ciblage), damage (et mana des kills), actions (damage, applyStatus, zone), statuses (brûlure, ralenti),
+                # cooldown (rythme d'attaque partagé par tours et avatar) ;
+                # systems/ : waves, movement (archétypes marcheur, volant), leaks, building, towers, projectiles,
+                # avatar (déplacement A*, tir partagé avec le Tireur), spells (mana, temps de recharge, sorts de zone) ;
                 # archetypes/towers/ : shooter, chain, pulse ; à venir en P1-P2 :
     systems/    # spawn, movement, targeting, towerAttack, projectiles, status, avatar, spells, waves, economy, leak
     archetypes/
@@ -713,10 +715,10 @@ src/
     spatial/    # UniformGrid (le chemin, lui, utilise core/polyline)
   run/          # (P3) RunState, constellationGen, nodes, sanctuary, terrainMods, sigils, corruption, reliquaries+pity, merchant, prophecy, grimoire
   meta/         # (P8) profile, talents, unlocks, storyFlags, codex, circles, daily
-  content/      # PUR, données seules : enemies, towers, sanctuaries, waves, combat (P1) ; plus tard : towers/ spells/ relics/ statuses/ characters/ events/ dialogues/
+  content/      # PUR, données seules : enemies, towers, avatars, spells, sanctuaries, waves, combat (P1) ; plus tard : towers/ spells/ relics/ statuses/ characters/ events/ dialogues/
   render/       # createRenderer, layout (1920×1080, cases de 64 px, HUD, placement au sol), atlasBackground, constellationPath,
                 # towerView (corps + lumières), towerHalo (halo de rang animé), creatureView (Creux animés),
-                # projectileView, visuals (id de visuel du contenu → recette), effects (halo, flammes), flicker ;
+                # avatarView, projectileView, visuals (id de visuel du contenu → recette), effects (halo, flammes), flicker ;
                 # plus tard : layers, shaders/, filters/
     combat/     # combatScene (assemblage, FxEvent → effets), sanctuaryGround (terrain, chemin, Brèche, Cœur),
                 # entityViews + viewPool (une vue par entité simulée, interpolée), combatFx (éclats, chaînes, ondes), inkTrail
@@ -724,12 +726,12 @@ src/
                 # towerFrame (socle, lumières), towerRank (métal, halo, étoiles de rang), inkCreature,
                 # motifs, stainedGlass, emblems, voronoi, noise, geometry
       recipes/  # towers/ (penitentLantern, penitentLanternHead, penitentLanternShape ; greyboxTower, provisoire jusqu'en P7),
-                # enemies/ (prowler, colossus, inkCrow), fx
-  ui/           # Preact : App, hud/ (TopBar, BuildBar, Toast, OutcomeOverlay, LoopIndicator), store (signals, UiActions),
+                # enemies/ (prowler, colossus, inkCrow), avatars/ (astromancer, provisoire jusqu'en P4), fx
+  ui/           # Preact : App, hud/ (TopBar, BuildBar, SpellPanel, AimButton, Toast, OutcomeOverlay, LoopIndicator), store (signals, UiActions),
                 # applyCssTokens (jetons et zones du HUD en variables CSS), styles/ ; plus tard : screens/, components/, tooltips/
   audio/        # audioService, sfx (recettes) ; plus tard : music/ (moteur génératif), AudioDirector
   i18n/         # i18n.ts (t(), nombres via Intl), locales/en.json (fr plus tard) ; plus tard : pluriels, markup, pseudo-locale
-  input/        # bindings (actions ↔ touches physiques), keyboard (écoute du clavier) ; plus tard : contextes par écran
+  input/        # bindings (actions ↔ touches physiques : pause, vitesses, Échap, sorts Q W E R), keyboard (écoute du clavier) ; plus tard : contextes par écran
   save/         # saveSlot (enveloppe versionnée, migrations, copie de secours)
   platform/     # storage (interface + mémoire), web/localStorageBackend ; electron/ plus tard
   dev/          # debugPanel (DEV uniquement, import dynamique) ; plus tard : overlay de perf, replay

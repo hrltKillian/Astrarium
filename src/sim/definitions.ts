@@ -55,6 +55,13 @@ export interface CombatRules {
   /** Seconds before the first wave, then between two waves. */
   readonly firstCountdown: number;
   readonly betweenWaves: number;
+  /** Mana for the spells (GDD §4.2): passive regeneration and a little per kill. */
+  readonly mana: {
+    readonly max: number;
+    readonly start: number;
+    readonly perSecond: number;
+    readonly perKill: number;
+  };
 }
 
 /** Lasting effects on enemies (GDD §4.5). */
@@ -94,16 +101,22 @@ export interface ChainDef {
   readonly falloff: number;
 }
 
-interface TowerBase {
-  readonly id: string;
-  readonly school: SchoolId;
-  /** Glimmer. */
-  readonly cost: number;
-  /** Tiles, measured from the tile centre (GDD §4.4). */
+/** What fires projectiles: towers of the shooter archetype and the avatar (GDD §4.7). */
+export interface Weapon {
+  /** Tiles, measured from the shooter's position (a tower's tile centre, GDD §4.4). */
   readonly range: number;
   /** Seconds between two attacks. */
   readonly cooldown: number;
   readonly onHit: readonly Action[];
+  /** Schoolless magic (the avatar, some spells) shines with starlight. */
+  readonly school?: SchoolId;
+}
+
+interface TowerBase extends Weapon {
+  readonly id: string;
+  readonly school: SchoolId;
+  /** Glimmer. */
+  readonly cost: number;
   readonly visual: string;
 }
 
@@ -115,11 +128,36 @@ export type TowerDef =
 
 export type TowerArchetype = TowerDef['archetype'];
 
+/** The Astromancer on the map (GDD §4.7): walks where it is sent and shoots weakly on its own. */
+export interface AvatarDef extends Weapon {
+  readonly id: string;
+  /** Tiles per second. */
+  readonly speed: number;
+  readonly projectile: ProjectileDef;
+  readonly visual: string;
+}
+
+/** A spell (GDD §4.6): paid in mana, aimed at a point, affects every enemy around it. */
+export interface SpellDef {
+  readonly id: string;
+  readonly school?: SchoolId;
+  /** Mana. */
+  readonly cost: number;
+  /** Seconds before it can be cast again. */
+  readonly cooldown: number;
+  /** Tiles around the aimed point. */
+  readonly radius: number;
+  readonly actions: readonly Action[];
+}
+
 export interface CombatSetup {
   readonly sanctuary: SanctuaryDef;
   readonly towers: Readonly<Record<string, TowerDef>>;
   readonly enemies: Readonly<Record<string, EnemyDef>>;
   readonly waves: readonly WaveDef[];
+  readonly avatar: AvatarDef;
+  /** The spells of the Grimoire, in slot order (GDD §4.6). */
+  readonly spells: readonly SpellDef[];
   readonly rules: CombatRules;
 }
 
@@ -128,5 +166,13 @@ export function defineEnemy(def: EnemyDef): EnemyDef {
 }
 
 export function defineTower<T extends TowerDef>(def: T): T {
+  return def;
+}
+
+export function defineAvatar(def: AvatarDef): AvatarDef {
+  return def;
+}
+
+export function defineSpell(def: SpellDef): SpellDef {
   return def;
 }

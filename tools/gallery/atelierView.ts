@@ -1,14 +1,16 @@
 import { Container, Graphics, Text, type Ticker } from 'pixi.js';
 import { PALETTE, SERIF_FONT } from '@/core/tokens';
-import { prowler } from '@/render/art/recipes/enemies/prowler';
 import { penitentLantern } from '@/render/art/recipes/towers/penitentLantern';
 import { RANKS, TOWER_STAGES } from '@/render/art/towerFrame';
 import { drawAtlas } from '@/render/atlasBackground';
+import { astromancer } from '@/render/art/recipes/avatars/astromancer';
+import { createAvatarView } from '@/render/avatarView';
 import { createCreatureView } from '@/render/creatureView';
 import { createTowerView, type TowerView } from '@/render/towerView';
+import { CREATURE_VISUALS } from '@/render/visuals';
 import { haloMotion, type GallerySettings, type GalleryView, type MountView } from './settings';
 
-/** Atelier: every state of the spike tower, then animated creatures, zoomable. */
+/** Atelier: every state of the spike tower, then the animated creatures and the avatar, zoomable. */
 const MARGIN = 48;
 const CELL = { width: 112, height: 150 };
 const HEADER = 24;
@@ -43,15 +45,19 @@ function buildTowerGrid(settings: GallerySettings, towers: TowerView[]): Contain
   return grid;
 }
 
-function buildEnemyRow(settings: GallerySettings): Container {
+function buildCreatureRow(settings: GallerySettings): Container {
   const row = new Container();
-  for (let i = 0; i < 4; i++) {
-    const { view: creature } = createCreatureView(prowler, { seed: settings.seed + i, scale: 1 });
+  Object.values(CREATURE_VISUALS).forEach((visual, index) => {
+    const { view: creature } = createCreatureView(visual, { seed: settings.seed, scale: 1 });
     if (settings.animate) creature.play();
-    creature.position.set((i + 0.5) * ENEMY_SPACING, 64);
-    row.addChild(creature);
-  }
-  row.addChild(label(prowler.id, { x: 2 * ENEMY_SPACING, y: 76 }));
+    creature.position.set((index + 0.5) * ENEMY_SPACING, 64);
+    row.addChild(creature, label(visual.id, { x: (index + 0.5) * ENEMY_SPACING, y: 76 }));
+  });
+  const avatar = createAvatarView(astromancer);
+  const x = (Object.keys(CREATURE_VISUALS).length + 0.5) * ENEMY_SPACING;
+  avatar.view.position.set(x, 64);
+  avatar.update(0, { x: 0, y: 0 });
+  row.addChild(avatar.view, label(astromancer.id, { x, y: 76 }));
   return row;
 }
 
@@ -59,7 +65,7 @@ export const mountAtelier: MountView = (app, settings): GalleryView => {
   const content = new Container();
   const towers: TowerView[] = [];
   const grid = buildTowerGrid(settings, towers);
-  const enemies = buildEnemyRow(settings);
+  const enemies = buildCreatureRow(settings);
   enemies.position.set(0, grid.height + 24);
   content.addChild(grid, enemies);
   content.scale.set(settings.zoom);

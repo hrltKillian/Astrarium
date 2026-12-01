@@ -66,15 +66,46 @@
   box-sizing: border-box;
 }
 
-.buildOption {
+.option {
   display: flex;
   flex-direction: column;
   gap: 0.2em;
   min-width: 12em;
 }
 
-.buildOption[data-unaffordable='true'] {
+.option[data-unavailable='true'] {
   opacity: 0.45;
+}
+
+.spellPanel {
+  position: absolute;
+  right: 0;
+  top: var(--hud-top-height);
+  bottom: 0;
+  width: var(--hud-right-width);
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  padding: 1.5em;
+  box-sizing: border-box;
+}
+
+.mana {
+  display: grid;
+  gap: 0.4em;
+  letter-spacing: 0.1em;
+}
+
+.manaBar {
+  height: 0.5em;
+  border: 1px solid color-mix(in srgb, var(--palette-gold) 55%, transparent);
+}
+
+.manaFill {
+  height: 100%;
+  background: var(--palette-starlight);
+  box-shadow: 0 0 0.6em color-mix(in srgb, var(--palette-starlight) 60%, transparent);
+  transition: width 150ms linear;
 }
 
 .toast {

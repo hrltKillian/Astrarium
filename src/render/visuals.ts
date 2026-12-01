@@ -1,4 +1,5 @@
 import type { CreatureVisual } from './art/inkCreature';
+import { astromancer, type AvatarVisual } from './art/recipes/avatars/astromancer';
 import { colossus } from './art/recipes/enemies/colossus';
 import { inkCrow } from './art/recipes/enemies/inkCrow';
 import { prowler } from './art/recipes/enemies/prowler';
@@ -18,6 +19,8 @@ export const TOWER_VISUALS = byId<TowerVisual>([
 ]);
 
 export const CREATURE_VISUALS = byId<CreatureVisual>([prowler, colossus, inkCrow]);
+
+export const AVATAR_VISUALS = byId<AvatarVisual>([astromancer]);
 
 export function visualFor<T>(visuals: Readonly<Record<string, T>>, id: string): T {
   const visual = visuals[id];

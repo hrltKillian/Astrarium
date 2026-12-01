@@ -1,10 +1,11 @@
 import { Container, Graphics } from 'pixi.js';
 import { dispatch, type Handlers } from '@/core/dispatch';
-import { PALETTE, SCHOOL_COLORS } from '@/core/tokens';
+import { magicColor, PALETTE, SCHOOL_COLORS } from '@/core/tokens';
+import type { Point } from '@/core/vec2';
 import type { FxEvent } from '@/sim/fxEvents';
 import type { Tile } from '@/sim/grid';
 import type { Tower, World } from '@/sim/world';
-import { TILE_SIZE, tileCenter, toScreen } from '../layout';
+import { TILE_SIZE, toScreen } from '../layout';
 import { createCombatFx, type CombatFx } from './combatFx';
 import { createEntityViews, type EntityViewOptions, type EntityViews } from './entityViews';
 import { createInkTrail } from './inkTrail';
@@ -14,11 +15,15 @@ import { buildSanctuaryGround } from './sanctuaryGround';
  * The combat on screen: it only reads the world and its events (GDD §14.1). Layers, back to
  * front: ground, ink trail, placement preview, entities (sorted by depth), effects.
  */
-export interface PlacementPreview {
-  tile: Tile;
+/** What the pointer is about to do: build on a tile (square and range) or cast around a point. */
+export interface AimPreview {
+  /** Tile units. */
+  center: Point;
   /** Tiles. */
-  range: number;
+  radius: number;
   valid: boolean;
+  /** Present when aiming at a whole tile, to build. */
+  tile?: Tile;
 }
 
 export interface CombatFrame {
@@ -34,7 +39,7 @@ export interface CombatScene {
   handleFx(world: World): void;
   render(world: World, frame: CombatFrame): void;
   /** Cheap to call every frame: the preview is only redrawn when it changes. */
-  setPreview(preview: PlacementPreview | null): void;
+  setPreview(preview: AimPreview | null): void;
 }
 
 interface FxContext {
@@ -55,13 +60,19 @@ function attackFrom(context: FxContext, id: number): Tower | undefined {
 
 const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
   shot: (event, context) => {
-    attackFrom(context, event.towerId);
+    attackFrom(context, event.sourceId);
   },
   hit: (event, { fx }) => {
-    fx.flash(toScreen(event.at), 16, SCHOOL_COLORS[event.school]);
+    fx.flash(toScreen(event.at), 16, magicColor(event.school));
   },
   fizzle: (event, { fx }) => {
-    fx.flash(toScreen(event.at), 7, SCHOOL_COLORS[event.school]);
+    fx.flash(toScreen(event.at), 7, magicColor(event.school));
+  },
+  spell: (event, { fx }) => {
+    const at = toScreen(event.at);
+    const radius = event.radius * TILE_SIZE;
+    fx.flash(at, radius * 0.8, magicColor(event.school));
+    fx.pulse(at, radius, magicColor(event.school));
   },
   death: (event, { fx }) => {
     fx.flash(toScreen(event.at), 14, PALETTE.inkRim);
@@ -88,14 +99,17 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
   },
 };
 
-function drawPreview(graphics: Graphics, preview: PlacementPreview | null): void {
+function drawPreview(graphics: Graphics, preview: AimPreview | null): void {
   graphics.clear();
   if (!preview) return;
-  const center = tileCenter(...preview.tile);
+  const center = toScreen(preview.center);
   const color = preview.valid ? PALETTE.gold : PALETTE.alarm;
-  graphics.rect(center.x - TILE_SIZE / 2, center.y - TILE_SIZE / 2, TILE_SIZE, TILE_SIZE);
-  graphics.fill({ color, alpha: 0.15 }).stroke({ width: 1.5, color, alpha: 0.8 });
-  graphics.circle(center.x, center.y, preview.range * TILE_SIZE).fill({ color, alpha: 0.05 });
+  if (preview.tile) {
+    const corner = toScreen({ x: preview.tile[0], y: preview.tile[1] });
+    graphics.rect(corner.x, corner.y, TILE_SIZE, TILE_SIZE);
+    graphics.fill({ color, alpha: 0.15 }).stroke({ width: 1.5, color, alpha: 0.8 });
+  }
+  graphics.circle(center.x, center.y, preview.radius * TILE_SIZE).fill({ color, alpha: 0.05 });
   graphics.stroke({ width: 1, color, alpha: 0.5 });
 }
 
