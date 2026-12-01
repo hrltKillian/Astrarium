@@ -22,7 +22,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      # Electron is only run locally (npm run smoke:electron): CI skips its binary.
       - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       # Single source of truth for the checks: the `check` script in package.json.
       - run: npm run check
       - uses: actions/upload-artifact@v7

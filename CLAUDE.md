@@ -14,6 +14,8 @@ Tower defense roguelite (navigateur desktop, puis Electron/Steam). Conception co
 - `npm run check` : équivalent local du job CI `check` (typecheck, lint, jscpd, tests, build)
 - `npm run test:watch` : tests en continu
 - `npm run format` : formatage Prettier
+- `npm run sim -- --nights 10` : joue des Nuits entières en headless avec le pilote automatique
+- `npm run smoke:electron` : build puis vérification que le jeu démarre dans Electron
 - `npm run deploy:itch` : build et envoi manuel sur itch.io (`ITCH_TARGET=<user>/astrarium`, butler connecté en local)
 
 ## Règles de travail

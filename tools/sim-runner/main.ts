@@ -3,12 +3,15 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { ACT1_COMBAT } from '@/content/combat';
 import type { ScriptedCommand } from '@/sim/headless';
+import { playNight } from './night';
 import { playAndReport, toCsv } from './report';
 
 /**
  * Headless balancing runner (GDD §14.12):
  *   npm run sim -- --build tools/sim-runner/builds/act1-mixed.json --out report/act1.csv
  * Without --out the CSV goes to the standard output; the summary always goes to stderr.
+ *   npm run sim -- --nights 20
+ * plays whole Nights with the autopilot, one per seed, and sums them up.
  * The simulation has no randomness yet, so one run per build is enough.
  */
 interface Build {
@@ -17,8 +20,18 @@ interface Build {
 }
 
 const { values } = parseArgs({
-  options: { build: { type: 'string' }, out: { type: 'string' } },
+  options: { build: { type: 'string' }, out: { type: 'string' }, nights: { type: 'string' } },
 });
+
+if (values.nights) {
+  const reports = Array.from({ length: Number(values.nights) }, (_, seed) => playNight(seed + 1));
+  for (const [seed, report] of reports.entries()) {
+    console.error(`seed ${String(seed + 1)}: ${report.outcome}, ${report.stars.join(' > ')}`);
+  }
+  const won = reports.filter((report) => report.outcome === 'victory').length;
+  console.error(`${String(won)} / ${String(reports.length)} Nights won`);
+  process.exit(0);
+}
 const build: Build = values.build
   ? (JSON.parse(readFileSync(values.build, 'utf8')) as Build)
   : { name: 'no towers', commands: [] };

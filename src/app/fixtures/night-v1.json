@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "data": {
+    "seed": 20261201,
+    "act": 0,
+    "map": {
+      "act": "act1",
+      "stars": [
+        {
+          "id": "act1-0-0",
+          "row": 0,
+          "x": 0.25,
+          "kind": "combat",
+          "house": "serpent",
+          "influence": "star_well",
+          "families": ["colossus", "prowler"],
+          "next": ["act1-1-0"]
+        },
+        {
+          "id": "act1-0-1",
+          "row": 0,
+          "x": 0.5,
+          "kind": "combat",
+          "house": "serpent",
+          "influence": "star_well",
+          "families": ["colossus"],
+          "next": ["act1-1-0", "act1-1-1"]
+        },
+        {
+          "id": "act1-0-2",
+          "row": 0,
+          "x": 0.75,
+          "kind": "combat",
+          "house": "serpent",
+          "influence": "secondary_breach",
+          "families": ["prowler", "ink_swarm"],
+          "next": ["act1-1-1"]
+        },
+        {
+          "id": "act1-1-0",
+          "row": 1,
+          "x": 0.3333333333333333,
+          "kind": "combat",
+          "house": "eye",
+          "influence": "stone_altar",
+          "families": ["colossus", "ink_swarm"],
+          "next": ["act1-2-0", "act1-2-1"]
+        },
+        {
+          "id": "act1-1-1",
+          "row": 1,
+          "x": 0.6666666666666666,
+          "kind": "crypt",
+          "house": "serpent",
+          "influence": "star_well",
+          "families": [],
+          "next": ["act1-2-1", "act1-2-2", "act1-2-black"]
+        },
+        {
+          "id": "act1-2-0",
+          "row": 2,
+          "x": 0.25,
+          "kind": "crypt",
+          "house": "chalice",
+          "influence": "nebula",
+          "families": [],
+          "next": ["act1-3-0"]
+        },
+        {
+          "id": "act1-2-1",
+          "row": 2,
+          "x": 0.5,
+          "kind": "combat",
+          "house": "crown",
+          "influence": "ley_line",
+          "families": ["ink_swarm", "prowler"],
+          "next": ["act1-3-1"]
+        },
+        {
+          "id": "act1-2-2",
+          "row": 2,
+          "x": 0.75,
+          "kind": "combat",
+          "house": "chalice",
+          "influence": "nebula",
+          "families": ["prowler", "ink_swarm"],
+          "next": ["act1-3-2"]
+        },
+        {
+          "id": "act1-3-0",
+          "row": 3,
+          "x": 0.25,
+          "kind": "combat",
+          "house": "chalice",
+          "influence": "ley_line",
+          "families": ["colossus", "ink_crow"],
+          "next": ["act1-4-0"]
+        },
+        {
+          "id": "act1-3-1",
+          "row": 3,
+          "x": 0.5,
+          "kind": "altar",
+          "house": "eye",
+          "influence": "secondary_breach",
+          "families": [],
+          "next": ["act1-4-0", "act1-4-1"]
+        },
+        {
+          "id": "act1-3-2",
+          "row": 3,
+          "x": 0.75,
+          "kind": "combat",
+          "house": "serpent",
+          "influence": "secondary_breach",
+          "families": ["prowler", "ink_swarm"],
+          "next": ["act1-4-1"]
+        },
+        {
+          "id": "act1-4-0",
+          "row": 4,
+          "x": 0.3333333333333333,
+          "kind": "combat",
+          "house": "crown",
+          "influence": "nebula",
+          "families": ["prowler", "colossus"],
+          "next": ["act1-5-0"]
+        },
+        {
+          "id": "act1-4-1",
+          "row": 4,
+          "x": 0.6666666666666666,
+          "kind": "combat",
+          "house": "chalice",
+          "influence": "star_well",
+          "families": ["prowler", "colossus"],
+          "next": ["act1-5-1"]
+        },
+        {
+          "id": "act1-5-0",
+          "row": 5,
+          "x": 0.3333333333333333,
+          "kind": "merchant",
+          "house": "chalice",
+          "influence": "nebula",
+          "families": [],
+          "next": ["act1-6-0"]
+        },
+        {
+          "id": "act1-5-1",
+          "row": 5,
+          "x": 0.6666666666666666,
+          "kind": "altar",
+          "house": "chalice",
+          "influence": "secondary_breach",
+          "families": [],
+          "next": ["act1-6-0"]
+        },
+        {
+          "id": "act1-6-0",
+          "row": 6,
+          "x": 0.5,
+          "kind": "boss",
+          "house": null,
+          "influence": null,
+          "families": ["ink_crow", "ink_swarm"],
+          "next": []
+        },
+        {
+          "id": "act1-2-black",
+          "row": 2,
+          "x": 0.94,
+          "kind": "blackStar",
+          "house": "eye",
+          "influence": "ley_line",
+          "families": ["prowler", "colossus"],
+          "next": ["act1-3-2"]
+        }
+      ]
+    },
+    "path": ["act1-0-0"],
+    "resolved": true,
+    "coreHp": 30,
+    "starshards": 22,
+    "corruption": 0,
+    "grimoire": {
+      "towers": {
+        "penitent_lantern": 1,
+        "frost_vigil": 1,
+        "votive_rod": 1
+      },
+      "spells": ["star_rain"],
+      "relics": [],
+      "curses": []
+    },
+    "pity": 1,
+    "reliquaries": [
+      {
+        "rarity": "common",
+        "offers": [
+          {
+            "kind": "relic",
+            "id": "hollow_tooth",
+            "rarity": "common"
+          }
+        ]
+      }
+    ],
+    "taken": [],
+    "sanctuary": {
+      "template": "act1_trail",
+      "towers": [
+        {
+          "tower": "penitent_lantern",
+          "tile": [15, 4],
+          "level": 2,
+          "branch": null,
+          "spent": 90
+        }
+      ],
+      "glimmer": 64,
+      "woken": [
+        {
+          "influence": "star_well",
+          "slot": 0
+        }
+      ]
+    },
+    "streams": {
+      "loot": {
+        "state": [750041208, -1798971259, 1225601999, 607211816]
+      },
+      "shop": {
+        "state": [72357705, 1819978107, 1676692986, -1707382457]
+      },
+      "events": {
+        "state": [-1394784617, 1405385114, 700917466, -1573250686]
+      }
+    },
+    "outcome": "playing"
+  }
+}

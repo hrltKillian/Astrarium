@@ -143,6 +143,11 @@ export function publishScreen(screen: Screen): void {
   flowView.screen.value = screen;
 }
 
+/** Whether a saved Night waits on the title screen. */
+export function publishCanContinue(canContinue: boolean): void {
+  flowView.canContinue.value = canContinue;
+}
+
 export function publishRun(run: RunState): void {
   runView.coreHp.value = run.coreHp;
   runView.coreMax.value = run.setup.coreHp;

@@ -4,22 +4,16 @@ import { combatFor } from '@/run/combatSetup';
 import { openReliquary } from '@/run/reliquaries';
 import { corruptionTier } from '@/run/corruption';
 import { isFogged, visibleMap } from '@/run/omens';
-import { keepSanctuary } from '@/run/sanctuary';
 import { placedTowers } from '@/sim/systems/building';
-import { claim, spoilsOf } from '@/run/rewards';
-import { isVisit, staysOpen, take } from '@/run/visits';
-import {
-  currentStar,
-  nextAct,
-  reachableStars,
-  startRun,
-  travel,
-  type RunState,
-} from '@/run/runState';
+import { settleCombat } from '@/run/rewards';
+import { isVisit, leave, staysOpen, take } from '@/run/visits';
+import { currentStar, reachableStars, startRun, travel, type RunState } from '@/run/runState';
 import { createCombatSession } from './combatSession';
 import type { Game } from './game';
+import { saveNight } from './nightSave';
 import { letGo } from './playerHand';
 import {
+  publishCanContinue,
   publishOmen,
   publishRitual,
   publishRun,
@@ -49,10 +43,14 @@ function clearScreen(game: Game): void {
   publishVisit(null);
 }
 
+/** Each step of a Night is saved; its end clears the save (GDD §14.9). */
 function enter(game: Game, flow: Flow): void {
   game.flow = flow;
   publishScreen(flow.screen);
-  if (flow.screen !== 'title') publishRun(flow.run);
+  if (flow.screen === 'title') return;
+  publishRun(flow.run);
+  saveNight(game.runSlot, flow.run);
+  publishCanContinue(flow.run.outcome === 'playing');
 }
 
 export function showTitle(game: Game): void {
@@ -84,6 +82,15 @@ export function beginNight(game: Game): void {
   showMap(game, startRun(RUN_SETUP, Date.now() % 1_000_000_000));
 }
 
+/** A saved Night resumes where it stood: on the map, at its visit, or at the start of its combat. */
+export function resumeNight(game: Game, run: RunState): void {
+  publishSpoils(null);
+  const star = currentStar(run);
+  if (!star || run.resolved) showMap(game, run);
+  else if (isVisit(star)) showMap(game, run, star);
+  else startCombat(game, run, star);
+}
+
 function startCombat(game: Game, run: RunState, star: Star): void {
   clearScreen(game);
   const setup = combatFor(RUN_COMBAT, run, star);
@@ -105,13 +112,19 @@ export function chooseStar(game: Game, starId: string): void {
 export function chooseOption(game: Game, choiceId: string): void {
   const { flow } = game;
   if (flow.screen !== 'map' || !flow.visit || !take(flow.run, flow.visit, choiceId)) return;
+  if (!staysOpen(flow.visit)) {
+    showMap(game, flow.run);
+    return;
+  }
   publishRun(flow.run);
-  if (staysOpen(flow.visit)) publishVisit({ run: flow.run, star: flow.visit });
-  else showMap(game, flow.run);
+  saveNight(game.runSlot, flow.run);
+  publishVisit({ run: flow.run, star: flow.visit });
 }
 
 export function leaveVisit(game: Game): void {
-  if (game.flow.screen === 'map' && game.flow.visit) showMap(game, game.flow.run);
+  if (game.flow.screen !== 'map' || !game.flow.visit) return;
+  leave(game.flow.run);
+  showMap(game, game.flow.run);
 }
 
 /** Draws the map again after the run changed outside the flow (the debug panel). */
@@ -149,23 +162,19 @@ export function hoverStar(game: Game, starId: string | null): void {
   } else publishOmen({ ...star, reachable, fogged: false });
 }
 
-/** A won star pays its spoils; the boss opens the next act. */
-function win(run: RunState, star: Star): void {
-  const spoils = spoilsOf(run, star);
-  claim(run, spoils);
-  publishSpoils(spoils);
-  if (star.kind === 'boss') nextAct(run);
-}
-
-/** A finished combat: the Star Core carries on, won or lost. */
+/** A finished combat: the Star Core and the sanctuary carry on, won or lost. */
 export function leaveCombat(game: Game): void {
   const { flow, combat } = game;
   if (flow.screen !== 'combat' || !combat || combat.world.outcome === 'playing') return;
   const { run, star } = flow;
-  run.coreHp = combat.world.coreHp;
-  keepSanctuary(run, { towers: placedTowers(combat.world), glimmer: combat.world.glimmer });
-  if (combat.world.outcome === 'defeat') run.outcome = 'defeat';
-  else win(run, star);
+  const { world } = combat;
+  const result = {
+    won: world.outcome === 'victory',
+    coreHp: world.coreHp,
+    towers: placedTowers(world),
+    glimmer: world.glimmer,
+  };
+  publishSpoils(settleCombat(run, star, result));
   if (run.outcome === 'playing') showMap(game, run);
   else showEnd(game, run);
 }
