@@ -19,31 +19,45 @@ export interface AudioService {
   /** Combat intensity in [0, 1]; the music follows it once loaded (GDD §14.11). */
   setMusicIntensity(intensity: number): void;
   musicIntensity(): number;
+  /** Master, music and sounds, from 0 to 1, applied at once (GDD §13: options). */
+  setVolumes(volumes: Volumes): void;
+}
+
+export interface Volumes {
+  masterVolume: number;
+  musicVolume: number;
+  sfxVolume: number;
 }
 
 interface Mixer {
   context: AudioContext;
+  master: GainNode;
   sfx: GainNode;
   music: GainNode;
 }
 
-const MUSIC_SHARE = 0.8;
+function applyVolumes(mixer: Mixer, volumes: Volumes): void {
+  mixer.master.gain.value = volumes.masterVolume;
+  mixer.music.gain.value = volumes.musicVolume;
+  mixer.sfx.gain.value = volumes.sfxVolume;
+}
 
-function createMixer(volume: number): Mixer {
+function createMixer(volumes: Volumes): Mixer {
   const context = new AudioContext();
   const master = context.createGain();
-  master.gain.value = volume;
   master.connect(context.destination);
   const sfx = context.createGain();
   const music = context.createGain();
-  music.gain.value = MUSIC_SHARE;
   sfx.connect(master);
   music.connect(master);
-  return { context, sfx, music };
+  const mixer = { context, master, sfx, music };
+  applyVolumes(mixer, volumes);
+  return mixer;
 }
 
 /** `musicSeed` names the act whose musical theme plays (one theme per act). */
-export function createAudioService(volume: number, musicSeed: string): AudioService {
+export function createAudioService(initial: Volumes, musicSeed: string): AudioService {
+  let volumes = initial;
   let mixer: Mixer | null = null;
   let music: GenerativeMusic | null = null;
   const voices = createVoices();
@@ -63,7 +77,7 @@ export function createAudioService(volume: number, musicSeed: string): AudioServ
   return {
     unlock() {
       if (!mixer) {
-        mixer = createMixer(volume);
+        mixer = createMixer(volumes);
         start(mixer).catch((error: unknown) => {
           console.warn('Audio partly unavailable', error);
         });
@@ -79,6 +93,10 @@ export function createAudioService(volume: number, musicSeed: string): AudioServ
       music?.setIntensity(next);
     },
     musicIntensity: () => intensity,
+    setVolumes(next) {
+      volumes = next;
+      if (mixer) applyVolumes(mixer, next);
+    },
   };
 }
 

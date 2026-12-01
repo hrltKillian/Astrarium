@@ -65,3 +65,12 @@
 .curses {
   color: var(--rarity-cursed);
 }
+
+/* A line of the options: its name, its slider, its value. */
+.option {
+  display: grid;
+  grid-template-columns: 10em 16em 4em;
+  align-items: center;
+  gap: 1em;
+  accent-color: var(--palette-gold);
+}

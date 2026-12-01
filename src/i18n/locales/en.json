@@ -310,5 +310,12 @@
   "hud.prophecyFailed": "Failed",
   "hud.dice": "{first} + {second}",
   "run.fortune": "Fortune {value}",
-  "ritual.reroll": "Draw anew ({cost} Fortune)"
+  "ritual.reroll": "Draw anew ({cost} Fortune)",
+  "title.options": "Options",
+  "options.title": "Options",
+  "options.masterVolume": "Master volume",
+  "options.musicVolume": "Music",
+  "options.sfxVolume": "Sounds",
+  "options.back": "Back",
+  "options.percent": "{value}%"
 }
