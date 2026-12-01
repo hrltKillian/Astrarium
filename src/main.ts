@@ -1,5 +1,6 @@
 import { h, render } from 'preact';
-import { createUiActions, startGame } from '@/app/game';
+import { startGame } from '@/app/game';
+import { createUiActions } from '@/app/uiActions';
 import { App } from '@/ui/App';
 import { applyCssTokens } from '@/ui/applyCssTokens';
 import '@/ui/styles/global.css';

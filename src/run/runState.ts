@@ -26,6 +26,8 @@ export interface RunState {
   starshards: number;
   /** 0 to 100 (GDD §5.2). */
   corruption: number;
+  /** Aléa's Fortune (GDD §7.2); stays 0 for the others. */
+  fortune: number;
   grimoire: Grimoire;
   /** Reliquaries opened since the last Epic or better (GDD §6: pity). */
   pity: number;
@@ -72,6 +74,7 @@ export function startRun(setup: RunSetup, seed: number, characterId?: string): R
     coreHp: setup.coreHp,
     starshards: 0,
     corruption: 0,
+    fortune: 0,
     grimoire: character.grimoire,
     pity: 0,
     reliquaries: [],

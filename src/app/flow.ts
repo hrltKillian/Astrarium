@@ -1,6 +1,7 @@
 import { RUN_COMBAT, RUN_SETUP } from '@/content/run';
 import type { Star } from '@/run/constellation';
 import { combatFor } from '@/run/combatSetup';
+import { rerollReliquary } from '@/run/fortune';
 import { openReliquary } from '@/run/reliquaries';
 import { corruptionTier } from '@/run/corruption';
 import { isFogged, visibleMap } from '@/run/omens';
@@ -158,6 +159,15 @@ export function unseal(game: Game): void {
   if (game.flow.screen === 'map' && !game.flow.visit) publishRitual(game.flow.run);
 }
 
+/** Aléa draws the waiting reliquary anew with Fortune (GDD §7.2); the ritual starts again. */
+export function rerollOffers(game: Game): void {
+  const { flow } = game;
+  if (flow.screen !== 'map' || flow.visit || !rerollReliquary(flow.run)) return;
+  publishRun(flow.run);
+  saveNight(game.runSlot, flow.run);
+  publishRitual(flow.run);
+}
+
 export function chooseOffer(game: Game, index: number): void {
   const { flow } = game;
   if (flow.screen !== 'map' || !openReliquary(flow.run, index)) return;
@@ -191,6 +201,7 @@ export function leaveCombat(game: Game): void {
   const { world } = combat;
   const result = {
     won: world.outcome === 'victory',
+    fortune: world.fortune,
     coreHp: world.coreHp,
     towers: placedTowers(world),
     glimmer: world.glimmer,

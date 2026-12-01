@@ -10,6 +10,7 @@ import { summarizeActions, summarizeTower } from '@/sim/summary';
 import { previewTower } from '@/sim/towerStats';
 import type { Star } from '@/run/constellation';
 import { corruptionTier } from '@/run/corruption';
+import { canReroll, usesFortune } from '@/run/fortune';
 import { outcomeOf, sealsOf } from '@/run/reliquaries';
 import { sigilOf } from '@/run/sigil';
 import type { Spoils } from '@/run/rewards';
@@ -77,9 +78,25 @@ export function publishCombat(world: World): void {
   }));
   publishIfChanged(combatView.resonances, resonances);
   publishRite(world);
+  publishProphecy(world);
   const ability = world.avatar.def.ability;
   const cooldown = Math.ceil(world.abilityCooldown / TICK_RATE);
   publishIfChanged(combatView.ability, ability ? { id: ability.id, cooldown } : null);
+}
+
+function publishProphecy(world: World): void {
+  const prophecy = world.prophecy;
+  const goal = prophecy?.def.goal;
+  const view = prophecy &&
+    goal && {
+      id: prophecy.def.id,
+      count: goal.kind === 'noLeak' ? 0 : goal.count,
+      progress: prophecy.progress,
+      state: prophecy.state,
+      glimmer: prophecy.def.reward.glimmer ?? 0,
+      fortune: prophecy.def.reward.fortune ?? 0,
+    };
+  publishIfChanged(combatView.prophecy, view ?? null);
 }
 
 function publishRite(world: World): void {
@@ -103,6 +120,7 @@ function publishRite(world: World): void {
 /** Called once per combat: what does not change while it lasts. */
 export function publishCombatSetup(world: World): void {
   const { setup } = world;
+  combatView.roll.value = null;
   combatView.coreMax.value = setup.rules.coreHp;
   combatView.manaMax.value = setup.rules.mana.max;
   combatView.waveCount.value = setup.waves.length;
@@ -166,6 +184,7 @@ export function publishRun(run: RunState): void {
   runView.act.value = run.act + 1;
   runView.outcome.value = run.outcome;
   runView.reliquaries.value = run.reliquaries.length;
+  runView.fortune.value = usesFortune(run) ? run.fortune : null;
   publishIfChanged(runView.curses, [...run.grimoire.curses]);
   publishIfChanged(runView.sigil, sigilOf(run));
   runView.corruptionTier.value = corruptionTier(run);
@@ -204,7 +223,9 @@ export function publishRitual(run: RunState | null): void {
     outcome: outcomeOf(run, offer),
     rank: Math.min(3, (run.grimoire.towers[offer.id] ?? 0) + 1),
   }));
+  const { reroll } = run.setup.fortune;
   runView.ritual.value = {
+    reroll: usesFortune(run) ? { cost: reroll, affordable: canReroll(run) } : null,
     rarity: reliquary.rarity,
     seals: sealsOf(reliquary.rarity),
     duplicateStarshards: run.setup.reliquaries.duplicateStarshards,
@@ -229,6 +250,7 @@ let toastSerial = 0;
 /** Refused commands become a toast (GDD §14.8). */
 export function publishFx(world: World): void {
   for (const event of world.fx) {
+    if (event.type === 'dice') combatView.roll.value = event.faces;
     if (event.type !== 'commandRejected' || !isMessageKey(event.reason)) continue;
     toastSerial += 1;
     combatView.toast.value = { key: event.reason, serial: toastSerial };

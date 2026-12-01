@@ -3,6 +3,7 @@ import type { Star } from './constellation';
 import type { Rarity } from './definitions';
 import { grantReliquary } from './reliquaries';
 import { nextAct, type RunState } from './runState';
+import { gainFortune } from './fortune';
 import { keepSanctuary } from './sanctuary';
 import type { PlacedTower } from '@/sim/sanctuaryDefinitions';
 
@@ -43,6 +44,8 @@ export function spoilsOf(run: RunState, star: Star): Spoils {
 /** How a combat ended, as the run keeps it. */
 export interface CombatResult {
   readonly won: boolean;
+  /** Fortune earned in the combat (GDD §7.2). */
+  readonly fortune: number;
   readonly coreHp: number;
   readonly towers: PlacedTower[];
   readonly glimmer: number;
@@ -55,6 +58,7 @@ export interface CombatResult {
 export function settleCombat(run: RunState, star: Star, result: CombatResult): Spoils | null {
   run.coreHp = result.coreHp;
   keepSanctuary(run, { towers: result.towers, glimmer: result.glimmer });
+  gainFortune(run, result.fortune);
   if (!result.won) {
     run.outcome = 'defeat';
     return null;

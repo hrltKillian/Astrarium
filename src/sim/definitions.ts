@@ -1,5 +1,7 @@
 import type { SchoolId } from '@/core/tokens';
 import type { LinkRules } from './links';
+import type { AbilityDef } from './systems/ability';
+import type { AuguryRules } from './prophecies';
 import type { PlacedTower, RiteDef, SanctuaryDef, Terrain } from './sanctuaryDefinitions';
 import type { Modifier } from './stats';
 import type { World } from './world';
@@ -260,7 +262,17 @@ interface TowerBase {
   readonly levels?: readonly [TowerStage, TowerStage];
   /** The specialisations offered at level 3 (GDD §4.4: level 4A or 4B). */
   readonly branches?: Readonly<Record<Branch, TowerStage>>;
+  /**
+   * Schools it may take, one drawn for every wave among those of the Grimoire, with what its
+   * hits do in each (GDD §7.2: the Wheel of Augurs).
+   */
+  readonly turns?: readonly TowerTurn[];
   readonly visual: string;
+}
+
+export interface TowerTurn {
+  readonly school: SchoolId;
+  readonly onHit: readonly Action[];
 }
 
 /**
@@ -365,20 +377,6 @@ export interface AvatarDef extends Attack {
   readonly visual: string;
 }
 
-/**
- * The avatar's ability (GDD §4.7), aimed at a point. A line (Merid's Trace) runs from the avatar
- * towards that point and lays zones along it.
- */
-export interface AbilityDef {
-  readonly kind: 'line';
-  readonly id: string;
-  /** Seconds before it can be used again. */
-  readonly cooldown: number;
-  /** Tiles, at most. */
-  readonly length: number;
-  readonly zone: ZoneDef;
-}
-
 /** A spell (GDD §4.6): paid in mana, aimed at a point, affects every enemy around it. */
 export interface SpellDef {
   readonly id: string;
@@ -418,6 +416,8 @@ export interface CombatSetup {
   readonly rite?: RiteDef;
   /** Merid's constellation lines, when Merid plays (GDD §7.1). */
   readonly links?: LinkRules;
+  /** Aléa's prophecies and Fortune, when Aléa plays (GDD §7.2). */
+  readonly augury?: AuguryRules;
   readonly rules: CombatRules;
 }
 

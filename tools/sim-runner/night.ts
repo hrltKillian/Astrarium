@@ -92,6 +92,7 @@ function fight(run: RunState, star: Star): void {
   }
   settleCombat(run, star, {
     won: world.outcome === 'victory',
+    fortune: world.fortune,
     coreHp: world.coreHp,
     towers: placedTowers(world),
     glimmer: world.glimmer,

@@ -2,6 +2,7 @@ import { AbilityButton } from './hud/AbilityButton';
 import { BuildBar } from './hud/BuildBar';
 import styles from './hud/hud.module.css';
 import { OutcomeOverlay } from './hud/OutcomeOverlay';
+import { ProphecyPanel } from './hud/ProphecyPanel';
 import { RiteButton } from './hud/RiteButton';
 import { SelectionPanel } from './hud/SelectionPanel';
 import { SpellPanel } from './hud/SpellPanel';
@@ -22,6 +23,7 @@ function CombatHud({ actions }: { actions: UiActions }) {
         <RiteButton actions={actions} />
         <SpellPanel actions={actions} />
         <AbilityButton actions={actions} />
+        <ProphecyPanel />
         <SelectionPanel actions={actions} />
       </aside>
       <Toast />

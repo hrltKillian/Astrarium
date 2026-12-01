@@ -1,4 +1,5 @@
-import type { Action, Branch, EnemyStat, TowerStat } from './definitions';
+import type { Burst } from './burst';
+import type { Branch, EnemyStat, TowerStat } from './definitions';
 import type { Tile } from './grid';
 import type { Modifier } from './stats';
 
@@ -55,14 +56,8 @@ export interface PlacedTower {
  * The Rite of the boss combat (GDD §5.2): what the sigil of the act's path grants, once. Its
  * values are already scaled by the sigil's power.
  */
-export interface RiteDef {
-  /** House of the sigil, or harmony when the four are there. */
+export interface RiteDef extends Burst {
+  /** House of the sigil, or harmony when the four are there; it strikes every enemy. */
   readonly id: string;
   readonly power: number;
-  /** Struck on every enemy on the map. */
-  readonly actions?: readonly Action[];
-  readonly glimmer?: number;
-  readonly mana?: number;
-  /** Every spell ready again. */
-  readonly refresh?: boolean;
 }

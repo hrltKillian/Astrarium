@@ -23,6 +23,8 @@ import { corePosition, groundOf, hangTerrain, type Ground } from './terrain';
 import { sellTower, upgradeTower } from './towerProgress';
 import { createOwnedEffects, type OwnedEffects } from './owned';
 import { updateLinks, type Link } from './links';
+import { closeProphecy, hangAugury, type Prophecy } from './prophecies';
+import { hangTurns } from './turns';
 import { equipRelic } from './relics';
 import { hangDeathTraits, updateTraits } from './traits';
 import { createTriggerBus, type TriggerBus } from './triggers';
@@ -141,6 +143,12 @@ export interface World extends Ground {
   riteReady: boolean;
   /** Ticks before the avatar's ability can be used again (GDD §4.7). */
   abilityCooldown: number;
+  /** Aléa's prophecy of the current wave (GDD §7.2). */
+  prophecy: Prophecy | null;
+  /** Fortune earned in this combat, for the Night (GDD §7.2). */
+  fortune: number;
+  /** Drawn at every wave: which school the turning towers take (GDD §7.2). */
+  turn: number;
   waves: WaveState;
   commands: Command[];
   /** Events of the last tick, for rendering and audio. */
@@ -177,6 +185,9 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     spellCooldowns: new Map(),
     riteReady: setup.rite !== undefined,
     abilityCooldown: 0,
+    prophecy: null,
+    fortune: 0,
+    turn: 0,
     waves: createWaveState(setup.rules),
     commands: [],
     fx: [],
@@ -184,6 +195,8 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
   };
   hangDeathTraits(world);
   hangTerrain(world);
+  hangAugury(world);
+  hangTurns(world);
   for (const relic of setup.relics ?? []) equipRelic(world, relic);
   placeTowers(world, setup.placed ?? []);
   return world;
@@ -263,6 +276,7 @@ export function stepWorld(world: World): void {
   tickStatuses(world);
   updateSpells(world);
   updateAbility(world);
+  closeProphecy(world);
   world.enemies = world.enemies.filter((enemy) => enemy.alive);
   world.projectiles = world.projectiles.filter((projectile) => projectile.alive);
   world.zones = world.zones.filter((zone) => zone.ticksLeft > 0);

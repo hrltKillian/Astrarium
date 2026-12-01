@@ -89,6 +89,17 @@ export function Ritual({ ritual, actions }: { ritual: RitualView; actions: UiAct
       {revealed ? (
         <>
           <span class={choices.hint}>{t('ritual.choose')}</span>
+          {ritual.reroll && (
+            <button
+              type="button"
+              class={`interactive ${hud.button}`}
+              disabled={!ritual.reroll.affordable}
+              data-unavailable={!ritual.reroll.affordable}
+              onClick={actions.rerollReliquary}
+            >
+              {t('ritual.reroll', { cost: ritual.reroll.cost })}
+            </button>
+          )}
           <div class={choices.cards}>
             {ritual.offers.map((offer, index) => (
               <OfferCard

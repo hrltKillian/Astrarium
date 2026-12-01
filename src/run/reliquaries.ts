@@ -1,5 +1,6 @@
 import { nextFloat, pickFrom } from '@/core/rng';
 import { corruptionEffects } from './corruption';
+import { gainFortune } from './fortune';
 import type { Rarity } from './definitions';
 import type { RunState } from './runState';
 
@@ -52,7 +53,7 @@ function pool(run: RunState, upTo: Rarity): Offer[] {
 }
 
 /** Offers of a reliquary: distinct, the first one of its own rarity when the pool has one. */
-function drawOffers(run: RunState, rarity: Rarity): Offer[] {
+export function drawOffers(run: RunState, rarity: Rarity): Offer[] {
   const available = pool(run, rarity);
   const offers: Offer[] = [];
   const top = available.filter((offer) => offer.rarity === rarity);
@@ -127,5 +128,6 @@ export function openReliquary(run: RunState, choice: number): Offer | undefined 
   if (!reliquary || !offer) return undefined;
   run.reliquaries.shift();
   take(run, offer);
+  if (offer.rarity === 'common') gainFortune(run, run.setup.fortune.commonFind);
   return offer;
 }

@@ -60,6 +60,7 @@ export function combatFor(content: CombatContent, run: RunState, star: Star): Co
     spells: base.spells.filter((spell) => run.grimoire.spells.includes(spell.id)),
     avatar: character.avatar,
     links: character.links,
+    augury: character.augury,
     relics: character.passive ? [character.passive, ...worn] : worn,
     ranks: owned,
     coreStart: run.coreHp,

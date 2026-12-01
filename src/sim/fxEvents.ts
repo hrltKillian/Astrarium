@@ -31,5 +31,7 @@ export type FxEvent =
   /** A breath from a tower towards `direction` (unit vector), `angle` degrees wide. */
   | { type: 'cone'; towerId: number; direction: Point; range: number; angle: number }
   | { type: 'rite'; rite: string }
+  | { type: 'prophecy'; prophecy: string; fulfilled: boolean }
   | { type: 'ability'; ability: string; from: Point; to: Point }
+  | { type: 'dice'; at: Point; radius: number; faces: readonly [number, number] }
   | { type: 'commandRejected'; reason: string };

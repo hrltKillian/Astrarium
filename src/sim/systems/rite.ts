@@ -1,5 +1,4 @@
-import { runActions } from '../actions';
-import { gainMana } from '../damage';
+import { releaseBurst } from '../burst';
 import type { World } from '../world';
 
 /**
@@ -13,11 +12,6 @@ export function invokeRite(world: World): void {
     return;
   }
   world.riteReady = false;
-  for (const enemy of world.enemies) {
-    if (enemy.alive) runActions(world, enemy, rite.actions ?? []);
-  }
-  world.glimmer += rite.glimmer ?? 0;
-  gainMana(world, rite.mana ?? 0);
-  if (rite.refresh) world.spellCooldowns.clear();
+  releaseBurst(world, rite, world.enemies);
   world.fx.push({ type: 'rite', rite: rite.id });
 }
