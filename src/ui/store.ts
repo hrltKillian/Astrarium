@@ -111,6 +111,8 @@ export interface OmenView {
 
 export const flowView = {
   screen: signal<Screen>('title'),
+  /** A saved Night can be resumed (GDD §14.9). */
+  canContinue: signal(false),
 };
 
 /** The Night in progress, as the map and the end screen show it. */
@@ -168,6 +170,7 @@ export interface RitualView {
 /** What the UI may ask of the game; the app layer implements it (GDD §14.8). */
 export interface UiActions {
   beginNight: () => void;
+  continueNight: () => void;
   /** Leaves a finished combat: back to the map, or to the end of the Night. */
   leaveCombat: () => void;
   backToTitle: () => void;

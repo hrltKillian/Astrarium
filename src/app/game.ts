@@ -9,6 +9,7 @@ import { createLocalStorageBackend } from '@/platform/web/localStorageBackend';
 import { createRenderer } from '@/render/createRenderer';
 import { fitToScreen } from '@/render/layout';
 import { createConstellationView, type ConstellationView } from '@/render/map/constellationView';
+import { RUN_SLOT, type RunSave } from '@/run/save';
 import { createSaveSlot, type SaveSlot } from '@/save/saveSlot';
 import type { UiActions } from '@/ui/store';
 import type { Aim } from '@/ui/store';
@@ -22,6 +23,7 @@ import {
   hoverStar,
   leaveCombat,
   leaveVisit,
+  resumeNight,
   showTitle,
   unseal,
   type Flow,
@@ -29,7 +31,8 @@ import {
 import { applyLoopAction } from './loopControls';
 import { letGo, sellSelected, setAim, upgradeSelected } from './playerHand';
 import { loadSettings, SETTINGS_SLOT, type Settings } from './settings';
-import { publishCombat, publishLoopState, publishSelection } from './uiBridge';
+import { loadNight } from './nightSave';
+import { publishCanContinue, publishCombat, publishLoopState, publishSelection } from './uiBridge';
 
 export interface Game {
   app: Application;
@@ -44,6 +47,8 @@ export interface Game {
   mapView: ConstellationView;
   audio: AudioService;
   settingsSlot: SaveSlot<Partial<Settings>>;
+  /** The Night's autosave (GDD §14.9). */
+  runSlot: SaveSlot<RunSave>;
   /** What a left click on the combat map will do. */
   aim: Aim | null;
   /** The tower chosen on the combat map. */
@@ -87,6 +92,11 @@ export function createUiActions(game: Game): UiActions {
   return {
     beginNight: () => {
       beginNight(game);
+    },
+    continueNight: () => {
+      void loadNight(game.runSlot).then((run) => {
+        if (run) resumeNight(game, run);
+      });
     },
     leaveCombat: () => {
       leaveCombat(game);
@@ -157,10 +167,9 @@ function startFrameLoop(game: Game, input: CombatInput): void {
 }
 
 export async function startGame(host: HTMLElement): Promise<Game> {
-  const settingsSlot = createSaveSlot<Partial<Settings>>(
-    createLocalStorageBackend(),
-    SETTINGS_SLOT,
-  );
+  const storage = createLocalStorageBackend();
+  const settingsSlot = createSaveSlot<Partial<Settings>>(storage, SETTINGS_SLOT);
+  const runSlot = createSaveSlot<RunSave>(storage, RUN_SLOT);
   const settings = await loadSettings(settingsSlot);
   const audio = createAudioService(settings.masterVolume, RUN_SETUP.acts[0]?.id ?? 'act1');
   const game: Game = {
@@ -179,6 +188,7 @@ export async function startGame(host: HTMLElement): Promise<Game> {
     }),
     audio,
     settingsSlot,
+    runSlot,
     aim: null,
     selected: null,
     frameStats: { ticks: 0, simMs: 0, renderMs: 0 },
@@ -190,5 +200,8 @@ export async function startGame(host: HTMLElement): Promise<Game> {
   listenToActions(() => settings.bindings, game.dispatch);
   startFrameLoop(game, listenToCombatPointer(game));
   showTitle(game);
+  void loadNight(runSlot).then((run) => {
+    publishCanContinue(run !== null);
+  });
   return game;
 }

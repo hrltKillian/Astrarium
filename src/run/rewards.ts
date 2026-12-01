@@ -2,7 +2,9 @@ import { nextFloat } from '@/core/rng';
 import type { Star } from './constellation';
 import type { Rarity } from './definitions';
 import { grantReliquary } from './reliquaries';
-import type { RunState } from './runState';
+import { nextAct, type RunState } from './runState';
+import { keepSanctuary } from './sanctuary';
+import type { PlacedTower } from '@/sim/sanctuaryDefinitions';
 
 /**
  * What a won star gives (GDD §5.1, §6, §9): Starshards, Corruption for a red or black star, and
@@ -36,6 +38,32 @@ export function spoilsOf(run: RunState, star: Star): Spoils {
       return { starshards, corruption: 0, reliquary };
     }
   }
+}
+
+/** How a combat ended, as the run keeps it. */
+export interface CombatResult {
+  readonly won: boolean;
+  readonly coreHp: number;
+  readonly towers: PlacedTower[];
+  readonly glimmer: number;
+}
+
+/**
+ * A finished combat (GDD §5): the Star Core and the sanctuary carry on; a defeat ends the
+ * Night, a victory pays the star's spoils, and the boss opens the next act. Returns the spoils.
+ */
+export function settleCombat(run: RunState, star: Star, result: CombatResult): Spoils | null {
+  run.coreHp = result.coreHp;
+  keepSanctuary(run, { towers: result.towers, glimmer: result.glimmer });
+  if (!result.won) {
+    run.outcome = 'defeat';
+    return null;
+  }
+  run.resolved = true;
+  const spoils = spoilsOf(run, star);
+  claim(run, spoils);
+  if (star.kind === 'boss') nextAct(run);
+  return spoils;
 }
 
 export function claim(run: RunState, spoils: Spoils): void {

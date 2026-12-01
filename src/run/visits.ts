@@ -81,10 +81,16 @@ export function take(run: RunState, star: Star, choiceId: string): boolean {
   run.starshards -= choice.cost ?? 0;
   run.taken.push(choice.id);
   applyEffects(run, choice.effects);
+  if (!staysOpen(star)) run.resolved = true;
   return true;
 }
 
 /** Whether the visit goes on after a choice: only at the Peddler. */
 export function staysOpen(star: Star): boolean {
   return star.kind === 'merchant';
+}
+
+/** Walking away, with or without a choice. */
+export function leave(run: RunState): void {
+  run.resolved = true;
 }

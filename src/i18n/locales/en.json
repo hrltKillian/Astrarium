@@ -267,5 +267,6 @@
   "rite.eye.description": "Restores {mana} mana and readies every spell.",
   "rite.harmony.name": "Rite of Harmony",
   "rite.harmony.description": "Strikes every Hollow for {damage} damage, slows them ({stacks} stacks of {status:slow}), and grants {glimmer} Glimmer and {mana} mana.",
-  "run.sigilHint": "The Houses of the stars you visit draw a sigil. At the Mother Star it grants its Rite, once: of the dominant House, or of Harmony when all four are there."
+  "run.sigilHint": "The Houses of the stars you visit draw a sigil. At the Mother Star it grants its Rite, once: of the dominant House, or of Harmony when all four are there.",
+  "title.continue": "Resume the Night"
 }

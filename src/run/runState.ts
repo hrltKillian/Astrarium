@@ -18,6 +18,8 @@ export interface RunState {
   map: Constellation;
   /** Stars reached in this act, in order; the last is where the player stands. */
   path: string[];
+  /** The star where the player stands has been fought or visited (a reload resumes it if not). */
+  resolved: boolean;
   coreHp: number;
   starshards: number;
   /** 0 to 100 (GDD §5.2). */
@@ -54,6 +56,7 @@ export function startRun(setup: RunSetup, seed: number): RunState {
     act: 0,
     map: mapOf(act, seed),
     path: [],
+    resolved: true,
     coreHp: setup.coreHp,
     starshards: 0,
     corruption: 0,
@@ -90,10 +93,11 @@ export function reachableStars(run: RunState): Star[] {
 
 /** Moves to a reachable star, which wakes its influence; false and nothing changes otherwise. */
 export function travel(run: RunState, starId: string): boolean {
-  if (run.outcome !== 'playing') return false;
+  if (run.outcome !== 'playing' || !run.resolved) return false;
   const star = reachableStars(run).find((candidate) => candidate.id === starId);
   if (!star) return false;
   run.path.push(starId);
+  run.resolved = false;
   run.taken = [];
   awaken(run, star);
   return true;
@@ -113,5 +117,6 @@ export function nextAct(run: RunState): void {
   const act = actOf(run.setup, run.act);
   run.map = mapOf(act, run.seed);
   run.path = [];
+  run.resolved = true;
   run.sanctuary = freshSanctuary(act, run.seed, glimmer);
 }
