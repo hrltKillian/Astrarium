@@ -4,6 +4,11 @@
  */
 export const TICK_RATE = 60;
 export const TICK_MS = 1000 / TICK_RATE;
+/** Converts a duration in seconds into whole simulation ticks. */
+export function secondsToTicks(seconds: number): number {
+  return Math.round(seconds * TICK_RATE);
+}
+
 /** Beyond this many ticks in one frame the game slows down instead of freezing. */
 export const MAX_TICKS_PER_FRAME = 6;
 

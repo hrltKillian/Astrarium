@@ -1,5 +1,6 @@
 import type { Container } from 'pixi.js';
 import type { Point, Rect } from '@/core/vec2';
+import { GRID_COLUMNS, GRID_ROWS, tileCenter as tileCenterInTiles } from '@/sim/grid';
 
 /**
  * Screen layout at the reference resolution (GDD §13, §14.4). Everything is placed in these
@@ -8,9 +9,7 @@ import type { Point, Rect } from '@/core/vec2';
 export const LOGICAL_WIDTH = 1920;
 export const LOGICAL_HEIGHT = 1080;
 
-/** Sanctuary grid (GDD §4.1) and the on-screen size of one tile at the reference resolution. */
-export const GRID_COLUMNS = 24;
-export const GRID_ROWS = 14;
+/** On-screen size of one tile at the reference resolution (the grid itself is in sim/grid). */
 export const TILE_SIZE = 64;
 
 /** The map leaves room for the HUD: top bar, bottom build bar and right spell panel. */
@@ -49,12 +48,14 @@ export function standAt(view: Container, ground: Point): void {
   view.zIndex = ground.y;
 }
 
+/** Converts a simulation position (tile units) into logical pixels. */
+export function toScreen(position: Point): Point {
+  return { x: MAP_AREA.x + position.x * TILE_SIZE, y: MAP_AREA.y + position.y * TILE_SIZE };
+}
+
 /** Centre of a tile, in logical pixels. */
 export function tileCenter(column: number, row: number): Point {
-  return {
-    x: MAP_AREA.x + (column + 0.5) * TILE_SIZE,
-    y: MAP_AREA.y + (row + 0.5) * TILE_SIZE,
-  };
+  return toScreen(tileCenterInTiles([column, row]));
 }
 
 export interface StageTransform {

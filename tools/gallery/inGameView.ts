@@ -1,4 +1,6 @@
 import { Container, Graphics, Text, type Ticker } from 'pixi.js';
+import { act1Trail } from '@/content/sanctuaries';
+import type { Tile } from '@/sim/grid';
 import { PALETTE, SCHOOL_COLORS, SERIF_FONT } from '@/core/tokens';
 import { penitentLantern } from '@/render/art/recipes/towers/penitentLantern';
 import type { Rank, TowerStage } from '@/render/art/towerFrame';
@@ -23,21 +25,6 @@ import { createSkirmish, RANGE, type Shooter } from './skirmish';
 import { createWalk, spawnWalkers } from './walkers';
 
 /** Mock sanctuary at the real in-game scale, to judge the art in context. */
-type Tile = readonly [column: number, row: number];
-
-/** The path turns in all four directions so creatures are seen walking every way. */
-const PATH_TILES: readonly Tile[] = [
-  [24, 2],
-  [16, 2],
-  [16, 6],
-  [21, 6],
-  [21, 11],
-  [11, 11],
-  [11, 4],
-  [5, 4],
-  [5, 9],
-  [1, 9],
-];
 
 /** A row, a column and a 2×2 block test how adjacent towers overlap; singles show other states. */
 const TOWERS: readonly { tile: Tile; stage: TowerStage; rank: Rank }[] = [
@@ -120,7 +107,7 @@ function placeTowers(layer: Container, settings: GallerySettings): Shooter[] {
 }
 
 export const mountInGame: MountView = (app, settings): GalleryView => {
-  const points = PATH_TILES.map((tile) => tileCenter(...tile));
+  const points = act1Trail.path.map((tile) => tileCenter(...tile));
   const world = new Container();
   const trail = new Container();
   const entities = new Container({ sortableChildren: true });

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { advanceFrame, createFixedLoop, MAX_TICKS_PER_FRAME, TICK_MS } from './fixedLoop';
+import {
+  advanceFrame,
+  createFixedLoop,
+  MAX_TICKS_PER_FRAME,
+  secondsToTicks,
+  TICK_MS,
+} from './fixedLoop';
 
 describe('fixedLoop', () => {
   it('runs one tick per 60 Hz frame at normal speed', () => {
@@ -36,5 +42,12 @@ describe('fixedLoop', () => {
     const loop = createFixedLoop();
     expect(advanceFrame(loop, 5000).ticks).toBe(MAX_TICKS_PER_FRAME);
     expect(advanceFrame(loop, 0).ticks).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('secondsToTicks', () => {
+  it('rounds durations to whole ticks', () => {
+    expect(secondsToTicks(1)).toBe(60);
+    expect(secondsToTicks(0.51)).toBe(31);
   });
 });
