@@ -1,11 +1,11 @@
 .title {
   position: absolute;
-  top: 40%;
+  top: 4%;
   width: 100%;
   margin: 0;
   text-align: center;
   font-weight: normal;
-  font-size: 4rem;
+  font-size: 2.5rem;
   letter-spacing: 0.4em;
   color: var(--palette-gold);
 }

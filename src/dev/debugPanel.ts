@@ -1,0 +1,34 @@
+import { Pane } from 'tweakpane';
+import type { Game } from '@/app/game';
+import type { Action } from '@/input/bindings';
+
+/** Developer-only panel (loaded with a dynamic import in DEV builds). Labels here are not player-facing. */
+const LOOP_BUTTONS: ReadonlyArray<[string, Action]> = [
+  ['Toggle pause', 'togglePause'],
+  ['Speed x1', 'speed1'],
+  ['Speed x2', 'speed2'],
+  ['Speed x3', 'speed3'],
+];
+
+export function mountDebugPanel(game: Game): void {
+  const pane = new Pane({ title: 'Debug' });
+  const stats = { fps: 0, tick: 0 };
+  game.app.ticker.add(() => {
+    stats.fps = game.app.ticker.FPS;
+    stats.tick = game.world.tick;
+  });
+  pane.addBinding(stats, 'fps', { readonly: true, view: 'graph', min: 0, max: 150 });
+  pane.addBinding(stats, 'tick', { readonly: true, format: (value: number) => value.toFixed(0) });
+  for (const [title, action] of LOOP_BUTTONS) {
+    pane.addButton({ title }).on('click', () => {
+      game.dispatch(action);
+    });
+  }
+  pane.addButton({ title: 'Play chime' }).on('click', () => {
+    game.audio.unlock();
+    game.audio.playSfx('uiChime');
+  });
+  pane.addButton({ title: 'Reset settings' }).on('click', () => {
+    void game.settingsSlot.clear();
+  });
+}
