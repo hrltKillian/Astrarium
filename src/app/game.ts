@@ -7,6 +7,7 @@ import { createLocalStorageBackend } from '@/platform/web/localStorageBackend';
 import { createRenderer } from '@/render/createRenderer';
 import { createPlaceholderSigil } from '@/render/placeholderSigil';
 import { createSaveSlot, type SaveSlot } from '@/save/saveSlot';
+import { ACT1_COMBAT } from '@/content/combat';
 import { createWorld, stepWorld, type World } from '@/sim/world';
 import { applyLoopAction } from './loopControls';
 import { loadSettings, SETTINGS_SLOT, type Settings } from './settings';
@@ -48,7 +49,7 @@ export async function startGame(host: HTMLElement): Promise<Game> {
   const game: Game = {
     app: await createRenderer(host),
     loop: createFixedLoop(),
-    world: createWorld(),
+    world: createWorld(ACT1_COMBAT),
     audio,
     settingsSlot,
     dispatch: (action) => {
