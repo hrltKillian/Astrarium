@@ -1,11 +1,16 @@
 import { pathLength } from '@/core/polyline';
 import type { Point } from '@/core/vec2';
 import type { Command } from './commands';
-import type { CombatSetup, EnemyDef } from './definitions';
+import type { CombatSetup, EnemyDef, TowerDef } from './definitions';
 import type { FxEvent } from './fxEvents';
-import { tileCenter } from './grid';
+import { pathTileKeys, tileCenter, type Tile } from './grid';
+import type { StatusInstance } from './statuses';
+import { tickStatuses } from './statuses';
+import { buildTower } from './systems/building';
 import { resolveLeaks } from './systems/leaks';
 import { moveEnemies } from './systems/movement';
+import { updateProjectiles, type Projectile } from './systems/projectiles';
+import { updateTowers } from './systems/towers';
 import { callNextWave, createWaveState, updateWaves, type WaveState } from './systems/waves';
 
 /**
@@ -23,8 +28,19 @@ export interface Enemy {
   velocity: Point;
   /** Distance travelled along the path (walkers). */
   travelled: number;
+  statuses: StatusInstance[];
   reachedCore: boolean;
   alive: boolean;
+}
+
+export interface Tower {
+  readonly id: number;
+  readonly def: TowerDef;
+  readonly tile: Tile;
+  /** Tile centre: ranges and targeting start here (GDD §4.4). */
+  readonly position: Point;
+  /** Ticks before the next attack. */
+  cooldown: number;
 }
 
 export type Outcome = 'playing' | 'victory' | 'defeat';
@@ -36,7 +52,11 @@ export interface World {
   /** Enemy path in tile units, from the breach to the Star Core. */
   readonly path: readonly Point[];
   readonly pathLength: number;
+  /** Tiles covered by the path, where nothing can be built. */
+  readonly pathKeys: ReadonlySet<string>;
   enemies: Enemy[];
+  towers: Tower[];
+  projectiles: Projectile[];
   coreHp: number;
   glimmer: number;
   waves: WaveState;
@@ -54,7 +74,10 @@ export function createWorld(setup: CombatSetup): World {
     setup,
     path,
     pathLength: pathLength(path),
+    pathKeys: pathTileKeys(setup.sanctuary.path),
     enemies: [],
+    towers: [],
+    projectiles: [],
     coreHp: setup.rules.coreHp,
     glimmer: setup.rules.startingGlimmer,
     waves: createWaveState(setup.rules),
@@ -77,10 +100,15 @@ const COMMAND_HANDLERS: CommandHandlers = {
   callWave: (world) => {
     callNextWave(world);
   },
+  build: (world, command) => {
+    buildTower(world, command);
+  },
 };
 
 function applyCommand(world: World, command: Command): void {
-  COMMAND_HANDLERS[command.type](world, command);
+  // TypeScript cannot correlate a union key with its handler: the table guarantees the match.
+  const handler = COMMAND_HANDLERS[command.type] as (world: World, command: Command) => void;
+  handler(world, command);
 }
 
 function applyCommands(world: World): void {
@@ -94,8 +122,13 @@ export function stepWorld(world: World): void {
   world.fx = [];
   if (world.outcome !== 'playing') return;
   applyCommands(world);
+  // Enemies move first so towers aim at up-to-date positions and velocities.
   updateWaves(world);
   moveEnemies(world);
   resolveLeaks(world);
+  updateTowers(world);
+  updateProjectiles(world);
+  tickStatuses(world);
   world.enemies = world.enemies.filter((enemy) => enemy.alive);
+  world.projectiles = world.projectiles.filter((projectile) => projectile.alive);
 }

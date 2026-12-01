@@ -1,5 +1,6 @@
 import { secondsToTicks, TICK_RATE } from '@/core/fixedLoop';
 import type { CombatRules } from '../definitions';
+import { addEnemy } from '../spawn';
 import type { World } from '../world';
 
 /**
@@ -42,19 +43,7 @@ function startWave(world: World): void {
 
 function spawn(world: World, enemyId: string): void {
   const def = world.setup.enemies[enemyId];
-  const start = world.path[0];
-  if (!def || !start) return;
-  world.enemies.push({
-    id: world.nextId++,
-    def,
-    hp: def.hp,
-    position: start,
-    previous: start,
-    velocity: { x: 0, y: 0 },
-    travelled: 0,
-    reachedCore: false,
-    alive: true,
-  });
+  if (def) addEnemy(world, def);
 }
 
 function spawnDue(world: World): void {

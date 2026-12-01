@@ -1,4 +1,4 @@
-import { defineEnemy, type CombatSetup } from './definitions';
+import { defineEnemy, defineTower, type CombatSetup } from './definitions';
 
 /** Small, fast combat used by the simulation tests (one-second countdowns, a 4-tile path). */
 const runner = defineEnemy({
@@ -15,6 +15,28 @@ const runner = defineEnemy({
 
 const glider = defineEnemy({ ...runner, id: 'glider', archetype: 'flyer' });
 
+/** Standing target for tower tests. */
+export const DUMMY = defineEnemy({ ...runner, id: 'dummy', speed: 0, hp: 40 });
+
+export const SHOOTER = defineTower({
+  id: 'shooter',
+  archetype: 'shooter',
+  school: 'pyre',
+  cost: 50,
+  range: 3,
+  cooldown: 1,
+  onHit: [{ type: 'damage', amount: 4 }],
+  projectile: {
+    motion: 'straight',
+    aim: 'current',
+    speed: 10,
+    persistence: 0,
+    radius: 0.1,
+    visual: 'test',
+  },
+  visual: 'test',
+});
+
 export const TEST_SETUP: CombatSetup = {
   sanctuary: {
     id: 'test',
@@ -24,7 +46,8 @@ export const TEST_SETUP: CombatSetup = {
       [4, 4],
     ],
   },
-  enemies: { runner, glider },
+  towers: { shooter: SHOOTER },
+  enemies: { runner, glider, dummy: DUMMY },
   waves: [
     { groups: [{ enemy: 'runner', count: 2, every: 0.5, delay: 0 }] },
     { groups: [{ enemy: 'glider', count: 1, every: 1, delay: 0 }] },
@@ -37,4 +60,10 @@ export const TEST_SETUP: CombatSetup = {
     firstCountdown: 1,
     betweenWaves: 1,
   },
+};
+
+/** Same combat without waves for a long while: tests place their own enemies. */
+export const QUIET_SETUP: CombatSetup = {
+  ...TEST_SETUP,
+  rules: { ...TEST_SETUP.rules, firstCountdown: 1000 },
 };

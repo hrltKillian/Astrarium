@@ -1,3 +1,4 @@
+import type { SchoolId } from '@/core/tokens';
 import type { Point } from '@/core/vec2';
 
 /**
@@ -7,4 +8,11 @@ import type { Point } from '@/core/vec2';
 export type FxEvent =
   | { type: 'waveStart'; wave: number }
   | { type: 'leak'; enemyId: number; at: Point }
+  | { type: 'death'; enemyId: number; at: Point }
+  | { type: 'towerBuilt'; towerId: number }
+  | { type: 'shot'; towerId: number }
+  | { type: 'hit'; at: Point; school: SchoolId }
+  | { type: 'fizzle'; at: Point; school: SchoolId }
+  | { type: 'chain'; towerId: number; points: readonly Point[] }
+  | { type: 'pulse'; towerId: number; radius: number }
   | { type: 'commandRejected'; reason: string };

@@ -21,3 +21,25 @@ export function distance(from: Point, to: Point): number {
   const dy = to.y - from.y;
   return Math.sqrt(dx * dx + dy * dy);
 }
+
+/**
+ * Where a moving point first comes within `radius` of `target` along the segment from `start` to
+ * `end`: the fraction of the segment (0 to 1), or undefined if it never does. Used for hits
+ * between two ticks, so fast projectiles cannot pass through an enemy.
+ */
+export function segmentContact(
+  segment: { start: Point; end: Point },
+  target: Point,
+  radius: number,
+): number | undefined {
+  const { start, end } = segment;
+  const direction = { x: end.x - start.x, y: end.y - start.y };
+  const lengthSquared = direction.x * direction.x + direction.y * direction.y;
+  const along =
+    lengthSquared === 0
+      ? 0
+      : ((target.x - start.x) * direction.x + (target.y - start.y) * direction.y) / lengthSquared;
+  const t = Math.min(1, Math.max(0, along));
+  const closest = { x: start.x + direction.x * t, y: start.y + direction.y * t };
+  return distance(closest, target) <= radius ? t : undefined;
+}
