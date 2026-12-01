@@ -10,6 +10,7 @@ import { summarizeActions, summarizeTower } from '@/sim/summary';
 import { previewTower } from '@/sim/towerStats';
 import type { Star } from '@/run/constellation';
 import { corruptionTier } from '@/run/corruption';
+import { RUN_SETUP } from '@/content/run';
 import { TALENTS } from '@/content/talents';
 import type { Profile } from '@/meta/profile';
 import { canLearn } from '@/meta/talents';
@@ -196,6 +197,20 @@ export function publishMechanism(profile: Profile): void {
     available: canLearn(profile, talent),
   }));
   publishIfChanged(flowView.talents, talents);
+}
+
+const LOOT_KINDS = [
+  ['towers', 'tower'],
+  ['spells', 'spell'],
+  ['relics', 'relic'],
+] as const;
+
+/** What the milestones just reached added to the reliquaries (GDD §10), named by kind. */
+export function publishUnlocked(ids: readonly string[]): void {
+  const items = ids.flatMap((id) =>
+    LOOT_KINDS.flatMap(([table, kind]) => (id in RUN_SETUP.loot[table] ? [{ kind, id }] : [])),
+  );
+  publishIfChanged(runView.unlocked, items);
 }
 
 /** The Stardust the Night just brought (GDD §10). */

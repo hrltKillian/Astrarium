@@ -511,5 +511,6 @@
   "mechanism.branch.arcana": "Arcana",
   "mechanism.branch.fortune": "Fortune",
   "mechanism.branch.cartography": "Cartography",
-  "mechanism.back": "Back"
+  "mechanism.back": "Back",
+  "unlocked.items": "New in the reliquaries: {names}"
 }
