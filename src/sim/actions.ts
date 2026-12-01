@@ -1,23 +1,25 @@
 import type { Point } from '@/core/vec2';
-import { harm } from './damage';
+import { dealDamage } from './damage';
 import type { Action } from './definitions';
 import { enemiesWithin } from './queries';
+import { triggerReaction } from './reactions';
 import { addStatus } from './statuses';
 import type { Enemy, World } from './world';
 
-/** Shared effects (GDD §4.4): towers, spells and later relics all apply them through here. */
-const MIN_DAMAGE = 1;
+/** Shared effects (GDD §4.4): towers, spells, reactions and later relics all apply them here. */
+function applyStatus(world: World, enemy: Enemy, action: Action & { type: 'applyStatus' }): void {
+  const applied = addStatus(world, enemy, action);
+  const reaction = applied && triggerReaction(world, enemy, applied);
+  if (!reaction) return;
+  if (reaction.radius === undefined) runActions(world, enemy, reaction.actions);
+  else
+    runActionsAround(world, { center: enemy.position, radius: reaction.radius }, reaction.actions);
+}
 
 export function runActions(world: World, enemy: Enemy, actions: readonly Action[]): void {
   for (const action of actions) {
-    switch (action.type) {
-      case 'damage':
-        harm(world, enemy, Math.max(MIN_DAMAGE, action.amount - enemy.def.armor));
-        break;
-      case 'applyStatus':
-        addStatus(enemy, action);
-        break;
-    }
+    if (action.type === 'damage') dealDamage(world, enemy, { amount: action.amount, direct: true });
+    else applyStatus(world, enemy, action);
   }
 }
 
@@ -32,7 +34,7 @@ export function runActionsAround(
   return targets.length;
 }
 
-/** Same actions with their damage multiplied (chain falloff, spell power…). */
+/** Same actions with their damage multiplied (chain falloff, tower damage stat…). */
 export function scaleDamage(actions: readonly Action[], factor: number): Action[] {
   return actions.map((action) =>
     action.type === 'damage' ? { ...action, amount: action.amount * factor } : action,

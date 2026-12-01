@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TICK_RATE } from '@/core/fixedLoop';
 import { defineTower, type ProjectileDef, type TowerDef } from './definitions';
 import { addEnemy } from './spawn';
-import { speedFactor } from './statuses';
+import { enemyStat } from './enemyStats';
 import { DUMMY, HARP, QUIET_SETUP, SHOOTER, TEST_SETUP } from './testSetup';
 import { createWorld, queueCommand, stepWorld, type World } from './world';
 
@@ -114,26 +114,26 @@ describe('chain and pulse', () => {
       ...SHOOTER,
       archetype: 'pulse',
       range: 2,
-      onHit: [{ type: 'applyStatus', status: 'slow', magnitude: 0.4, duration: 2 }],
+      onHit: [{ type: 'applyStatus', status: 'chill' }],
     });
     const world = worldWith(wolf);
     const enemy = addEnemy(world, TEST_SETUP.enemies.runner ?? DUMMY, 2);
     build(world, 'shooter', [2, 1]);
     stepWorld(world);
-    expect(speedFactor(enemy)).toBeCloseTo(0.6, 9);
+    expect(enemyStat(enemy, 'speed')).toBeCloseTo(enemy.def.speed * 0.75, 9);
   });
 });
 
 describe('statuses and armour', () => {
-  it('burn deals its damage per second over its duration', () => {
+  it('burn deals its damage per second over its duration, through armour', () => {
     const burner = defineTower({
       ...SHOOTER,
       archetype: 'pulse',
       cooldown: 100,
-      onHit: [{ type: 'applyStatus', status: 'burn', magnitude: 4, duration: 2 }],
+      onHit: [{ type: 'applyStatus', status: 'scorch' }],
     });
     const world = worldWith(burner);
-    const enemy = addEnemy(world, DUMMY, 2);
+    const enemy = addEnemy(world, { ...DUMMY, armor: 50 }, 2);
     build(world, 'shooter', [2, 1]);
     run(world, 3 * TICK_RATE);
     expect(DUMMY.hp - enemy.hp).toBeCloseTo(8, 6);

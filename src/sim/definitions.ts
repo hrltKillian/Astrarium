@@ -65,20 +65,44 @@ export interface CombatRules {
   };
 }
 
-/** Lasting effects on enemies (GDD §4.5). */
-export type StatusId = 'burn' | 'slow';
-
-/** Shared effects, reused by towers, spells and later relics (GDD §4.4: actions). */
+/** Shared effects, reused by towers, spells, reactions and later relics (GDD §4.4: actions). */
 export type Action =
   | { readonly type: 'damage'; readonly amount: number }
-  | {
-      readonly type: 'applyStatus';
-      readonly status: StatusId;
-      /** Burn: damage per second. Slow: fraction of speed removed (0 to 1). */
-      readonly magnitude: number;
-      /** Seconds. */
-      readonly duration: number;
-    };
+  /** Adds stacks (one by default) of a status of the content. */
+  | { readonly type: 'applyStatus'; readonly status: string; readonly stacks?: number };
+
+/** Enemy stats that statuses (and later affixes) change through modifiers (GDD §14.6). */
+export type EnemyStat = 'speed' | 'armor' | 'damageTaken';
+
+/** A lasting effect on enemies (GDD §4.5), as data: the systems know no status by name. */
+export interface StatusDef {
+  readonly id: string;
+  /** The school it belongs to, which also gives its colour on screen. */
+  readonly school: SchoolId;
+  /** Seconds; each application starts it again. */
+  readonly duration: number;
+  /** Each application adds a stack, up to this many. */
+  readonly maxStacks: number;
+  /** Per stack (add and increased scale with the stacks). */
+  readonly modifiers?: readonly Modifier<EnemyStat>[];
+  /** Per stack; ignores armour. */
+  readonly damagePerSecond?: number;
+  /** Once at its maximum stacks, the status turns into this one (Slow becomes Frozen). */
+  readonly becomes?: string;
+  /** The next direct hit leaps on to the nearest other enemy, then the status ends (Electrified). */
+  readonly discharge?: { readonly range: number; readonly share: number };
+}
+
+/** Two statuses meeting on an enemy (GDD §4.5, §14.6): some are consumed, an effect bursts out. */
+export interface ReactionDef {
+  readonly id: string;
+  readonly requires: readonly [string, string];
+  /** At least one of the required statuses, so reactions always end. */
+  readonly consumes: readonly string[];
+  /** On the enemy, or on every enemy around it when there is a radius (tiles). */
+  readonly actions: readonly Action[];
+  readonly radius?: number;
+}
 
 /** Projectiles (GDD §4.9): straight by default; homing is one motion among others. */
 export interface ProjectileDef {
@@ -164,6 +188,8 @@ export interface CombatSetup {
   readonly avatar: AvatarDef;
   /** The spells of the Grimoire, in slot order (GDD §4.6). */
   readonly spells: readonly SpellDef[];
+  readonly statuses: Readonly<Record<string, StatusDef>>;
+  readonly reactions: readonly ReactionDef[];
   readonly rules: CombatRules;
 }
 
@@ -180,5 +206,13 @@ export function defineAvatar(def: AvatarDef): AvatarDef {
 }
 
 export function defineSpell(def: SpellDef): SpellDef {
+  return def;
+}
+
+export function defineStatus(def: StatusDef): StatusDef {
+  return def;
+}
+
+export function defineReaction(def: ReactionDef): ReactionDef {
   return def;
 }

@@ -10,7 +10,7 @@ export default defineTower({
   cooldown: 1.8,
   onHit: [
     { type: 'damage', amount: 3 },
-    { type: 'applyStatus', status: 'slow', magnitude: 0.4, duration: 1.5 },
+    { type: 'applyStatus', status: 'slow' },
   ],
   visual: 'tower/pale_moon_wolf',
 });
