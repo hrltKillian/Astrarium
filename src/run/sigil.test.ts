@@ -59,7 +59,13 @@ describe('the sigil', () => {
       glimmer: 15,
     });
     const run = walked(['crown', 'crown']);
-    const content = { base: QUIET_SETUP, relics: {}, influences: {}, rites: { crown: CROWN } };
+    const content = {
+      base: QUIET_SETUP,
+      relics: {},
+      influences: {},
+      rites: { crown: CROWN },
+      vials: {},
+    };
     const boss = { ...run.map.stars[0], kind: 'boss' } as Star;
     expect(combatFor(content, run, boss).rite?.power).toBe(2);
     expect(combatFor(content, run, { ...boss, kind: 'combat' }).rite).toBeUndefined();

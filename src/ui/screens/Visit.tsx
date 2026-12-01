@@ -23,14 +23,16 @@ const EFFECT_TEXT: { readonly [K in RunEffect['type']]: (effect: EffectOf<K>) =>
   rankUp: () => t('effect.rankUp'),
   relic: ({ id }) => t('effect.relic', { name: t(nameKey('relic', id)) }),
   spell: ({ id }) => t('effect.spell', { name: t(nameKey('spell', id)) }),
+  vial: ({ id }) => t('effect.vial', { name: t(nameKey('vial', id)) }),
   cleanse: ({ id }) =>
     id ? t('effect.cleanse', { name: t(nameKey('curse', id)) }) : t('effect.cleanseOldest'),
 };
 
 /** What the item of an effect does, when it names one. */
 function detailOf(effect: RunEffect): MessageKey | null {
-  if (effect.type === 'relic' || effect.type === 'spell')
+  if (effect.type === 'relic' || effect.type === 'spell' || effect.type === 'vial') {
     return descriptionKey(effect.type, effect.id);
+  }
   if (effect.type === 'cleanse' && effect.id) return descriptionKey('curse', effect.id);
   return null;
 }

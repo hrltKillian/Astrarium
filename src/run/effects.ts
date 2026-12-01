@@ -50,6 +50,9 @@ const APPLY: {
   spell: (run, { id }) => {
     run.grimoire = { ...run.grimoire, spells: [...run.grimoire.spells, id] };
   },
+  vial: (run, { id }) => {
+    if (run.vials.length < run.setup.vials.slots) run.vials = [...run.vials, id];
+  },
   cleanse: (run, { id = run.grimoire.curses[0] }) => {
     run.grimoire = { ...run.grimoire, curses: run.grimoire.curses.filter((curse) => curse !== id) };
   },

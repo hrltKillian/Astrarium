@@ -127,6 +127,7 @@ function fight(run: RunState, star: Star, tally: Tally): void {
     won: world.outcome === 'victory',
     fortune: world.fortune,
     found: world.found,
+    vials: world.vials,
     coreHp: world.coreHp,
     towers: placedTowers(world),
     glimmer: world.glimmer,

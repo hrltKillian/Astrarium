@@ -1,6 +1,7 @@
 import type { SchoolId } from '@/core/tokens';
 import type { Action, Attack, ProjectileDef, TowerStat, ZoneDef } from './definitions';
 import type { Modifier } from './stats';
+import type { Burst } from './burst';
 import type { AbilityDef } from './systems/ability';
 
 /**
@@ -49,5 +50,22 @@ export function defineAvatar(def: AvatarDef): AvatarDef {
 }
 
 export function defineSpell(def: SpellDef): SpellDef {
+  return def;
+}
+
+/** A vial (GDD §8): used once in combat, it releases its burst on every Hollow at once. */
+export interface VialDef {
+  readonly id: string;
+  readonly burst: Burst;
+}
+
+/** The vials of a combat: those the Night carries, and those a slain Carrier may leave. */
+export interface VialRules {
+  readonly pool: readonly VialDef[];
+  readonly carried: readonly string[];
+  readonly slots: number;
+}
+
+export function defineVial(def: VialDef): VialDef {
   return def;
 }

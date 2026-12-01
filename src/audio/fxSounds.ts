@@ -42,6 +42,7 @@ const HEARING: Hearing = {
   bossPhase: () => 'bossPhase',
   relic: () => 'relic',
   rite: () => 'rite',
+  vial: () => 'spell',
   ability: () => 'ability',
   dice: () => 'dice',
   prophecy: (event) => (event.fulfilled ? 'prophecyFulfilled' : 'prophecyFailed'),

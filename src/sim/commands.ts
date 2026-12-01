@@ -14,4 +14,6 @@ export type Command =
   | { type: 'castSpell'; spell: string; at: Point }
   | { type: 'invokeRite' }
   /** `at` is in tile units. */
-  | { type: 'useAbility'; at: Point };
+  | { type: 'useAbility'; at: Point }
+  /** A carried vial, by its slot. */
+  | { type: 'useVial'; slot: number };

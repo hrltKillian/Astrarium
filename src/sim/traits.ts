@@ -3,6 +3,7 @@ import { distance } from '@/core/vec2';
 import type { EnemyStat, TraitDef } from './definitions';
 import { layoutChanged } from './layout';
 import { spawnGroup } from './spawn';
+import { findVial } from './systems/vials';
 import type { Modifier } from './stats';
 import { addHook } from './triggers';
 import type { Enemy, World } from './world';
@@ -117,7 +118,7 @@ const BEHAVIOURS: { readonly [K in TraitDef['type']]: Behaviour<K> } = {
   },
   carrier: {
     onDeath: (world, enemy, trait) => {
-      world.found.push(trait.rarity);
+      if (!findVial(world)) world.found.push(trait.rarity);
       world.fx.push({ type: 'relic', relic: 'carrier', at: enemy.position });
     },
   },

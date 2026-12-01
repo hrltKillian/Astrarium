@@ -84,6 +84,8 @@ export const combatView = {
   toast: signal<Toast | null>(null),
   /** The avatar's ability (GDD §4.7), and whole seconds before it is ready again. */
   ability: signal<{ id: string; cooldown: number } | null>(null),
+  /** The vials carried, by slot (GDD §8). */
+  vials: signal<readonly string[]>([]),
   /** The last throw of the Knucklebones (GDD §7.2). */
   roll: signal<readonly [number, number] | null>(null),
   /** Aléa's prophecy of the wave (GDD §7.2). */
@@ -220,6 +222,7 @@ export interface UiActions {
   leaveVisit: () => void;
   callWave: () => void;
   invokeRite: () => void;
+  useVial: (slot: number) => void;
   aim: (aim: Aim | null) => void;
   /** Upgrades the selected tower (naming the branch at level 3). */
   upgrade: (branch?: 'A' | 'B') => void;
