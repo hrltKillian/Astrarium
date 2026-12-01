@@ -1,7 +1,7 @@
 import { defineInkCreature } from '../../inkCreature';
 
 /** Ink Crow (flyer): a small body with pointed wings; its stain far below reads as altitude. */
-export const inkCrow = defineInkCreature({
+export default defineInkCreature({
   id: 'enemy/ink_crow',
   frame: { width: 72, height: 72, anchorX: 36, anchorY: 66 },
   body: {

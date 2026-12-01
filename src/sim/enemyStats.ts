@@ -1,11 +1,13 @@
 import type { EnemyStat } from './definitions';
 import { modified, type Modifier } from './stats';
+import { traitModifiers } from './traits';
 import type { Enemy, World } from './world';
 
 /**
  * An enemy's stats after the modifiers of its statuses (GDD §14.6). Computed when read:
  * statuses change every few ticks and an enemy rarely carries more than a few. Stacks and the
- * resonance power of a status (GDD §4.5) scale its add and increased modifiers.
+ * resonance power of a status (GDD §4.5) scale its add and increased modifiers. Traits and the
+ * auras of nearby enemies add theirs (GDD §4.8).
  */
 function statusModifiers(world: World, enemy: Enemy): Modifier<EnemyStat>[] {
   return enemy.statuses.flatMap((status) => {
@@ -25,5 +27,6 @@ const BASES: Readonly<Record<EnemyStat, (enemy: Enemy) => number>> = {
 };
 
 export function enemyStat(world: World, enemy: Enemy, stat: EnemyStat): number {
-  return Math.max(0, modified(BASES[stat](enemy), stat, statusModifiers(world, enemy)));
+  const modifiers = [...statusModifiers(world, enemy), ...traitModifiers(world, enemy)];
+  return Math.max(0, modified(BASES[stat](enemy), stat, modifiers));
 }

@@ -13,6 +13,16 @@ export interface StatusAuras {
   update(statuses: readonly StatusInstance[]): void;
 }
 
+/** Elites carry a steady glow per affix, in the affix's tint (GDD §4.8). */
+export function addAffixGlows(parent: Container, height: number, tints: readonly number[]): void {
+  for (const tint of tints) {
+    const glow = createGlow(AURA_RADIUS * 1.3, tint);
+    glow.y = -height;
+    glow.alpha = 0.45;
+    parent.addChildAt(glow, 0);
+  }
+}
+
 export function createStatusAuras(parent: Container, height: number): StatusAuras {
   const glows = new Map<string, Sprite>();
   return {

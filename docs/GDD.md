@@ -206,7 +206,7 @@ L'historique des écarts par rapport à la v1 est au §19.
     - Encensoir : A Encens lourd (flaques plus larges et durables) / B Encensoir balancé (plus rapide, explosion plus petite).
 - **Les ennemis suivent exactement le même modèle** : des archétypes de base, des données et des traits partagés (voir §4.8).
 - **On n'écrit du nouveau code que pour un nouvel archétype ou un nouvel effet réellement nécessaire,** jamais pour une tour en particulier. Ajouter une tour revient à ajouter un fichier de données, une recette visuelle et des clés i18n.
-  - Chaque fichier de `content/towers/` s'inscrit tout seul dans le registre (`content/registry.ts`).
+  - Chaque fichier de `content/towers/` (et de `content/enemies/`) s'inscrit tout seul dans le registre (`content/registry.ts`), et chaque recette visuelle par son export par défaut (`render/visuals.ts`).
   - Une tour qui n'a pas encore sa recette s'affiche en obélisque provisoire aux couleurs de son école, jusqu'à P7.
   - Un Soutien ne tire pas : il prête ses modificateurs aux tours qui attaquent dans son rayon, et des fils de constellation montrent ces liens. Exemple : la Harpe des Vents donne +25 % de cadence.
   - L'Artillerie tire comme un Tireur : c'est son projectile en cloche, avec explosion et zone en option, qui fait la différence (un seul code de tir).
@@ -329,6 +329,26 @@ Les traits utilisent les mêmes actions partagées que les tours et les sorts (`
 - Enragé = `modifyStats` sous un seuil de PV
 
 Un **élite** est un ennemi normal auquel on ajoute des affixes : il n'existe pas de code « élite ». Ajouter un ennemi, c'est ajouter un fichier de données, une recette visuelle et des clés i18n.
+
+**Fait en P2** :
+
+- **Traits** (`sim/traits.ts`) : un comportement par type de trait, qui agit à chaque tick (avec son horloge), à la mort (par le TriggerBus), dans les stats (modificateurs, auras des voisins) et dans les dégâts (immunité, résistance). Traits en place :
+  - `modifiers` : Blindé, Hâtif, et Enragé (sous une part de vie) ;
+  - `regen` ;
+  - `resist` : par école ; les coups portent désormais leur école ;
+  - `invisible` : impossible à viser sans une tour ou l'avatar à proximité, mais les zones le touchent ;
+  - `phase` ;
+  - `split` ;
+  - `aura` : modificateurs et soin des voisins ;
+  - `spawner` ;
+  - `explosive` : réduit au silence les tours autour de lui à sa mort ;
+  - `saboteur` : réduit au silence la tour la plus proche à intervalle régulier.
+- **Reportés avec leur contenu** : `carrier` (reliquaires, P3), `dispel` (buffs et lignes de Merid, P4), l'attaque de l'avatar par le Briseur (PV de l'avatar), `openBreach` et `inkErase` (Berger d'Encre, P7).
+- **Archétypes Essaim et Boss** :
+  - un Essaim arrive en groupe, dispersé autour du chemin par le flux aléatoire du combat ; chaque membre garde son écart ;
+  - un Boss marche comme un Marcheur et ajoute les traits de ses phases (`phases: [{ below, traits }]`) quand sa vie passe sous chaque seuil.
+- **Affixes** en données (`content/affixes.ts`) ; une vague donne des affixes à un groupe pour en faire des élites. À l'écran, un élite est teinté selon ses affixes, un Voilé est presque invisible, un Spectre vacille quand il est immunisé, et une tour réduite au silence s'assombrit.
+- **Contenu** : l'Essaim d'encre et le Scindeur s'ajoutent aux vagues de l'acte 1, avec des élites des vagues 6 à 10. Comme les tours, chaque ennemi a son fichier (`content/enemies/<id>.ts`), et chaque recette visuelle s'inscrit par son export par défaut.
 
 **Les douze ennemis de la démo :**
 
@@ -764,7 +784,8 @@ src/
                 # cooldown (rythme d'attaque partagé par tours et avatar), headless (combat joué depuis un script de commandes),
                 # stats (modificateurs, §14.6), towerStats (stats dérivées des tours, recalculées quand la disposition change),
                 # towerStages (stade et définition effective d'une tour, rang de son type), towerProgress (amélioration, vente, rang),
-                # resonances (paliers d'école), triggers (TriggerBus), layout (layoutChanged : résonances puis stats) ;
+                # resonances (paliers d'école), triggers (TriggerBus), layout (layoutChanged : résonances puis stats),
+                # traits (traits d'ennemis, affixes et phases de boss) ;
                 # systems/ : waves, movement (archétypes marcheur, volant), leaks, building, towers, projectiles,
                 # avatar (déplacement A*, tir partagé avec le Tireur), spells (mana, temps de recharge, sorts de zone) ;
                 # systems/zones (zones persistantes) ; archetypes/towers/ : shooter (et artillery, qui tire pareil
@@ -779,7 +800,8 @@ src/
     spatial/    # UniformGrid (le chemin, lui, utilise core/polyline)
   run/          # (P3) RunState, constellationGen, nodes, sanctuary, terrainMods, sigils, corruption, reliquaries+pity, merchant, prophecy, grimoire
   meta/         # (P8) profile, talents, unlocks, storyFlags, codex, circles, daily
-  content/      # PUR, données seules : towers/ (un fichier par tour, inscrit tout seul via registry.ts), enemies, avatars, spells,
+  content/      # PUR, données seules : towers/ et enemies/ (un fichier chacun, inscrit tout seul via registry.ts), affixes,
+                # progression, statuses, reactions, resonances, avatars, spells,
                 # sanctuaries, waves, combat ; plus tard : towers/ spells/ relics/ statuses/ characters/ events/ dialogues/
   render/       # createRenderer, layout (1920×1080, cases de 64 px, HUD, placement au sol), atlasBackground, constellationPath,
                 # towerView (corps + lumières), towerHalo (halo de rang animé), creatureView (Creux animés),

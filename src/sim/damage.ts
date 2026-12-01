@@ -1,5 +1,6 @@
 import { distance } from '@/core/vec2';
 import { enemyStat } from './enemyStats';
+import { resistanceTo } from './traits';
 import { emit } from './triggers';
 import type { Enemy, World } from './world';
 
@@ -14,6 +15,8 @@ export interface Hit {
   amount: number;
   /** Direct hits meet armour and set off discharges; damage over time does neither. */
   direct: boolean;
+  /** The school striking, for resistances. */
+  school?: string;
 }
 
 export function gainMana(world: World, amount: number): void {
@@ -58,11 +61,12 @@ function discharge(world: World, enemy: Enemy, amount: number): void {
 }
 
 export function dealDamage(world: World, enemy: Enemy, hit: Hit): void {
-  if (!enemy.alive) return;
+  if (!enemy.alive || enemy.immune) return;
   const reduced = hit.direct
     ? Math.max(MIN_DAMAGE, hit.amount - enemyStat(world, enemy, 'armor'))
     : hit.amount;
-  const amount = reduced * enemyStat(world, enemy, 'damageTaken');
+  const resisted = reduced * (1 - resistanceTo(enemy, hit.school));
+  const amount = resisted * enemyStat(world, enemy, 'damageTaken');
   harm(world, enemy, amount);
   if (hit.direct) discharge(world, enemy, amount);
 }

@@ -24,6 +24,10 @@ const ATTACKS: Readonly<Partial<Record<TowerArchetype, TowerAttack>>> = {
 
 export function updateTowers(world: World): void {
   for (const tower of world.towers) {
+    if (tower.disabled > 0) {
+      tower.disabled -= 1;
+      continue;
+    }
     const attack = ATTACKS[tower.def.archetype];
     if (!attack || !('cooldown' in tower.def)) continue;
     const seconds = tower.def.cooldown / tower.stats.attackSpeed;

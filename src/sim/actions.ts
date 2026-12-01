@@ -23,7 +23,7 @@ function strike(world: World, enemy: Enemy, action: Action & { type: 'damage' })
   const critical = crit !== undefined && nextFloat(world.rng) < crit.chance;
   if (critical) world.fx.push({ type: 'crit', at: enemy.position });
   const amount = critical ? action.amount * crit.multiplier : action.amount;
-  dealDamage(world, enemy, { amount, direct: true });
+  dealDamage(world, enemy, { amount, direct: true, school: action.school });
 }
 
 export function runActions(world: World, enemy: Enemy, actions: readonly Action[]): void {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ACT1_COMBAT } from '@/content/combat';
 import { everyStage } from '@/sim/towerStages';
 import { hasProjectileVisual } from './projectileView';
-import { AVATAR_VISUALS, CREATURE_VISUALS, towerVisual } from './visuals';
+import { AFFIX_TINTS, AVATAR_VISUALS, CREATURE_VISUALS, towerVisual } from './visuals';
 
 /** Content validation, rendering side (GDD §14.6): every tower and enemy has its visual recipe. */
 describe('visuals', () => {
@@ -15,6 +15,10 @@ describe('visuals', () => {
       expect(CREATURE_VISUALS[enemy.visual], enemy.id).toBeDefined();
     }
     expect(AVATAR_VISUALS[ACT1_COMBAT.avatar.visual]).toBeDefined();
+  });
+
+  it('tint every affix', () => {
+    for (const id of Object.keys(ACT1_COMBAT.affixes)) expect(AFFIX_TINTS[id], id).toBeDefined();
   });
 
   it('draw every projectile the content fires, at every stage', () => {

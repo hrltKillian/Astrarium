@@ -16,7 +16,7 @@ function coreOf(world: World, enemy: Enemy) {
   return world.path.at(-1) ?? enemy.position;
 }
 
-/** Walkers follow the path. */
+/** Walkers follow the path, a swarm member keeping its sideways offset from it. */
 const walker: ArchetypeMotion = {
   move(world, enemy, speed) {
     enemy.travelled += speed / TICK_RATE;
@@ -25,7 +25,8 @@ const walker: ArchetypeMotion = {
       return;
     }
     const { point, direction } = pointAlong(world.path, enemy.travelled);
-    enemy.position = point;
+    const side = enemy.lateral;
+    enemy.position = { x: point.x - direction.y * side, y: point.y + direction.x * side };
     enemy.velocity = { x: direction.x * speed, y: direction.y * speed };
   },
   remaining: (world, enemy) => world.pathLength - enemy.travelled,
@@ -54,7 +55,13 @@ const flyer: ArchetypeMotion = {
   remaining: (world, enemy) => distance(enemy.position, coreOf(world, enemy)),
 };
 
-const MOTIONS: Readonly<Record<EnemyArchetype, ArchetypeMotion>> = { walker, flyer };
+/** Swarms and bosses walk the path too; what sets them apart is how they come and their phases. */
+const MOTIONS: Readonly<Record<EnemyArchetype, ArchetypeMotion>> = {
+  walker,
+  flyer,
+  swarm: walker,
+  boss: walker,
+};
 
 export function distanceToCore(world: World, enemy: Enemy): number {
   return MOTIONS[enemy.def.archetype].remaining(world, enemy);

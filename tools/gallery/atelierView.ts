@@ -1,9 +1,9 @@
 import { Container, Graphics, Text, type Ticker } from 'pixi.js';
 import { PALETTE, SERIF_FONT } from '@/core/tokens';
-import { penitentLantern } from '@/render/art/recipes/towers/penitentLantern';
+import penitentLantern from '@/render/art/recipes/towers/penitentLantern';
 import { RANKS, TOWER_STAGES } from '@/render/art/towerFrame';
 import { drawAtlas } from '@/render/atlasBackground';
-import { astromancer } from '@/render/art/recipes/avatars/astromancer';
+import astromancer from '@/render/art/recipes/avatars/astromancer';
 import { createAvatarView } from '@/render/avatarView';
 import { createCreatureView } from '@/render/creatureView';
 import { createTowerView, type TowerView } from '@/render/towerView';

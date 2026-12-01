@@ -63,4 +63,20 @@ describe('content', () => {
       ).toBe(true);
     }
   });
+
+  it('only gives affixes that exist, and traits that bring forth enemies that exist', () => {
+    const groups = ACT1_COMBAT.waves.flatMap((wave) => wave.groups);
+    for (const id of groups.flatMap((group) => group.affixes ?? [])) {
+      expect(ACT1_COMBAT.affixes[id], id).toBeDefined();
+    }
+    const traits = [
+      ...Object.values(ACT1_COMBAT.enemies).flatMap((enemy) => enemy.traits ?? []),
+      ...Object.values(ACT1_COMBAT.affixes).flatMap((affix) => affix.traits),
+    ];
+    for (const trait of traits) {
+      const brought =
+        trait.type === 'split' ? trait.into : trait.type === 'spawner' ? trait.enemy : null;
+      if (brought) expect(ACT1_COMBAT.enemies[brought], brought).toBeDefined();
+    }
+  });
 });

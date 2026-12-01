@@ -58,6 +58,18 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
     fx.pulse(at, radius, color);
     particles.burst({ at, count: 16, color, speed: radius * 2 });
   },
+  sabotage: (event, { fx }) => {
+    const at = toScreen(event.at);
+    const radius = Math.max(event.radius * TILE_SIZE, 20);
+    fx.flash(at, radius * 0.6, PALETTE.alarm);
+    fx.pulse(at, radius, PALETTE.alarm);
+  },
+  bossPhase: (event, { fx, particles }) => {
+    const at = toScreen(event.at);
+    fx.flash(at, 90, PALETTE.starlight);
+    fx.pulse(at, 140, PALETTE.inkRim);
+    particles.burst({ at, count: 40, color: PALETTE.starlight, speed: 220 });
+  },
   crit: (event, { fx, particles }) => {
     const at = toScreen(event.at);
     fx.flash(at, 22, PALETTE.gold);

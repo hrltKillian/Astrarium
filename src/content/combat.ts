@@ -1,12 +1,12 @@
 import type { CombatSetup } from '@/sim/definitions';
+import { AFFIXES } from './affixes';
 import { astromancer } from './avatars';
-import { ENEMIES } from './enemies';
 import { act1Trail } from './sanctuaries';
 import { SPELLS } from './spells';
 import { PROGRESSION } from './progression';
 import { REACTIONS } from './reactions';
 import { RESONANCES } from './resonances';
-import { TOWERS } from './registry';
+import { ENEMIES, TOWERS } from './registry';
 import { STATUSES } from './statuses';
 import { ACT1_WAVES } from './waves';
 
@@ -21,6 +21,7 @@ export const ACT1_COMBAT: CombatSetup = {
   statuses: STATUSES,
   reactions: REACTIONS,
   resonances: RESONANCES,
+  affixes: AFFIXES,
   rules: {
     startingGlimmer: 150,
     coreHp: 30,

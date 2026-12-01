@@ -1,6 +1,6 @@
 import { secondsToTicks, TICK_RATE } from '@/core/fixedLoop';
 import type { CombatRules } from '../definitions';
-import { addEnemy } from '../spawn';
+import { spawnGroup } from '../spawn';
 import type { World } from '../world';
 
 /**
@@ -11,6 +11,8 @@ import type { World } from '../world';
 interface ScheduledSpawn {
   tick: number;
   enemy: string;
+  /** Affixes that make it an elite. */
+  affixes?: readonly string[];
 }
 
 export interface WaveState {
@@ -33,6 +35,7 @@ function startWave(world: World): void {
     Array.from({ length: group.count }, (_, index) => ({
       tick: world.tick + secondsToTicks(group.delay + index * group.every),
       enemy: group.enemy,
+      affixes: group.affixes,
     })),
   );
   world.waves.schedule = schedule.sort((a, b) => a.tick - b.tick);
@@ -41,16 +44,12 @@ function startWave(world: World): void {
   world.fx.push({ type: 'waveStart', wave: world.waves.next });
 }
 
-function spawn(world: World, enemyId: string): void {
-  const def = world.setup.enemies[enemyId];
-  if (def) addEnemy(world, def);
-}
-
 function spawnDue(world: World): void {
   const { schedule } = world.waves;
   while (schedule[0] && schedule[0].tick <= world.tick) {
     const due = schedule.shift();
-    if (due) spawn(world, due.enemy);
+    const def = due && world.setup.enemies[due.enemy];
+    if (def) spawnGroup(world, def, { affixes: due.affixes });
   }
 }
 

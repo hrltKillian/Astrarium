@@ -6,7 +6,58 @@ import type { Modifier } from './stats';
  * Shapes of the content the simulation runs on (GDD §14.6). Content files are plain data
  * declared with these types; the systems never know a particular enemy, tower or wave.
  */
-export type EnemyArchetype = 'walker' | 'flyer';
+export type EnemyArchetype = 'walker' | 'flyer' | 'swarm' | 'boss';
+
+/**
+ * Enemy traits (GDD §4.8): each type has one implementation (sim/traits.ts) and combines with
+ * any archetype. Affixes are traits too, and so are a boss's phases.
+ */
+export type TraitDef =
+  /** Stat modifiers, only below a share of its life when `below` is set (Armoured, Hasty, Enraged). */
+  | {
+      readonly type: 'modifiers';
+      readonly modifiers: readonly Modifier<EnemyStat>[];
+      readonly below?: number;
+    }
+  /** Life regained per second. */
+  | { readonly type: 'regen'; readonly perSecond: number }
+  /** Share of a school's damage it shrugs off. */
+  | { readonly type: 'resist'; readonly school: SchoolId; readonly share: number }
+  /** Untargetable unless a tower or the avatar stands within `revealRadius` (Veiled). */
+  | { readonly type: 'invisible'; readonly revealRadius: number }
+  /** Immune to damage for `duration` seconds out of every `every` (Spectre). */
+  | { readonly type: 'phase'; readonly every: number; readonly duration: number }
+  /** Splits into `count` enemies of another kind when it dies (Splitter). */
+  | { readonly type: 'split'; readonly into: string; readonly count: number }
+  /** Lends modifiers to the other enemies around it, and may heal them (Cantor). */
+  | {
+      readonly type: 'aura';
+      readonly radius: number;
+      readonly modifiers: readonly Modifier<EnemyStat>[];
+      readonly healPerSecond?: number;
+    }
+  /** Brings forth `count` enemies every `every` seconds (Ink Mother). */
+  | {
+      readonly type: 'spawner';
+      readonly enemy: string;
+      readonly every: number;
+      readonly count: number;
+    }
+  /** On death, silences the towers around it for `disable` seconds (Explosive affix). */
+  | { readonly type: 'explosive'; readonly radius: number; readonly disable: number }
+  /** Every `every` seconds, silences the nearest tower within `radius` (Breaker). */
+  | {
+      readonly type: 'saboteur';
+      readonly radius: number;
+      readonly every: number;
+      readonly disable: number;
+    };
+
+/** An affix (GDD §4.8): traits added to a normal enemy, which makes it an elite. */
+export interface AffixDef {
+  readonly id: string;
+  readonly traits: readonly TraitDef[];
+}
 
 export interface EnemyDef {
   readonly id: string;
@@ -22,6 +73,11 @@ export interface EnemyDef {
   readonly leakDamage: number;
   /** Glimmer earned for the kill. */
   readonly reward: number;
+  readonly traits?: readonly TraitDef[];
+  /** Swarm archetype: how many come together, and how far apart they spread (tiles). */
+  readonly swarm?: { readonly size: number; readonly spread: number };
+  /** Boss archetype: the traits each phase adds once its life falls below a share. */
+  readonly phases?: readonly { readonly below: number; readonly traits: readonly TraitDef[] }[];
   /** Id of the visual recipe that draws it. */
   readonly visual: string;
 }
@@ -33,6 +89,8 @@ export interface WaveGroup {
   readonly every: number;
   /** Seconds after the wave starts. */
   readonly delay: number;
+  /** Affixes that make the group's enemies elites. */
+  readonly affixes?: readonly string[];
 }
 
 export interface WaveDef {
@@ -70,7 +128,13 @@ export interface CombatRules {
 /** Shared effects, reused by towers, spells, reactions and later relics (GDD §4.4: actions). */
 export type Action =
   /** A damage action may carry its striker's critical chance (rolled when it lands). */
-  | { readonly type: 'damage'; readonly amount: number; readonly crit?: Crit }
+  | {
+      readonly type: 'damage';
+      readonly amount: number;
+      readonly crit?: Crit;
+      /** The school striking, for resistances. */
+      readonly school?: SchoolId;
+    }
   /** Adds stacks (one by default) of a status of the content. */
   | { readonly type: 'applyStatus'; readonly status: string; readonly stacks?: number };
 
@@ -318,12 +382,17 @@ export interface CombatSetup {
   readonly statuses: Readonly<Record<string, StatusDef>>;
   readonly reactions: readonly ReactionDef[];
   readonly resonances: readonly ResonanceDef[];
+  readonly affixes: Readonly<Record<string, AffixDef>>;
   /** Rank of each tower type for this run (★1 when absent), from the Grimoire (GDD §4.4). */
   readonly ranks?: Readonly<Record<string, Rank>>;
   readonly rules: CombatRules;
 }
 
 export function defineEnemy(def: EnemyDef): EnemyDef {
+  return def;
+}
+
+export function defineAffix(def: AffixDef): AffixDef {
   return def;
 }
 
