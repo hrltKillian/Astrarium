@@ -2,6 +2,7 @@ import { Container } from 'pixi.js';
 import { magicColor } from '@/core/tokens';
 import { distance, lerp, type Point } from '@/core/vec2';
 import { enemyStat } from '@/sim/enemyStats';
+import { rankOf } from '@/sim/towerStages';
 import type { Avatar } from '@/sim/systems/avatar';
 import type { Projectile } from '@/sim/systems/projectiles';
 import type { Enemy, Tower, World } from '@/sim/world';
@@ -44,33 +45,54 @@ interface ProjectileView {
 
 export interface EntityViewOptions {
   haloMotion?: HaloMotion;
-  /** Overrides how towers look (the gallery shows every stage and rank before the simulation has them). */
+  /** Overrides how towers look (the gallery shows every stage and rank side by side). */
   lookOf?: (tower: Tower) => TowerLook;
 }
 
-function defaultLook(tower: Tower): TowerLook {
-  return { stage: 'level1', rank: 1, seed: tower.id % VARIANTS };
+/** A tower looks like its stage (level or branch) and the rank of its type (GDD §4.4, §11). */
+function lookFromState(tower: Tower, world: World): TowerLook {
+  const stage = tower.branch
+    ? (`branch${tower.branch}` as const)
+    : (`level${tower.level}` as const);
+  return { stage, rank: rankOf(world, tower.base.id), seed: tower.id % VARIANTS };
+}
+
+/** A tower's view is baked for one look: it is built again when its stage or rank changes. */
+interface TowerEntry {
+  view: TowerView;
+  look: string;
 }
 
 function towerPool(
   layer: Container,
   options: EntityViewOptions,
-): ViewPool<Tower, TowerView, Frame> {
-  const lookOf = options.lookOf ?? defaultLook;
-  return createViewPool<Tower, TowerView, Frame>({
-    create(tower) {
-      const visual = towerVisual(tower.def);
-      const view = createTowerView(visual, lookOf(tower), options.haloMotion);
-      const center = toScreen(tower.position);
-      standAt(view.view, { x: center.x, y: center.y + TOWER_FOOT });
-      layer.addChild(view.view);
-      return view;
+): ViewPool<Tower, TowerEntry, Frame> {
+  const lookOf = (tower: Tower, world: World): TowerLook =>
+    options.lookOf?.(tower) ?? lookFromState(tower, world);
+  const build = (tower: Tower, look: TowerLook): TowerView => {
+    const view = createTowerView(towerVisual(tower.base), look, options.haloMotion);
+    const center = toScreen(tower.position);
+    standAt(view.view, { x: center.x, y: center.y + TOWER_FOOT });
+    layer.addChild(view.view);
+    return view;
+  };
+  return createViewPool<Tower, TowerEntry, Frame>({
+    create(tower, frame) {
+      const look = lookOf(tower, frame.world);
+      return { view: build(tower, look), look: JSON.stringify(look) };
     },
-    update: (view, _tower, frame) => {
-      view.update(frame.timeMs);
+    update(entry, tower, frame) {
+      const look = lookOf(tower, frame.world);
+      const key = JSON.stringify(look);
+      if (key !== entry.look) {
+        entry.view.view.destroy({ children: true });
+        entry.view = build(tower, look);
+        entry.look = key;
+      }
+      entry.view.update(frame.timeMs);
     },
-    destroy: (view) => {
-      view.view.destroy({ children: true });
+    destroy: (entry) => {
+      entry.view.view.destroy({ children: true });
     },
   });
 }
@@ -168,13 +190,13 @@ export function createEntityViews(layer: Container, options: EntityViewOptions =
   const towers = towerPool(layer, options);
   const creatures = creaturePool(layer);
   const muzzleOffset = (id: number): Point => {
-    const muzzle = towers.get(id)?.muzzle ?? { x: 0, y: 0 };
+    const muzzle = towers.get(id)?.view.muzzle ?? { x: 0, y: 0 };
     return { x: muzzle.x, y: muzzle.y + TOWER_FOOT };
   };
   const projectiles = projectilePool(layer, muzzleOffset);
   const avatars = avatarPool(layer);
   return {
-    tower: (id) => towers.get(id),
+    tower: (id) => towers.get(id)?.view,
     muzzleOf(id, tile) {
       const center = toScreen(tile);
       const offset = muzzleOffset(id);

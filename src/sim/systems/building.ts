@@ -1,6 +1,7 @@
 import { isInsideGrid, tileCenter, tileKey, type Tile } from '../grid';
 import { baseStats, refreshTowerStats } from '../towerStats';
-import type { World } from '../world';
+import type { TowerDef } from '../definitions';
+import type { Tower, World } from '../world';
 
 export interface BuildRequest {
   tower: string;
@@ -8,16 +9,22 @@ export interface BuildRequest {
 }
 
 /**
- * Building a tower (GDD §4.4): on a free tile off the path, paid in Glimmer. Returns the i18n
- * key of the reason a build is refused, or undefined when it is allowed (also used to preview it).
+ * Building a tower (GDD §4.4): on a free tile off the path, paid in Glimmer. Each copy of a type
+ * already on the map makes the next one dearer, to encourage variety.
  */
+export function buildCost(world: World, def: TowerDef): number {
+  const copies = world.towers.filter((tower) => tower.base.id === def.id).length;
+  return Math.round(def.cost * (1 + world.setup.rules.progression.copySurcharge * copies));
+}
+
+/** i18n key of the reason a build is refused, or undefined when it is allowed (also previewed). */
 export function buildRefusal(world: World, request: BuildRequest): string | undefined {
   const def = world.setup.towers[request.tower];
   const key = tileKey(request.tile);
   if (!def) return 'combat.reject.unknownTower';
   if (!isInsideGrid(request.tile) || world.pathKeys.has(key)) return 'combat.reject.tileBlocked';
   if (world.towers.some((tower) => tileKey(tower.tile) === key)) return 'combat.reject.tileBlocked';
-  if (world.glimmer < def.cost) return 'combat.reject.notEnoughGlimmer';
+  if (world.glimmer < buildCost(world, def)) return 'combat.reject.notEnoughGlimmer';
   return undefined;
 }
 
@@ -28,10 +35,16 @@ export function buildTower(world: World, request: BuildRequest): void {
     world.fx.push({ type: 'commandRejected', reason: reason ?? 'combat.reject.unknownTower' });
     return;
   }
-  world.glimmer -= def.cost;
-  const tower = {
+  const cost = buildCost(world, def);
+  world.glimmer -= cost;
+  const tower: Tower = {
     id: world.nextId++,
+    base: def,
     def,
+    level: 1,
+    branch: null,
+    spent: cost,
+    builtWave: world.waves.next,
     tile: request.tile,
     position: tileCenter(request.tile),
     cooldown: 0,

@@ -3,6 +3,7 @@ import { astromancer } from './avatars';
 import { ENEMIES } from './enemies';
 import { act1Trail } from './sanctuaries';
 import { SPELLS } from './spells';
+import { PROGRESSION } from './progression';
 import { REACTIONS } from './reactions';
 import { TOWERS } from './registry';
 import { STATUSES } from './statuses';
@@ -26,5 +27,6 @@ export const ACT1_COMBAT: CombatSetup = {
     firstCountdown: 10,
     betweenWaves: 8,
     mana: { max: 100, start: 50, perSecond: 2, perKill: 1 },
+    progression: PROGRESSION,
   },
 };

@@ -15,6 +15,20 @@ export interface Option {
   cost: number;
 }
 
+/** The tower chosen on the map, with what can be done to it (GDD §4.3, §4.4). */
+export interface SelectionView {
+  towerId: number;
+  /** Content id of the tower. */
+  tower: string;
+  level: number;
+  branch: 'A' | 'B' | null;
+  /** The next level, while there is one. */
+  upgrade: { cost: number; available: boolean } | null;
+  /** The two branches, offered at level 3. */
+  branches: readonly { branch: 'A' | 'B'; cost: number; available: boolean }[];
+  sellValue: number;
+}
+
 /** What a left click on the map will do (GDD §13). */
 export type Aim = { kind: 'build'; id: string } | { kind: 'spell'; id: string };
 
@@ -42,6 +56,7 @@ export const combatView = {
   /** Whole seconds before each spell is ready again, in slot order. */
   spellCooldowns: signal<readonly number[]>([]),
   aim: signal<Aim | null>(null),
+  selection: signal<SelectionView | null>(null),
   toast: signal<Toast | null>(null),
 };
 
@@ -49,5 +64,8 @@ export const combatView = {
 export interface UiActions {
   callWave: () => void;
   aim: (aim: Aim | null) => void;
+  /** Upgrades the selected tower (naming the branch at level 3). */
+  upgrade: (branch?: 'A' | 'B') => void;
+  sell: () => void;
   retry: () => void;
 }

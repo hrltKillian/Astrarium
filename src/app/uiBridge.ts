@@ -1,8 +1,11 @@
 import type { Signal } from '@preact/signals';
 import { TICK_RATE, type FixedLoop } from '@/core/fixedLoop';
 import { isMessageKey } from '@/i18n/i18n';
+import type { Branch } from '@/sim/definitions';
+import { buildCost } from '@/sim/systems/building';
+import { sellValue, upgradeCost, upgradeRefusal } from '@/sim/towerProgress';
 import type { World } from '@/sim/world';
-import { combatView, loopView, type Aim } from '@/ui/store';
+import { combatView, loopView, type Aim, type SelectionView } from '@/ui/store';
 
 /** Publishes the game state to the UI signals (the UI never reads game objects directly). */
 export function publishLoopState(loop: FixedLoop): void {
@@ -17,9 +20,15 @@ function countdownSeconds(world: World): number | null {
   return Math.ceil(waves.countdown / TICK_RATE);
 }
 
-/** Lists are new objects every frame: they only reach the signal when their content changed. */
-function publishList(target: Signal<readonly number[]>, values: readonly number[]): void {
-  if (values.join() !== target.value.join()) target.value = values;
+/** Objects are new every frame: they only reach the signal when their content changed. */
+function publishIfChanged<T>(target: Signal<T>, value: T): void {
+  if (JSON.stringify(value) !== JSON.stringify(target.value)) target.value = value;
+}
+
+function buildOptions(world: World): { id: string; cost: number }[] {
+  return Object.values(world.setup.towers)
+    .sort((a, b) => a.cost - b.cost)
+    .map((tower) => ({ id: tower.id, cost: buildCost(world, tower) }));
 }
 
 /** Called every frame: only values that changed reach the components. */
@@ -33,7 +42,8 @@ export function publishCombat(world: World): void {
   const cooldowns = world.setup.spells.map((spell) =>
     Math.ceil((world.spellCooldowns.get(spell.id) ?? 0) / TICK_RATE),
   );
-  publishList(combatView.spellCooldowns, cooldowns);
+  publishIfChanged(combatView.spellCooldowns, cooldowns);
+  publishIfChanged(combatView.buildOptions, buildOptions(world));
 }
 
 /** Called once per combat: what does not change while it lasts. */
@@ -42,11 +52,34 @@ export function publishCombatSetup(world: World): void {
   combatView.coreMax.value = setup.rules.coreHp;
   combatView.manaMax.value = setup.rules.mana.max;
   combatView.waveCount.value = setup.waves.length;
-  const option = ({ id, cost }: { id: string; cost: number }) => ({ id, cost });
-  const towers = Object.values(setup.towers).sort((a, b) => a.cost - b.cost);
-  combatView.buildOptions.value = towers.map(option);
-  combatView.spellOptions.value = setup.spells.map(option);
+  combatView.spellOptions.value = setup.spells.map(({ id, cost }) => ({ id, cost }));
   publishCombat(world);
+}
+
+function selectionOf(world: World, towerId: number | null): SelectionView | null {
+  const tower = world.towers.find((candidate) => candidate.id === towerId);
+  if (!tower) return null;
+  const step = (branch?: Branch) => ({
+    cost: upgradeCost(world, tower, branch) ?? 0,
+    available: upgradeRefusal(world, { towerId: tower.id, branch }) === undefined,
+  });
+  const offersBranches = tower.level === 3 && !tower.branch && tower.base.branches;
+  return {
+    towerId: tower.id,
+    tower: tower.base.id,
+    level: tower.level,
+    branch: tower.branch,
+    upgrade: tower.level < 3 ? step() : null,
+    branches: offersBranches
+      ? (['A', 'B'] as const).map((branch) => ({ branch, ...step(branch) }))
+      : [],
+    sellValue: sellValue(world, tower),
+  };
+}
+
+/** The selected tower, or null once it is gone. */
+export function publishSelection(world: World, towerId: number | null): void {
+  publishIfChanged(combatView.selection, selectionOf(world, towerId));
 }
 
 export function publishAim(aim: Aim | null): void {

@@ -3,7 +3,7 @@ import { pathLength } from '@/core/polyline';
 import { forkRng, type Rng } from '@/core/rng';
 import type { Point } from '@/core/vec2';
 import type { Command } from './commands';
-import type { Action, CombatSetup, EnemyDef, TowerDef } from './definitions';
+import type { Action, Branch, CombatSetup, EnemyDef, Rank, TowerDef } from './definitions';
 import type { FxEvent } from './fxEvents';
 import { pathTileKeys, tileCenter, type Tile } from './grid';
 import type { StatusInstance } from './statuses';
@@ -11,6 +11,7 @@ import type { TowerStats } from './towerStats';
 import { tickStatuses } from './statuses';
 import { createAvatar, sendAvatar, updateAvatar, type Avatar } from './systems/avatar';
 import { buildTower } from './systems/building';
+import { sellTower, upgradeTower } from './towerProgress';
 import { resolveLeaks } from './systems/leaks';
 import { moveEnemies } from './systems/movement';
 import { updateProjectiles, type Projectile } from './systems/projectiles';
@@ -41,7 +42,17 @@ export interface Enemy {
 
 export interface Tower {
   readonly id: number;
-  readonly def: TowerDef;
+  /** Its content definition. */
+  readonly base: TowerDef;
+  /** The definition it fights with: the base changed by its stages (towerProgress). */
+  def: TowerDef;
+  level: 1 | 2 | 3;
+  /** Level 4A or 4B once chosen. */
+  branch: Branch | null;
+  /** Glimmer spent on it, for sales. */
+  spent: number;
+  /** Waves started when it was built: sold during the same wave, it is fully refunded. */
+  readonly builtWave: number;
   readonly tile: Tile;
   /** Tile centre: ranges and targeting start here (GDD §4.4). */
   readonly position: Point;
@@ -74,6 +85,8 @@ export interface World {
   zones: Zone[];
   /** The combat's own random stream (critical hits…), seeded: replays stay identical. */
   rng: Rng;
+  /** Rank of each tower type (★1 when absent). */
+  ranks: Map<string, Rank>;
   avatar: Avatar;
   coreHp: number;
   glimmer: number;
@@ -103,6 +116,7 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     projectiles: [],
     zones: [],
     rng: forkRng(seed, 'combat'),
+    ranks: new Map(Object.entries(setup.ranks ?? {})),
     avatar: createAvatar(1, setup.avatar, core),
     coreHp: setup.rules.coreHp,
     glimmer: setup.rules.startingGlimmer,
@@ -125,6 +139,12 @@ const COMMAND_HANDLERS: Handlers<Command, World> = {
   },
   build: (command, world) => {
     buildTower(world, command);
+  },
+  upgrade: (command, world) => {
+    upgradeTower(world, command);
+  },
+  sell: (command, world) => {
+    sellTower(world, command.towerId);
   },
   moveAvatar: (command, world) => {
     sendAvatar(world, command.tile);

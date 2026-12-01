@@ -85,7 +85,7 @@
   opacity: 0.45;
 }
 
-.spellPanel {
+.rightPanel {
   position: absolute;
   right: 0;
   top: var(--hud-top-height);
@@ -166,4 +166,24 @@
 
 .outcomeTitle[data-outcome='defeat'] {
   color: var(--palette-alarm);
+}
+
+.selection {
+  margin-top: auto;
+  display: grid;
+  gap: 0.6em;
+  padding-top: 1em;
+  border-top: 1px solid color-mix(in srgb, var(--palette-gold) 30%, transparent);
+}
+
+.selectionTitle {
+  margin: 0;
+  font-weight: normal;
+  font-size: 1.15em;
+  letter-spacing: 0.1em;
+  color: var(--palette-gold);
+}
+
+.button[data-unavailable='true'] {
+  opacity: 0.45;
 }
