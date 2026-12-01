@@ -9,6 +9,11 @@ describe('toCssHex', () => {
   it('converts a full colour', () => {
     expect(toCssHex(PALETTE.gold)).toBe('#d9b26a');
   });
+
+  it('appends an alpha byte when translucent', () => {
+    expect(toCssHex(0xffffff, 0.5)).toBe('#ffffff80');
+    expect(toCssHex(0xffffff, 0)).toBe('#ffffff00');
+  });
 });
 
 describe('tokensToCssVars', () => {
