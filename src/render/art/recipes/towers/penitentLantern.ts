@@ -14,7 +14,7 @@ import { drawSunburst } from '../../motifs';
 import { defineTowerVisual, ornamentTier, PLINTH_TOP, type TowerLook } from '../../towerFrame';
 import type { Metal } from '../../towerRank';
 import type { Ctx2D } from '../../visual';
-import { headLights, paintStaffHead } from './penitentLanternHead';
+import { headLights, headSwing, paintStaffHead } from './penitentLanternHead';
 import { FIRE, LANTERN_SCHOOL, STAFF_FOOT_X, STAFF_TOP } from './penitentLanternShape';
 
 /**
@@ -159,6 +159,7 @@ const penitentLantern = defineTowerVisual({
   id: 'tower/penitent_lantern',
   school: LANTERN_SCHOOL,
   lights: headLights,
+  swing: headSwing,
   paintBody(ctx, look, metal) {
     paintRobe(ctx, look, metal);
     paintHood(ctx, metal);

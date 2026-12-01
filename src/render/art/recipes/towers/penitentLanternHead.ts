@@ -3,7 +3,13 @@ import { engrave, ellipsePath, fillPath, rectPath, shadeVolume, sparkle } from '
 import type { Point } from '@/core/vec2';
 import { closedPath } from '../../geometry';
 import { drawEmbers, drawSunburst } from '../../motifs';
-import { ornamentTier, type TowerLight, type TowerLook, type TowerStage } from '../../towerFrame';
+import {
+  ornamentTier,
+  type TowerLight,
+  type TowerLook,
+  type TowerStage,
+  type TowerSwing,
+} from '../../towerFrame';
 import type { Metal } from '../../towerRank';
 import type { Ctx2D } from '../../visual';
 import { FIRE, STAFF_TOP } from './penitentLanternShape';
@@ -43,12 +49,21 @@ function lanternGeometry(stage: TowerStage): LanternGeometry {
   };
 }
 
+/** Where the lantern hangs from: the end of the hook, the pivot of its sway. */
+const HOOK_END = { x: LANTERN_X, y: 19 };
+
 function drawHook(ctx: Ctx2D, metal: Metal): void {
   const hook = new Path2D();
   hook.moveTo(STAFF_TOP.x, STAFF_TOP.y);
-  hook.bezierCurveTo(34, 14, 23, 12, LANTERN_X, 19);
-  hook.lineTo(LANTERN_X, LANTERN_TOP);
+  hook.bezierCurveTo(34, 14, 23, 12, HOOK_END.x, HOOK_END.y);
   engrave(ctx, hook, { ...metal, width: 1.1 });
+}
+
+function drawChain(ctx: Ctx2D, metal: Metal): void {
+  const chain = new Path2D();
+  chain.moveTo(HOOK_END.x, HOOK_END.y);
+  chain.lineTo(LANTERN_X, LANTERN_TOP);
+  engrave(ctx, chain, { ...metal, width: 1.1 });
 }
 
 function drawLanternCage(ctx: Ctx2D, lantern: LanternGeometry, metal: Metal): void {
@@ -81,9 +96,10 @@ function drawLanternCage(ctx: Ctx2D, lantern: LanternGeometry, metal: Metal): vo
   for (const part of [glass, cap, base, bars]) engrave(ctx, part, { ...metal, width: 0.7 });
 }
 
+/** The chain and cage, painted apart: they sway from the hook (GDD §11). */
 function drawHangingLantern(ctx: Ctx2D, look: TowerLook, metal: Metal): void {
   const lantern = lanternGeometry(look.stage);
-  drawHook(ctx, metal);
+  drawChain(ctx, metal);
   drawLanternCage(ctx, lantern, metal);
   if (ornamentTier(look.stage) >= 3) {
     const center = { x: LANTERN_X, y: lantern.bodyTop + 6 * lantern.scale };
@@ -147,7 +163,7 @@ const LIGHTS_BY_KIND: Readonly<Record<HeadKind, (look: TowerLook) => readonly To
   lantern: (look) => {
     const lantern = lanternGeometry(look.stage);
     const flame = { base: lantern.flameBase, height: lantern.flameHeight };
-    return [flameLight(flame, 12 + 5 * ornamentTier(look.stage))];
+    return [{ ...flameLight(flame, 12 + 5 * ornamentTier(look.stage)), swings: true }];
   },
   pyreCrown: () => PYRE_FLAMES.map((flame, index) => flameLight(flame, index === 0 ? 30 : 10)),
   monstrance: () => [{ center: MONSTRANCE_CENTER, glowRadius: 34 }],
@@ -161,5 +177,11 @@ export function paintStaffHead(ctx: Ctx2D, look: TowerLook, metal: Metal): void 
   const kind = headKind(look.stage);
   if (kind === 'pyreCrown') drawPyreCrown(ctx, look, metal);
   else if (kind === 'monstrance') drawMonstrance(ctx, metal);
-  else drawHangingLantern(ctx, look, metal);
+  else drawHook(ctx, metal);
+}
+
+/** The lantern of levels 1 to 3 hangs from its hook and sways; the branches stand still. */
+export function headSwing(look: TowerLook): TowerSwing | null {
+  if (headKind(look.stage) !== 'lantern') return null;
+  return { pivot: HOOK_END, paint: drawHangingLantern };
 }

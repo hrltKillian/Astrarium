@@ -745,7 +745,7 @@ Tout est généré en code, sans aucun fichier image.
   - le **corps fixe**, cuit une seule fois par état ;
   - les **lumières animées** partagées par toutes les tours : flammes qui crépitent, lueur additive qui vacille, éclair au tir.
 
-  Animer chaque tour image par image coûterait trop de mémoire. Le balancement des lanternes et les braises qui s'élèvent sont **reportés** (P5).
+  Animer chaque tour image par image coûterait trop de mémoire. Le balancement des lanternes et les braises qui s'élèvent sont **faits en P5.3** : une partie suspendue (la chaîne et la cage de la lanterne) est cuite à part et oscille autour de son crochet, sa flamme avec elle ; quelques braises montent de chaque flamme, dérivent et s'éteignent en boucle (`render/embers.ts`).
 
 - **Emblèmes d'école (rang ★3).**
   - Chaque école a un emblème, découpé en vitrail derrière ses tours ★3 :
