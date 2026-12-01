@@ -4,6 +4,7 @@ import { runActions } from '@/sim/actions';
 import type { RelicDef } from '@/sim/definitions';
 import { enemyStat } from '@/sim/enemyStats';
 import { unequipRelic } from '@/sim/relics';
+import { emit } from '@/sim/triggers';
 import { addEnemy } from '@/sim/spawn';
 import { createWorld, queueCommand, stepWorld, type World } from '@/sim/world';
 import { ACT1_COMBAT } from './combat';
@@ -89,5 +90,32 @@ describe('relics', () => {
       runActions(world, addEnemy(world, prowler, 5), [{ type: 'damage', amount: 1000 }]);
     }
     expect(world.coreHp).toBe(21);
+  });
+
+  it('Gilded Scales pay for every wave that begins', () => {
+    const world = withRelic('gilded_scales');
+    const glimmer = world.glimmer;
+    emit(world, { type: 'waveStarted', wave: 1 });
+    expect(world.glimmer - glimmer).toBe(15);
+  });
+
+  it("Pilgrim's Bell spares the Star Core the first leak of each wave", () => {
+    const world = withRelic('pilgrims_bell');
+    emit(world, { type: 'waveStarted', wave: 1 });
+    const core = world.coreHp;
+    for (let i = 0; i < 2; i++) {
+      addEnemy(world, prowler, world.routes[0].length - 0.01).reachedCore = true;
+      stepWorld(world);
+    }
+    expect(core - world.coreHp).toBe(prowler.leakDamage);
+  });
+
+  it('Comet Dust strikes every Hollow once enough have fallen', () => {
+    const world = withRelic('comet_dust');
+    const witness = addEnemy(world, { ...prowler, hp: 500 }, 1);
+    for (let i = 0; i < 20; i++) {
+      runActions(world, addEnemy(world, prowler, 5), [{ type: 'damage', amount: 1000 }]);
+    }
+    expect(witness.hp).toBe(460);
   });
 });

@@ -35,8 +35,9 @@ const APPLY: {
   corruption: (run, { amount }) => {
     run.corruption = Math.min(100, Math.max(0, run.corruption + amount));
   },
+  /** A negative amount wounds the Star Core, never below one point: a choice cannot kill. */
   heal: (run, { amount }) => {
-    run.coreHp = Math.min(run.setup.coreHp, run.coreHp + amount);
+    run.coreHp = Math.max(1, Math.min(run.setup.coreHp, run.coreHp + amount));
   },
   reliquary: (run, { rarity }) => {
     grantReliquary(run, rarity);
