@@ -1,6 +1,7 @@
 import { distance } from '@/core/vec2';
 import type { Action, TowerDef, TowerStat } from './definitions';
 import { linkModifiers } from './links';
+import { turned } from './turns';
 import { modified, type Modifier } from './stats';
 import { resonanceModifiers } from './resonances';
 import { ownedTowerModifiers, transformTower } from './owned';
@@ -98,9 +99,9 @@ function auraModifiers(world: World, tower: TowerGrowth): readonly Modifier<Towe
   return inside ? (avatar.def.aura?.modifiers ?? []) : [];
 }
 
-/** The definition a tower fights with: its stages, then what owners change (relics). */
+/** The definition a tower fights with: its stages, its turn of the wave, then what owners change. */
 function definitionOf(world: World, tower: TowerGrowth): TowerDef {
-  return transformTower(world, effectiveDef(tower.base, stagesOf(world, tower)));
+  return transformTower(world, turned(world, effectiveDef(tower.base, stagesOf(world, tower))));
 }
 
 function redefine(world: World, tower: Tower): void {

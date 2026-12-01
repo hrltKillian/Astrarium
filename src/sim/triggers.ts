@@ -10,7 +10,8 @@ export type Trigger =
   | { type: 'enemyKilled'; enemy: Enemy }
   | { type: 'enemyLeaked'; enemy: Enemy }
   /** `wave` counts from 1. */
-  | { type: 'waveStarted'; wave: number };
+  | { type: 'waveStarted'; wave: number }
+  | { type: 'reactionTriggered'; reaction: string };
 
 export type TriggerType = Trigger['type'];
 

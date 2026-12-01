@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AbilityDef } from './definitions';
+import type { AbilityDef } from './systems/ability';
 import { AVATAR, QUIET_SETUP } from './testSetup';
 import { createWorld, queueCommand, stepWorld, type World } from './world';
 
@@ -45,5 +45,34 @@ describe('the ability', () => {
     queueCommand(world, { type: 'useAbility', at: world.avatar.position });
     stepWorld(world);
     expect(world.fx).toContainEqual({ type: 'commandRejected', reason: 'combat.reject.noAbility' });
+  });
+});
+
+describe('the Knucklebones', () => {
+  const DICE: AbilityDef = {
+    kind: 'dice',
+    id: 'knucklebones',
+    cooldown: 0,
+    radius: 1,
+    damagePerPip: 1,
+    doubles: [1, 2, 3, 4, 5, 6].map((face) => ({ glimmer: face * 10 })),
+  };
+
+  it('strike by their sum, and bless by their doubles', () => {
+    const world = createWorld({ ...QUIET_SETUP, avatar: { ...AVATAR, ability: DICE } });
+    const throws: { faces: readonly [number, number]; glimmer: number }[] = [];
+    for (let i = 0; i < 60; i++) {
+      const glimmer = world.glimmer;
+      queueCommand(world, { type: 'useAbility', at: { x: 10, y: 10 } });
+      stepWorld(world);
+      const dice = world.fx.find((event) => event.type === 'dice');
+      if (dice?.type === 'dice')
+        throws.push({ faces: dice.faces, glimmer: world.glimmer - glimmer });
+    }
+    expect(throws).toHaveLength(60);
+    for (const { faces, glimmer } of throws) {
+      expect(glimmer).toBe(faces[0] === faces[1] ? faces[0] * 10 : 0);
+    }
+    expect(throws.some(({ faces }) => faces[0] === faces[1])).toBe(true);
   });
 });

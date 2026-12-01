@@ -3,7 +3,7 @@ import type { Point } from '@/core/vec2';
 import { isInsideGrid, tileCenter, type Tile } from '@/sim/grid';
 import { buildRefusal } from '@/sim/systems/building';
 import type { Command } from '@/sim/commands';
-import { abilityRefusal, lineEnd } from '@/sim/systems/ability';
+import { abilityRadius, abilityRefusal, abilityTarget } from '@/sim/systems/ability';
 import { castRefusal } from '@/sim/systems/spells';
 import type { Tower, World } from '@/sim/world';
 import type { AimPreview } from '@/render/combat/aimPreview';
@@ -33,10 +33,12 @@ function tileOf(position: Point): Tile {
 }
 
 function previewOf(world: World, aim: Aim, pointer: Point): AimPreview | null {
-  if (aim.kind === 'ability') {
-    const radius = world.avatar.def.ability?.zone.radius ?? 0;
+  const ability = world.avatar.def.ability;
+  if (aim.kind === 'ability' && ability) {
     const valid = abilityRefusal(world) === undefined;
-    return { center: lineEnd(world, pointer), radius, valid, from: world.avatar.position };
+    const center = abilityTarget(world, pointer);
+    const from = ability.kind === 'line' ? world.avatar.position : undefined;
+    return { center, radius: abilityRadius(ability), valid, ...(from && { from }) };
   }
   if (aim.kind === 'spell') {
     const spell = world.setup.spells.find((candidate) => candidate.id === aim.id);

@@ -1,5 +1,6 @@
 import type { AvatarDef, Rank, RelicDef } from '@/sim/definitions';
 import type { LinkRules } from '@/sim/links';
+import type { AuguryRules } from '@/sim/prophecies';
 import type { SanctuaryDef } from '@/sim/sanctuaryDefinitions';
 
 /**
@@ -157,6 +158,8 @@ export interface RunSetup {
   /** Rows ahead whose omens can be read; farther ones are fogged (GDD §5.2). */
   readonly omenRange: number;
   readonly prices: Prices;
+  /** Aléa's Fortune (GDD §7.2): its ceiling, what a common find brings, a reliquary's redraw. */
+  readonly fortune: { readonly max: number; readonly commonFind: number; readonly reroll: number };
   readonly reliquaries: ReliquaryRules;
   /** The playable Astromancers; the first one is chosen when none is named (GDD §7). */
   readonly characters: readonly CharacterDef[];
@@ -174,6 +177,8 @@ export interface CharacterDef {
   readonly passive?: RelicDef;
   /** Merid's constellation lines (GDD §7.1). */
   readonly links?: LinkRules;
+  /** Aléa's prophecies; with them comes Fortune (GDD §7.2). */
+  readonly augury?: AuguryRules;
   readonly grimoire: Grimoire;
   /** Playable from the start, or once a first Night has ended (GDD §7.2, §10). */
   readonly unlock: 'start' | 'firstNight';

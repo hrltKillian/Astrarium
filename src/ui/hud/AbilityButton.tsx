@@ -8,12 +8,14 @@ import styles from './hud.module.css';
 export function AbilityButton({ actions }: { actions: UiActions }) {
   const ability = combatView.ability.value;
   if (!ability) return null;
+  const roll = combatView.roll.value;
   const name = t(nameKey('ability', ability.id));
   const ready = ability.cooldown === 0;
+  const label = roll ? `${name} · ${t('hud.dice', { first: roll[0], second: roll[1] })}` : name;
   return (
     <AimButton
       aim={{ kind: 'ability', id: ability.id }}
-      label={name}
+      label={label}
       detail={ready ? t('hud.abilityKey') : t('hud.cooldown', { seconds: ability.cooldown })}
       unavailable={!ready}
       actions={actions}

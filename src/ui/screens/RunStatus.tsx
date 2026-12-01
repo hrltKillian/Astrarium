@@ -60,6 +60,9 @@ export function RunStatus() {
       <span>{t('hud.core', { hp: runView.coreHp.value, max: runView.coreMax.value })}</span>
       <span class={hud.gold}>{t('run.starshards', { starshards: runView.starshards.value })}</span>
       <Corruption />
+      {runView.fortune.value !== null && (
+        <span class={hud.gold}>{t('run.fortune', { value: runView.fortune.value })}</span>
+      )}
       <Sigil />
       <Curses />
     </header>

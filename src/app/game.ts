@@ -12,24 +12,10 @@ import { createConstellationView, type ConstellationView } from '@/render/map/co
 import { PROFILE_SLOT, type Profile } from '@/meta/profile';
 import { RUN_SLOT, type RunSave } from '@/run/save';
 import { createSaveSlot, type SaveSlot } from '@/save/saveSlot';
-import type { UiActions } from '@/ui/store';
 import type { Aim } from '@/ui/store';
 import { listenToCombatPointer, type CombatInput } from './combatInput';
 import type { CombatSession, FrameStats } from './combatSession';
-import {
-  beginNight,
-  chooseCharacter,
-  chooseOffer,
-  chooseOption,
-  chooseStar,
-  hoverStar,
-  leaveCombat,
-  leaveVisit,
-  resumeNight,
-  showTitle,
-  unseal,
-  type Flow,
-} from './flow';
+import { chooseStar, hoverStar, showTitle, type Flow } from './flow';
 import { applyLoopAction } from './loopControls';
 import { letGo, sellSelected, setAim, upgradeSelected } from './playerHand';
 import { loadSettings, SETTINGS_SLOT, type Settings } from './settings';
@@ -99,56 +85,6 @@ function handleAction(game: Game, action: Action): void {
   else applyLoopAction(game.loop, action);
   publishLoopState(game.loop);
   game.audio.playSfx('uiChime');
-}
-
-/** What the UI may ask of the game (GDD §14.8). */
-export function createUiActions(game: Game): UiActions {
-  return {
-    beginNight: () => {
-      beginNight(game);
-    },
-    chooseCharacter: (id) => {
-      chooseCharacter(game, id);
-    },
-    continueNight: () => {
-      void loadNight(game.runSlot).then((run) => {
-        if (run) resumeNight(game, run);
-      });
-    },
-    leaveCombat: () => {
-      leaveCombat(game);
-    },
-    backToTitle: () => {
-      showTitle(game);
-    },
-    unseal: () => {
-      unseal(game);
-    },
-    chooseOffer: (index) => {
-      chooseOffer(game, index);
-    },
-    chooseOption: (id) => {
-      chooseOption(game, id);
-    },
-    leaveVisit: () => {
-      leaveVisit(game);
-    },
-    callWave: () => {
-      game.combat?.command({ type: 'callWave' }, game.loop.paused);
-    },
-    invokeRite: () => {
-      game.combat?.command({ type: 'invokeRite' }, game.loop.paused);
-    },
-    aim: (aim) => {
-      setAim(game, aim);
-    },
-    upgrade: (branch) => {
-      upgradeSelected(game, branch);
-    },
-    sell: () => {
-      sellSelected(game);
-    },
-  };
 }
 
 /** The music follows the combat; away from it, the sky is calm. */

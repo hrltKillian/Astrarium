@@ -260,3 +260,15 @@
 .muted {
   opacity: 0.7;
 }
+
+/* Aléa's prophecy (GDD §7.2): dimmed once failed. */
+.prophecy {
+  display: grid;
+  gap: 0.3em;
+  padding: 0.6em 0;
+  border-top: 1px solid color-mix(in srgb, var(--palette-gold) 30%, transparent);
+}
+
+.prophecy[data-state='failed'] {
+  opacity: 0.55;
+}

@@ -638,6 +638,12 @@ Chaque personnage a un passif, éventuellement une ressource propre, un avatar (
 - **Départ :** Paratonnerre Votif, la Roue des Augures ; sort Foudre ciblée.
 - **Biais :** plus d'objets liés aux critiques et aux effets aléatoires, et deux fois plus de Porteurs.
 - **Contrepartie :** −10 % de dégâts sur ses tours de départ.
+- **Fait en P4.3** :
+  - **Prophéties** (`sim/prophecies.ts`, `content/prophecies.ts`) : objectifs en données (aucune fuite, tant de victimes, portant un statut ou non, tant de réactions). Tirées à chaque vague par le flux du combat, parmi celles que le Grimoire peut accomplir (les statuts que ses tours, sorts et avatar peuvent infliger). Accomplie, une prophétie paie sa Lueur tout de suite et sa Fortune à la fin du combat ; elle échoue quand la vague suivante commence. Cinq provisoires ; les prophéties risquées viendront avec le contenu (P7).
+  - **Fortune** (`run/fortune.ts`) : 0 à 100, pour Aléa seule. Gains : prophéties, +3 par fuite, +5 par objet commun gardé. Dépense : 30 pour tirer de nouveau le contenu d'un reliquaire (bouton dans le rituel). Les autres dépenses (voir un reliquaire, relancer un présage, choisir l'école de la Roue, relancer un dé) viendront plus tard. La sauvegarde passe en version 2 (migration qui ajoute la Fortune).
+  - **Osselets** (capacité `dice`) : la somme des deux dés frappe autour du point visé ; un double libère sa rafale (statuts, Lueur, mana, ou toute la carte pour le 6-6). La rafale est la même donnée que le Rite (`sim/burst.ts`). Le mini-reliquaire du 6-6 viendra avec les Porteurs (P7).
+  - **Roue des Augures** : tour dont l'école est tirée à chaque vague parmi celles des autres tours du Grimoire (`turns` en données, `sim/turns.ts`), ses tirs brûlant, ralentissant ou électrisant selon l'école.
+  - **Contrepartie** : un passif prête −10 % de dégâts aux tours de départ (prêt de modificateurs filtré par type de tour). Le biais de reliquaires (objets de critique, Porteurs) viendra avec le contenu (P7).
 
 ### 7.3 Après la démo (4 personnages de plus ; noms à définir)
 

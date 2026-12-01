@@ -1,5 +1,6 @@
 import type { ReactionDef } from './definitions';
 import { removeStatus } from './statuses';
+import { emit } from './triggers';
 import type { Enemy, World } from './world';
 
 /**
@@ -35,6 +36,7 @@ export function triggerReaction(
     for (const consumed of reaction.consumes) removeStatus(enemy, consumed);
     const radius = reaction.radius ?? 0;
     world.fx.push({ type: 'reaction', reaction: reaction.id, at: enemy.position, radius, schools });
+    emit(world, { type: 'reactionTriggered', reaction: reaction.id });
     return reaction;
   }
   return undefined;

@@ -9,8 +9,15 @@ import type { RunState } from './runState';
  */
 export type RunSave = Omit<RunState, 'setup'>;
 
-/** Each migration upgrades a save of version `index + 1` (GDD §14.9: tested with fixtures). */
-export const RUN_SLOT: SlotSpec = { key: 'run', migrations: [] };
+/**
+ * Each migration upgrades a save of version `index + 1` (GDD §14.9: tested with fixtures).
+ * Version 2 brought Aléa's Fortune; a save from before the Astromancers names none, and plays
+ * on with the first one.
+ */
+export const RUN_SLOT: SlotSpec = {
+  key: 'run',
+  migrations: [(data) => ({ fortune: 0, ...(data as object) })],
+};
 
 export function toSave(run: RunState): RunSave {
   return Object.fromEntries(Object.entries(run).filter(([key]) => key !== 'setup')) as RunSave;

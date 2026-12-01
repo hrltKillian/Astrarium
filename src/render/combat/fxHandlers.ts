@@ -71,6 +71,15 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
     fx.pulse(at, 140, PALETTE.inkRim);
     particles.burst({ at, count: 40, color: PALETTE.starlight, speed: 220 });
   },
+  // The Knucklebones land: a gold ring, brighter on a double.
+  dice: (event, { fx, particles }) => {
+    const at = toScreen(event.at);
+    const radius = event.radius * TILE_SIZE;
+    const double = event.faces[0] === event.faces[1];
+    fx.flash(at, radius * 0.6, PALETTE.gold);
+    fx.pulse(at, radius, double ? PALETTE.starlight : PALETTE.gold);
+    particles.burst({ at, count: double ? 40 : 14, color: PALETTE.gold, speed: radius * 2 });
+  },
   ability: (event, { fx }) => {
     fx.chain([toScreen(event.from), toScreen(event.to)], PALETTE.gold);
   },

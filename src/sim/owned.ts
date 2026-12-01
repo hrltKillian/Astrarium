@@ -14,6 +14,8 @@ import type { World } from './world';
 export interface TowerLoan {
   /** Only the towers of this school; all of them when absent. */
   readonly school?: SchoolId;
+  /** Only the towers of these types; all of them when absent. */
+  readonly towers?: readonly string[];
   readonly modifiers: readonly Modifier<TowerStat>[];
 }
 
@@ -36,9 +38,11 @@ export function createOwnedEffects(): OwnedEffects {
 }
 
 export function ownedTowerModifiers(world: World, tower: TowerGrowth): Modifier<TowerStat>[] {
-  return [...world.owned.towerModifiers.values()].flatMap((loan) =>
-    loan.school === undefined || loan.school === tower.base.school ? loan.modifiers : [],
-  );
+  return [...world.owned.towerModifiers.values()].flatMap((loan) => {
+    const school = loan.school === undefined || loan.school === tower.base.school;
+    const type = loan.towers === undefined || loan.towers.includes(tower.base.id);
+    return school && type ? loan.modifiers : [];
+  });
 }
 
 /** Lent to every enemy alike. */

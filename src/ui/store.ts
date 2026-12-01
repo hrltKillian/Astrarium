@@ -84,9 +84,23 @@ export const combatView = {
   toast: signal<Toast | null>(null),
   /** The avatar's ability (GDD §4.7), and whole seconds before it is ready again. */
   ability: signal<{ id: string; cooldown: number } | null>(null),
+  /** The last throw of the Knucklebones (GDD §7.2). */
+  roll: signal<readonly [number, number] | null>(null),
+  /** Aléa's prophecy of the wave (GDD §7.2). */
+  prophecy: signal<ProphecyView | null>(null),
   /** The sigil's Rite at the boss (GDD §5.2), with its scaled strength for the tooltip. */
   rite: signal<RiteView | null>(null),
 };
+
+export interface ProphecyView {
+  id: string;
+  /** What the goal counts; 0 for a goal met by holding out. */
+  count: number;
+  progress: number;
+  state: 'open' | 'fulfilled' | 'failed';
+  glimmer: number;
+  fortune: number;
+}
 
 export interface RiteView {
   id: string;
@@ -138,6 +152,8 @@ export const runView = {
   ritual: signal<RitualView | null>(null),
   /** The star being visited, when it is not fought (GDD §5.1). */
   visit: signal<VisitView | null>(null),
+  /** Aléa's Fortune, or null for an Astromancer without it (GDD §7.2). */
+  fortune: signal<number | null>(null),
   /** Curses the Grimoire carries (GDD §8). */
   curses: signal<readonly string[]>([]),
   /** The sigil of the act's path so far (GDD §5.2). */
@@ -170,6 +186,8 @@ export interface RitualView {
   /** What a duplicate that raises nothing gives. */
   duplicateStarshards: number;
   offers: readonly (Offer & { outcome: Outcome; rank: number })[];
+  /** Drawing the reliquary anew with Fortune, when the Astromancer has it (GDD §7.2). */
+  reroll: { cost: number; affordable: boolean } | null;
 }
 
 /** What the UI may ask of the game; the app layer implements it (GDD §14.8). */
@@ -184,6 +202,7 @@ export interface UiActions {
   unseal: () => void;
   /** Keeps one offer of the reliquary being unsealed. */
   chooseOffer: (index: number) => void;
+  rerollReliquary: () => void;
   /** Takes a choice of the star being visited. */
   chooseOption: (id: string) => void;
   leaveVisit: () => void;

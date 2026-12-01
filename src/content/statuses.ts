@@ -40,6 +40,15 @@ export const electrified = defineStatus({
   discharge: { range: 1.8, share: 0.6 },
 });
 
+/** Snake eyes (GDD §7.2: the Knucklebones' 1-1): a cursed haste, in the Void's colours. */
+export const hastened = defineStatus({
+  id: 'hastened',
+  school: 'void',
+  duration: 4,
+  maxStacks: 1,
+  modifiers: [{ stat: 'speed', op: 'increased', value: 0.4 }],
+});
+
 export const STATUSES = Object.fromEntries(
-  [burn, slow, frozen, electrified].map((status) => [status.id, status]),
+  [burn, slow, frozen, electrified, hastened].map((status) => [status.id, status]),
 );
