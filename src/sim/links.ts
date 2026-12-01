@@ -76,7 +76,8 @@ export function refreshLinks(world: World): void {
   const held = new Map<number, number>();
   const meridians = new Set(world.towers.filter(isMeridian).map((tower) => tower.id));
   const free = (id: number) => meridians.has(id) || (held.get(id) ?? 0) < rules.perTower;
-  for (const link of candidates(rules, world.towers)) {
+  const linkable = world.towers.filter((tower) => tower.dispelled === 0);
+  for (const link of candidates(rules, linkable)) {
     if (!free(link.from) || !free(link.to)) continue;
     world.links.push(link);
     for (const id of [link.from, link.to]) held.set(id, (held.get(id) ?? 0) + 1);

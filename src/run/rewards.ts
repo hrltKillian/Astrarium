@@ -1,7 +1,7 @@
 import { nextFloat } from '@/core/rng';
 import type { Star } from './constellation';
 import type { Rarity } from './definitions';
-import { grantReliquary } from './reliquaries';
+import { grantReliquary, RARITIES } from './reliquaries';
 import { nextAct, type RunState } from './runState';
 import { gainFortune } from './fortune';
 import { keepSanctuary } from './sanctuary';
@@ -46,6 +46,8 @@ export interface CombatResult {
   readonly won: boolean;
   /** Fortune earned in the combat (GDD §7.2). */
   readonly fortune: number;
+  /** Rarities of the reliquaries slain Carriers left (GDD §4.8). */
+  readonly found: readonly string[];
   readonly coreHp: number;
   readonly towers: PlacedTower[];
   readonly glimmer: number;
@@ -64,6 +66,9 @@ export function settleCombat(run: RunState, star: Star, result: CombatResult): S
     return null;
   }
   run.resolved = true;
+  for (const rarity of result.found) {
+    if ((RARITIES as readonly string[]).includes(rarity)) grantReliquary(run, rarity as Rarity);
+  }
   const spoils = spoilsOf(run, star);
   claim(run, spoils);
   if (star.kind === 'boss') nextAct(run);

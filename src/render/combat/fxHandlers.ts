@@ -62,6 +62,11 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
     fx.pulse(at, radius, color);
     particles.burst({ at, count: 16, color, speed: radius * 2 });
   },
+  // A Snuffer's breath of ink strips the towers around it.
+  dispel: (event, { fx }) => {
+    const at = toScreen(event.at);
+    fx.pulse(at, event.radius * TILE_SIZE, PALETTE.inkRim);
+  },
   sabotage: (event, { fx }) => {
     const at = toScreen(event.at);
     const radius = Math.max(event.radius * TILE_SIZE, 20);

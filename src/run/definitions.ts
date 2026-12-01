@@ -38,6 +38,8 @@ export interface ActDef {
   readonly sanctuaries: readonly SanctuaryDef[];
   /** Enemy families a combat may bring, shown as omens (GDD §5.2). */
   readonly families: readonly string[];
+  /** Families that only show up from a row on, once the player has found their feet. */
+  readonly laterFamilies?: { readonly fromRow: number; readonly families: readonly string[] };
   /** The Mother Star's enemy, met in the last wave of the boss combat. */
   readonly boss: string;
   /** Affixes drawn for the elites of the red stars (GDD §4.8). */

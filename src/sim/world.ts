@@ -89,6 +89,8 @@ export interface Tower {
   builtWave: number;
   /** Ticks it stays silenced by a saboteur or an explosion (GDD §4.8). */
   disabled: number;
+  /** Ticks it stays stripped of what others lend it, by a Snuffer (GDD §4.8). */
+  dispelled: number;
   readonly tile: Tile;
   /** Tile centre: ranges and targeting start here (GDD §4.4). */
   readonly position: Point;
@@ -149,6 +151,8 @@ export interface World extends Ground {
   fortune: number;
   /** Drawn at every wave: which school the turning towers take (GDD §7.2). */
   turn: number;
+  /** Rarities of the reliquaries slain Carriers leave to the Night (GDD §4.8, §6). */
+  found: string[];
   waves: WaveState;
   commands: Command[];
   /** Events of the last tick, for rendering and audio. */
@@ -188,6 +192,7 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     prophecy: null,
     fortune: 0,
     turn: 0,
+    found: [],
     waves: createWaveState(setup.rules),
     commands: [],
     fx: [],

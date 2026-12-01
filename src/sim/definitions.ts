@@ -55,7 +55,19 @@ export type TraitDef =
       readonly radius: number;
       readonly every: number;
       readonly disable: number;
-    };
+    }
+  /**
+   * Every `every` seconds, strips the towers within `radius` of what others lend them —
+   * supports, the avatar's aura, Merid's lines — for `duration` seconds (Snuffer).
+   */
+  | {
+      readonly type: 'dispel';
+      readonly radius: number;
+      readonly every: number;
+      readonly duration: number;
+    }
+  /** Slain, it leaves a reliquary of this rarity to the Night (Carrier). */
+  | { readonly type: 'carrier'; readonly rarity: string };
 
 /** An affix (GDD §4.8): traits added to a normal enemy, which makes it an elite. */
 export interface AffixDef {

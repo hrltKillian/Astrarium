@@ -45,7 +45,8 @@ describe('run content', () => {
 
   it('brings only enemy families that exist', () => {
     for (const act of RUN_SETUP.acts) {
-      for (const family of act.families) expect(ACT1_COMBAT.enemies[family], family).toBeDefined();
+      const families = [...act.families, ...(act.laterFamilies?.families ?? [])];
+      for (const family of families) expect(ACT1_COMBAT.enemies[family], family).toBeDefined();
     }
   });
 

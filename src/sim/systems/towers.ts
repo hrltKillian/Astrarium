@@ -5,6 +5,7 @@ import { pulse } from '../archetypes/towers/pulse';
 import { shoot } from '../archetypes/towers/shooter';
 import { attackWhenReady } from '../cooldown';
 import type { TowerArchetype } from '../definitions';
+import { layoutChanged } from '../layout';
 import { isBuildable } from '../terrain';
 import type { Tower, World } from '../world';
 
@@ -23,8 +24,16 @@ const ATTACKS: Readonly<Partial<Record<TowerArchetype, TowerAttack>>> = {
   beam,
 };
 
+/** A dispel wears off: what others lend the tower comes back. */
+function wearOff(world: World, tower: Tower): void {
+  if (tower.dispelled === 0) return;
+  tower.dispelled -= 1;
+  if (tower.dispelled === 0) layoutChanged(world);
+}
+
 export function updateTowers(world: World): void {
   for (const tower of world.towers) {
+    wearOff(world, tower);
     if (tower.disabled > 0) {
       tower.disabled -= 1;
       continue;
