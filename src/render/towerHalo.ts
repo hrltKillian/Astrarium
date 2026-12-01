@@ -19,11 +19,12 @@ export interface HaloMotion {
   floatPeriodMs: number;
 }
 
+/** Values tuned in the gallery's in-game view. */
 export const DEFAULT_HALO_MOTION: HaloMotion = {
-  riseEveryMs: 8000,
-  riseHeight: 12,
-  floatHeight: 1.5,
-  floatPeriodMs: 3200,
+  riseEveryMs: 5000,
+  riseHeight: 25,
+  floatHeight: 5,
+  floatPeriodMs: 2500,
 };
 
 const FLASH_MS = 220;
