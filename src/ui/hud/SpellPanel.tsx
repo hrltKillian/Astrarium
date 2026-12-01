@@ -1,6 +1,8 @@
-import { nameKey, t } from '@/i18n/i18n';
+import { descriptionKey, nameKey, t } from '@/i18n/i18n';
 import { combatView, type UiActions } from '../store';
 import { AimButton } from './AimButton';
+import { SpellFacts } from './Facts';
+import { RichText } from './RichText';
 import styles from './hud.module.css';
 
 /** Mana and the spells of the Grimoire, in slot order (GDD §4.6, §13). */
@@ -38,6 +40,14 @@ export function SpellPanel({ actions }: { actions: UiActions }) {
             detail={detail}
             unavailable={cooldown > 0 || option.cost > mana}
             actions={actions}
+            tooltip={
+              <>
+                <span class={styles.tooltipTitle}>{t(nameKey('spell', option.id))}</span>
+                <RichText text={t(descriptionKey('spell', option.id))} />
+                <SpellFacts summary={option.summary} />
+              </>
+            }
+            tooltipSide="left"
           />
         );
       })}

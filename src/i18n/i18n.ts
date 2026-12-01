@@ -24,16 +24,33 @@ export function isMessageKey(key: string): key is MessageKey {
   return key in en;
 }
 
-/** Key of a tower branch's name, e.g. `tower.penitent_lantern.branchA` (checked by the content tests). */
-export function branchKey(towerId: string, branch: 'A' | 'B'): MessageKey {
-  const key = `tower.${towerId}.branch${branch}`;
+/** Key of a content text, checked when used (and by the content tests). */
+export function contentKey(key: string): MessageKey {
   if (!isMessageKey(key)) throw new Error(`Missing text for "${key}"`);
   return key;
 }
 
-/** Key of a content item's name, e.g. `tower.penitent_lantern.name` (checked by the content tests). */
-export function nameKey(kind: 'tower' | 'spell' | 'school', id: string): MessageKey {
-  const key = `${kind}.${id}.name`;
-  if (!isMessageKey(key)) throw new Error(`Missing text for "${key}"`);
-  return key;
+export type ContentKind = 'tower' | 'spell' | 'school' | 'status' | 'archetype' | 'relic';
+
+/** Key of a content item's name, e.g. `tower.penitent_lantern.name`. */
+export function nameKey(kind: ContentKind, id: string): MessageKey {
+  return contentKey(`${kind}.${id}.name`);
+}
+
+export function descriptionKey(kind: ContentKind, id: string): MessageKey {
+  return contentKey(`${kind}.${id}.description`);
+}
+
+/** Key of a tower branch's name or description, e.g. `tower.penitent_lantern.branchA.name`. */
+export function branchKey(
+  towerId: string,
+  branch: 'A' | 'B',
+  field: 'name' | 'description' = 'name',
+): MessageKey {
+  return contentKey(`tower.${towerId}.branch${branch}.${field}`);
+}
+
+/** Key of a fact of a tooltip, e.g. `fact.pierce`. */
+export function factKey(fact: string): MessageKey {
+  return contentKey(`fact.${fact}`);
 }

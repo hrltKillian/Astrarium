@@ -1,6 +1,7 @@
 import { signal } from '@preact/signals';
 import type { GameSpeed } from '@/core/fixedLoop';
 import type { SchoolId } from '@/core/tokens';
+import type { ActionsSummary, TowerSummary } from '@/sim/summary';
 import type { MessageKey } from '@/i18n/i18n';
 
 /** UI-facing snapshot of the game. Only the app layer writes these signals; components only read them. */
@@ -16,6 +17,15 @@ export interface Option {
   cost: number;
 }
 
+/** A tower to build, with what it would do if built now (GDD §14.9: live values). */
+export interface BuildOption extends Option {
+  summary: TowerSummary;
+}
+
+export interface SpellOption extends Option {
+  summary: ActionsSummary & { radius: number; cooldown: number };
+}
+
 /** The tower chosen on the map, with what can be done to it (GDD §4.3, §4.4). */
 export interface SelectionView {
   towerId: number;
@@ -25,9 +35,16 @@ export interface SelectionView {
   branch: 'A' | 'B' | null;
   /** The next level, while there is one. */
   upgrade: { cost: number; available: boolean } | null;
-  /** The two branches, offered at level 3. */
-  branches: readonly { branch: 'A' | 'B'; cost: number; available: boolean }[];
+  /** The two branches, offered at level 3, with what the tower would become. */
+  branches: readonly {
+    branch: 'A' | 'B';
+    cost: number;
+    available: boolean;
+    summary: TowerSummary;
+  }[];
   sellValue: number;
+  /** What it does now, every modifier included. */
+  summary: TowerSummary;
 }
 
 /** What a left click on the map will do (GDD §13). */
@@ -52,8 +69,8 @@ export const combatView = {
   outcome: signal<'playing' | 'victory' | 'defeat'>('playing'),
   mana: signal(0),
   manaMax: signal(0),
-  buildOptions: signal<readonly Option[]>([]),
-  spellOptions: signal<readonly Option[]>([]),
+  buildOptions: signal<readonly BuildOption[]>([]),
+  spellOptions: signal<readonly SpellOption[]>([]),
   /** Whole seconds before each spell is ready again, in slot order. */
   spellCooldowns: signal<readonly number[]>([]),
   aim: signal<Aim | null>(null),

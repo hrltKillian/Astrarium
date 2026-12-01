@@ -6,7 +6,9 @@ import { nextTier } from '@/sim/resonances';
 import { buildCost } from '@/sim/systems/building';
 import { sellValue, upgradeCost, upgradeRefusal } from '@/sim/towerProgress';
 import type { World } from '@/sim/world';
-import { combatView, loopView, type Aim, type SelectionView } from '@/ui/store';
+import { summarizeActions, summarizeTower } from '@/sim/summary';
+import { previewTower } from '@/sim/towerStats';
+import { combatView, loopView, type Aim, type BuildOption, type SelectionView } from '@/ui/store';
 
 /** Publishes the game state to the UI signals (the UI never reads game objects directly). */
 export function publishLoopState(loop: FixedLoop): void {
@@ -26,10 +28,14 @@ function publishIfChanged<T>(target: Signal<T>, value: T): void {
   if (JSON.stringify(value) !== JSON.stringify(target.value)) target.value = value;
 }
 
-function buildOptions(world: World): { id: string; cost: number }[] {
+function buildOptions(world: World): BuildOption[] {
   return Object.values(world.setup.towers)
     .sort((a, b) => a.cost - b.cost)
-    .map((tower) => ({ id: tower.id, cost: buildCost(world, tower) }));
+    .map((tower) => ({
+      id: tower.id,
+      cost: buildCost(world, tower),
+      summary: summarizeTower(previewTower(world, { base: tower, level: 1, branch: null })),
+    }));
 }
 
 /** Called every frame: only values that changed reach the components. */
@@ -59,7 +65,11 @@ export function publishCombatSetup(world: World): void {
   combatView.coreMax.value = setup.rules.coreHp;
   combatView.manaMax.value = setup.rules.mana.max;
   combatView.waveCount.value = setup.waves.length;
-  combatView.spellOptions.value = setup.spells.map(({ id, cost }) => ({ id, cost }));
+  combatView.spellOptions.value = setup.spells.map(({ id, cost, radius, cooldown, actions }) => ({
+    id,
+    cost,
+    summary: { ...summarizeActions(actions), radius, cooldown },
+  }));
   publishCombat(world);
 }
 
@@ -71,16 +81,20 @@ function selectionOf(world: World, towerId: number | null): SelectionView | null
     available: upgradeRefusal(world, { towerId: tower.id, branch }) === undefined,
   });
   const offersBranches = tower.level === 3 && !tower.branch && tower.base.branches;
+  const branchView = (branch: Branch) => ({
+    branch,
+    ...step(branch),
+    summary: summarizeTower(previewTower(world, { base: tower.base, level: 3, branch })),
+  });
   return {
     towerId: tower.id,
     tower: tower.base.id,
     level: tower.level,
     branch: tower.branch,
     upgrade: tower.level < 3 ? step() : null,
-    branches: offersBranches
-      ? (['A', 'B'] as const).map((branch) => ({ branch, ...step(branch) }))
-      : [],
+    branches: offersBranches ? (['A', 'B'] as const).map(branchView) : [],
     sellValue: sellValue(world, tower),
+    summary: summarizeTower(tower),
   };
 }
 
