@@ -14,9 +14,11 @@ import type { Game } from './game';
 import { saveNight, saveProfile } from './nightSave';
 import { letGo } from './playerHand';
 import { afterNight, isUnlocked } from '@/meta/profile';
+import type { Volumes } from '@/audio/audioService';
 import {
   publishCanContinue,
   publishCharacters,
+  publishVolumes,
   publishOmen,
   publishRitual,
   publishRun,
@@ -32,6 +34,8 @@ import {
  */
 export type Flow =
   | { screen: 'title' }
+  /** The options, from the title (GDD §13). */
+  | { screen: 'options' }
   /** Choosing the Astromancer of a new Night (GDD §7, §14.8). */
   | { screen: 'characters' }
   /** On the map, maybe visiting a star that is not fought (GDD §5.1). */
@@ -52,7 +56,7 @@ function clearScreen(game: Game): void {
 function enter(game: Game, flow: Flow): void {
   game.flow = flow;
   publishScreen(flow.screen);
-  if (flow.screen === 'title' || flow.screen === 'characters') return;
+  if (flow.screen === 'title' || flow.screen === 'options' || flow.screen === 'characters') return;
   publishRun(flow.run);
   saveNight(game.runSlot, flow.run);
   publishCanContinue(flow.run.outcome === 'playing');
@@ -91,6 +95,21 @@ function showEnd(game: Game, run: RunState): void {
   enter(game, { screen: 'end', run });
   game.profile = afterNight(game.profile);
   saveProfile(game.profileSlot, game.profile);
+}
+
+export function showOptions(game: Game): void {
+  publishVolumes(game.settings);
+  enter(game, { screen: 'options' });
+}
+
+/** A volume of the options changes: heard at once, saved with the settings. */
+export function setVolume(game: Game, change: { volume: keyof Volumes; value: number }): void {
+  game.settings = { ...game.settings, [change.volume]: Math.min(1, Math.max(0, change.value)) };
+  game.audio.setVolumes(game.settings);
+  publishVolumes(game.settings);
+  game.settingsSlot.save(game.settings).catch((error: unknown) => {
+    console.warn('Settings not saved', error);
+  });
 }
 
 /** A new Night starts with the choice of its Astromancer; the locked ones show as such. */

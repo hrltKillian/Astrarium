@@ -8,6 +8,8 @@ import {
   leaveVisit,
   rerollOffers,
   resumeNight,
+  setVolume,
+  showOptions,
   showTitle,
   unseal,
 } from './flow';
@@ -29,6 +31,12 @@ function nightActions(game: Game): NightActions {
     },
     chooseCharacter: (id) => {
       chooseCharacter(game, id);
+    },
+    openOptions: () => {
+      showOptions(game);
+    },
+    setVolume: (volume, value) => {
+      setVolume(game, { volume, value });
     },
     continueNight: () => {
       void loadNight(game.runSlot).then((run) => {

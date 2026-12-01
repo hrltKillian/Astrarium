@@ -35,6 +35,8 @@ export interface Game {
   mapView: ConstellationView;
   audio: AudioService;
   settingsSlot: SaveSlot<Partial<Settings>>;
+  /** The player's settings, kept in sync with their save (GDD §13). */
+  settings: Settings;
   /** The Night's autosave (GDD §14.9). */
   runSlot: SaveSlot<RunSave>;
   /** What the player keeps from Night to Night (GDD §10). */
@@ -125,7 +127,7 @@ export async function startGame(host: HTMLElement): Promise<Game> {
   const runSlot = createSaveSlot<RunSave>(storage, RUN_SLOT);
   const profileSlot = createSaveSlot<Profile>(storage, PROFILE_SLOT);
   const settings = await loadSettings(settingsSlot);
-  const audio = createAudioService(settings.masterVolume, RUN_SETUP.acts[0]?.id ?? 'act1');
+  const audio = createAudioService(settings, RUN_SETUP.acts[0]?.id ?? 'act1');
   const game: Game = {
     app: await createRenderer(host),
     root: new Container(),
@@ -142,6 +144,7 @@ export async function startGame(host: HTMLElement): Promise<Game> {
     }),
     audio,
     settingsSlot,
+    settings,
     runSlot,
     profile: await loadProfile(profileSlot),
     profileSlot,
@@ -153,7 +156,7 @@ export async function startGame(host: HTMLElement): Promise<Game> {
     },
   };
   unlockOnFirstGesture(audio);
-  listenToActions(() => settings.bindings, game.dispatch);
+  listenToActions(() => game.settings.bindings, game.dispatch);
   startFrameLoop(game, listenToCombatPointer(game));
   showTitle(game);
   void loadNight(runSlot).then((run) => {

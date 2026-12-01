@@ -20,6 +20,9 @@ export function TitleScreen({ actions }: { actions: UiActions }) {
       <button type="button" class={`interactive ${hud.button}`} onClick={actions.beginNight}>
         {t('title.begin')}
       </button>
+      <button type="button" class={`interactive ${hud.button}`} onClick={actions.openOptions}>
+        {t('title.options')}
+      </button>
     </div>
   );
 }

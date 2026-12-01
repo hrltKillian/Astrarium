@@ -113,7 +113,14 @@ export interface RiteView {
 }
 
 /** The screens of the game flow (GDD §14.8); the hub comes later. */
-export type Screen = 'title' | 'characters' | 'map' | 'combat' | 'end';
+export type Screen = 'title' | 'options' | 'characters' | 'map' | 'combat' | 'end';
+
+/** The three volumes of the options, from 0 to 1 (GDD §13). */
+export interface VolumesView {
+  masterVolume: number;
+  musicVolume: number;
+  sfxVolume: number;
+}
 
 /** A star of the constellation under the pointer, with its omen (GDD §5.2). */
 export interface OmenView {
@@ -130,6 +137,7 @@ export const flowView = {
   screen: signal<Screen>('title'),
   /** A saved Night can be resumed (GDD §14.9). */
   canContinue: signal(false),
+  volumes: signal<VolumesView>({ masterVolume: 0, musicVolume: 0, sfxVolume: 0 }),
   /** The Astromancers of the choice screen (GDD §7). */
   characters: signal<readonly { id: string; unlocked: boolean }[]>([]),
 };
@@ -194,6 +202,8 @@ export interface RitualView {
 export interface UiActions {
   beginNight: () => void;
   continueNight: () => void;
+  openOptions: () => void;
+  setVolume: (volume: keyof VolumesView, value: number) => void;
   chooseCharacter: (id: string) => void;
   /** Leaves a finished combat: back to the map, or to the end of the Night. */
   leaveCombat: () => void;

@@ -10,6 +10,7 @@ import { Toast } from './hud/Toast';
 import { TopBar } from './hud/TopBar';
 import { CharacterScreen } from './screens/CharacterScreen';
 import { MapScreen } from './screens/MapScreen';
+import { OptionsScreen } from './screens/OptionsScreen';
 import { RunEndScreen } from './screens/RunEndScreen';
 import { TitleScreen } from './screens/TitleScreen';
 import { flowView, type UiActions } from './store';
@@ -37,6 +38,8 @@ export function App({ actions }: { actions: UiActions }) {
   switch (flowView.screen.value) {
     case 'title':
       return <TitleScreen actions={actions} />;
+    case 'options':
+      return <OptionsScreen actions={actions} />;
     case 'characters':
       return <CharacterScreen actions={actions} />;
     case 'map':

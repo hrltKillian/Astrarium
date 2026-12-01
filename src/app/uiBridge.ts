@@ -26,6 +26,7 @@ import {
   type OmenView,
   type Screen,
   type SelectionView,
+  type VolumesView,
 } from '@/ui/store';
 
 /** Publishes the game state to the UI signals (the UI never reads game objects directly). */
@@ -169,6 +170,11 @@ export function publishScreen(screen: Screen): void {
 /** The Astromancers to choose from, and whether each is playable yet. */
 export function publishCharacters(characters: readonly { id: string; unlocked: boolean }[]): void {
   publishIfChanged(flowView.characters, characters);
+}
+
+export function publishVolumes(volumes: VolumesView): void {
+  const { masterVolume, musicVolume, sfxVolume } = volumes;
+  publishIfChanged(flowView.volumes, { masterVolume, musicVolume, sfxVolume });
 }
 
 /** Whether a saved Night waits on the title screen. */
