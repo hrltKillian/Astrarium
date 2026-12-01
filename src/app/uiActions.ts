@@ -9,6 +9,7 @@ import {
   rerollOffers,
   resumeNight,
   setVolume,
+  showHub,
   showOptions,
   showTitle,
   unseal,
@@ -34,6 +35,9 @@ function nightActions(game: Game): NightActions {
     },
     chooseCharacter: (id) => {
       chooseCharacter(game, id);
+    },
+    enterHub: () => {
+      showHub(game);
     },
     openOptions: () => {
       showOptions(game);

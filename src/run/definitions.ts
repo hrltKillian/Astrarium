@@ -2,6 +2,7 @@ import type { AvatarDef, Rank, RelicDef } from '@/sim/definitions';
 import type { LinkRules } from '@/sim/links';
 import type { AuguryRules } from '@/sim/prophecies';
 import type { SanctuaryDef } from '@/sim/sanctuaryDefinitions';
+import type { StardustRates } from './stardust';
 
 /**
  * Shapes of the run content (GDD §5): acts, their constellations and the Grimoire. Content
@@ -172,6 +173,8 @@ export interface RunSetup {
   readonly characters: readonly CharacterDef[];
   readonly coreHp: number;
   readonly rewards: Rewards;
+  /** What a Night brings to the Astrarium when it ends (GDD §10). */
+  readonly stardust: StardustRates;
 }
 
 /**

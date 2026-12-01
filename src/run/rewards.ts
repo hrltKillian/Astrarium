@@ -41,6 +41,13 @@ export function spoilsOf(run: RunState, star: Star): Spoils {
   }
 }
 
+function countWin(run: RunState, star: Star): void {
+  const { tally } = run;
+  if (star.kind === 'boss') tally.bosses += 1;
+  else if (star.kind === 'elite' || star.kind === 'blackStar') tally.elites += 1;
+  else tally.combats += 1;
+}
+
 /** How a combat ended, as the run keeps it. */
 export interface CombatResult {
   readonly won: boolean;
@@ -69,6 +76,7 @@ export function settleCombat(run: RunState, star: Star, result: CombatResult): S
     return null;
   }
   run.resolved = true;
+  countWin(run, star);
   for (const rarity of result.found) {
     if ((RARITIES as readonly string[]).includes(rarity)) grantReliquary(run, rarity as Rarity);
   }

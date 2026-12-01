@@ -710,6 +710,7 @@ Valeurs indicatives, toutes stockées dans les données et à équilibrer avec l
   - **Archives** : journal du récit.
   - **Défi de la Nuit** : défi quotidien.
   - **Options.**
+- **Fait en P8.1** : le titre mène à l'Astrarium (`render/hub/astrariumView.ts` : anneaux et heures gravés, rosace de vitrail, anneau d'étoiles et aiguille qui tournent lentement). L'Observatoire commence ou reprend une Nuit ; les Options et le départ vers le titre sont à l'opposé. Chaque fin de Nuit rapporte de la **Poussière d'étoile** (`run/stardust.ts`, barème en données : 5 par combat gagné, 15 par élite, 50 par boss, 30 pour une Nuit gagnée), affichée à l'écran de fin et gardée dans le profil (sauvegarde de run en version 4 : le décompte des combats gagnés).
 - **Le Mécanisme**, un arbre de rouages : environ 40 nœuds au total, une douzaine dans la démo. Quatre branches :
   - Rempart : Cœur, défense.
   - Arcanes : mana, sorts.

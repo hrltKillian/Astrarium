@@ -115,7 +115,7 @@ export interface RiteView {
 }
 
 /** The screens of the game flow (GDD §14.8); the hub comes later. */
-export type Screen = 'title' | 'options' | 'characters' | 'map' | 'combat' | 'end';
+export type Screen = 'title' | 'hub' | 'options' | 'characters' | 'map' | 'combat' | 'end';
 
 /** The three volumes of the options, from 0 to 1 (GDD §13). */
 export interface VolumesView {
@@ -140,6 +140,8 @@ export const flowView = {
   /** A saved Night can be resumed (GDD §14.9). */
   canContinue: signal(false),
   volumes: signal<VolumesView>({ masterVolume: 0, musicVolume: 0, sfxVolume: 0 }),
+  /** The Stardust the player owns (GDD §10). */
+  stardust: signal(0),
   /** The Astromancers of the choice screen (GDD §7). */
   characters: signal<readonly { id: string; unlocked: boolean }[]>([]),
 };
@@ -162,6 +164,8 @@ export const runView = {
   ritual: signal<RitualView | null>(null),
   /** The star being visited, when it is not fought (GDD §5.1). */
   visit: signal<VisitView | null>(null),
+  /** The Stardust the ended Night brought (GDD §10). */
+  stardust: signal(0),
   /** Aléa's Fortune, or null for an Astromancer without it (GDD §7.2). */
   fortune: signal<number | null>(null),
   /** Curses the Grimoire carries (GDD §8). */
@@ -203,6 +207,8 @@ export interface RitualView {
 /** What the UI may ask of the game; the app layer implements it (GDD §14.8). */
 export interface UiActions {
   beginNight: () => void;
+  /** Goes to the Astrarium, the hub between Nights. */
+  enterHub: () => void;
   continueNight: () => void;
   openOptions: () => void;
   setVolume: (volume: keyof VolumesView, value: number) => void;

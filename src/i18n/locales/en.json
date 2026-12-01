@@ -159,7 +159,7 @@
   "combat.continue": "Continue",
   "end.victory": "The Night is won",
   "end.defeat": "The Night is lost",
-  "end.back": "Back to the title",
+  "end.back": "Return to the Astrarium",
   "star.combat.name": "Minor star",
   "star.elite.name": "Red star",
   "star.crypt.name": "Crypt",
@@ -472,5 +472,11 @@
   "vial.vial_of_mending.description": "Mends 3 points of the Star Core.",
   "effect.vial": "Vial: {name}",
   "combat.reject.noVial": "No vial in that slot",
-  "hud.vials": "Vials"
+  "hud.vials": "Vials",
+  "end.stardust": "The Night brings {stardust} Stardust to the Astrarium",
+  "title.enter": "Enter the Astrarium",
+  "hub.title": "The Astrarium",
+  "hub.stardust": "{stardust} Stardust",
+  "hub.observatory": "The Observatory",
+  "hub.leave": "Leave"
 }

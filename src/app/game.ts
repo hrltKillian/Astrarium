@@ -8,6 +8,7 @@ import { listenToActions } from '@/input/keyboard';
 import { createLocalStorageBackend } from '@/platform/web/localStorageBackend';
 import { createRenderer } from '@/render/createRenderer';
 import { fitToScreen } from '@/render/layout';
+import { createAstrariumView, type AstrariumView } from '@/render/hub/astrariumView';
 import { createConstellationView, type ConstellationView } from '@/render/map/constellationView';
 import { PROFILE_SLOT, type Profile } from '@/meta/profile';
 import { RUN_SLOT, type RunSave } from '@/run/save';
@@ -33,6 +34,8 @@ export interface Game {
   combat: CombatSession | null;
   /** The constellation, drawn once and shown on the map, title and end screens. */
   mapView: ConstellationView;
+  /** The Astrarium's clock, behind the hub (GDD §10). */
+  hubView: AstrariumView;
   audio: AudioService;
   settingsSlot: SaveSlot<Partial<Settings>>;
   /** The player's settings, kept in sync with their save (GDD §13). */
@@ -103,6 +106,7 @@ function frame(game: Game, ticker: Ticker, tools: FrameTools): void {
   const { combat } = game;
   if (!combat) {
     game.mapView.update(ticker.lastTime);
+    game.hubView.update(ticker.lastTime);
     game.audio.setMusicIntensity(CALM);
     return;
   }
@@ -134,6 +138,7 @@ export async function startGame(host: HTMLElement): Promise<Game> {
     loop: createFixedLoop(),
     flow: { screen: 'title' },
     combat: null,
+    hubView: createAstrariumView(),
     mapView: createConstellationView({
       onChoose: (starId) => {
         chooseStar(game, starId);
