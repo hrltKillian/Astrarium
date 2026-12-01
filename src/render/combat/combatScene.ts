@@ -10,12 +10,13 @@ import { createParticles } from './particles';
 import { createBeams } from './beams';
 import { createTowerThreads } from './towerThreads';
 import { createZoneViews } from './zoneViews';
+import { createLightLayer } from './lightLayer';
 import { buildSanctuaryGround } from './sanctuaryGround';
 
 /**
  * The combat on screen: it only reads the world and its events (GDD §14.1). Layers, back to
  * front: ground, ink trail, zones, tower threads, aim preview, entities (sorted by depth),
- * beams, sparks, effects.
+ * then the light layer, which alone blooms: beams, sparks, effects.
  */
 export interface CombatFrame {
   alpha: number;
@@ -55,9 +56,7 @@ export function createCombatScene(world: World, options: EntityViewOptions = {})
     links.view,
     preview.view,
     entityLayer,
-    beams.view,
-    particles.view,
-    fxLayer,
+    createLightLayer(beams.view, particles.view, fxLayer),
   );
   const zones = createZoneViews(zoneLayer);
   const entities = createEntityViews(entityLayer, options);
