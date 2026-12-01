@@ -115,7 +115,17 @@ export interface RiteView {
 }
 
 /** The screens of the game flow (GDD §14.8); the hub comes later. */
-export type Screen = 'title' | 'hub' | 'options' | 'characters' | 'map' | 'combat' | 'end';
+export type Screen =
+  'title' | 'hub' | 'mechanism' | 'options' | 'characters' | 'map' | 'combat' | 'end';
+
+/** A talent of the Mechanism, as its screen shows it (GDD §10). */
+export interface TalentView {
+  id: string;
+  branch: string;
+  cost: number;
+  learnt: boolean;
+  available: boolean;
+}
 
 /** The three volumes of the options, from 0 to 1 (GDD §13). */
 export interface VolumesView {
@@ -142,6 +152,7 @@ export const flowView = {
   volumes: signal<VolumesView>({ masterVolume: 0, musicVolume: 0, sfxVolume: 0 }),
   /** The Stardust the player owns (GDD §10). */
   stardust: signal(0),
+  talents: signal<readonly TalentView[]>([]),
   /** The Astromancers of the choice screen (GDD §7). */
   characters: signal<readonly { id: string; unlocked: boolean }[]>([]),
 };
@@ -209,6 +220,8 @@ export interface UiActions {
   beginNight: () => void;
   /** Goes to the Astrarium, the hub between Nights. */
   enterHub: () => void;
+  openMechanism: () => void;
+  learnTalent: (id: string) => void;
   continueNight: () => void;
   openOptions: () => void;
   setVolume: (volume: keyof VolumesView, value: number) => void;

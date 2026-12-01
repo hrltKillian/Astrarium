@@ -10,6 +10,9 @@ import { summarizeActions, summarizeTower } from '@/sim/summary';
 import { previewTower } from '@/sim/towerStats';
 import type { Star } from '@/run/constellation';
 import { corruptionTier } from '@/run/corruption';
+import { TALENTS } from '@/content/talents';
+import type { Profile } from '@/meta/profile';
+import { canLearn } from '@/meta/talents';
 import { canReroll, usesFortune } from '@/run/fortune';
 import { outcomeOf, sealsOf } from '@/run/reliquaries';
 import { sigilOf } from '@/run/sigil';
@@ -181,6 +184,18 @@ export function publishVolumes(volumes: VolumesView): void {
 /** What the player keeps from Night to Night, as the hub shows it (GDD §10). */
 export function publishProfile(profile: { stardust: number; nightsWon: number }): void {
   flowView.stardust.value = profile.stardust;
+}
+
+/** The Mechanism's talents: learnt, within reach, or out of it (GDD §10). */
+export function publishMechanism(profile: Profile): void {
+  const talents = TALENTS.map((talent) => ({
+    id: talent.id,
+    branch: talent.branch,
+    cost: talent.cost,
+    learnt: profile.talents.includes(talent.id),
+    available: canLearn(profile, talent),
+  }));
+  publishIfChanged(flowView.talents, talents);
 }
 
 /** The Stardust the Night just brought (GDD §10). */

@@ -15,6 +15,6 @@ describe('the profile', () => {
 
   it('keeps the Nights won and the Stardust they brought', () => {
     const profile = afterNight(NEW_PROFILE, { won: true, stardust: 42 });
-    expect(profile).toEqual({ nightsEnded: 1, nightsWon: 1, stardust: 42 });
+    expect(profile).toMatchObject({ nightsEnded: 1, nightsWon: 1, stardust: 42 });
   });
 });

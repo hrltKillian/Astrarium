@@ -6,6 +6,7 @@ import { ACT1_COMBAT } from './combat';
 import { INFLUENCES } from './influences';
 import { CURSES, RELICS } from './registry';
 import { RITES } from './rites';
+import { TALENTS } from './talents';
 import { RUN_SETUP } from './run';
 
 /** Every relic, spell or curse a choice names must exist. */
@@ -147,5 +148,16 @@ describe('run content', () => {
     RUN_SETUP.corruption.forEach((_, index) => {
       expect(() => contentKey(`corruption.tier.${String(index)}`)).not.toThrow();
     });
+  });
+
+  it('names every talent of the Mechanism, whose requirements exist', () => {
+    const ids = new Set(TALENTS.map((talent) => talent.id));
+    for (const talent of TALENTS) {
+      expect(() => [
+        nameKey('talent', talent.id),
+        descriptionKey('talent', talent.id),
+      ]).not.toThrow();
+      if (talent.requires) expect(ids.has(talent.requires), talent.requires).toBe(true);
+    }
   });
 });

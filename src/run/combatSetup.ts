@@ -1,5 +1,5 @@
 import { forkRng } from '@/core/rng';
-import type { CombatSetup, EnemyDef, RelicDef, VialDef } from '@/sim/definitions';
+import type { CombatRules, CombatSetup, EnemyDef, RelicDef, VialDef } from '@/sim/definitions';
 import type { RiteDef, TerrainEffect } from '@/sim/sanctuaryDefinitions';
 import type { Star } from './constellation';
 import { characterOf, type RunState } from './runState';
@@ -38,6 +38,21 @@ function hardened(
   );
 }
 
+/**
+ * The combat's rules for the Night: the sanctuary's Glimmer, the Night's Star Core, and the mana
+ * the Mechanism adds (GDD §10).
+ */
+function rulesOf(rules: CombatRules, run: RunState): CombatRules {
+  const bonus = run.setup.mana ?? { max: 0, start: 0, regen: 0 };
+  const mana = {
+    ...rules.mana,
+    max: rules.mana.max + bonus.max,
+    start: rules.mana.start + bonus.start,
+    perSecond: rules.mana.perSecond * (1 + bonus.regen),
+  };
+  return { ...rules, startingGlimmer: run.sanctuary.glimmer, coreHp: run.setup.coreHp, mana };
+}
+
 /** The sigil's Rite, at the boss only. */
 function riteFor(content: CombatContent, run: RunState, star: Star): RiteDef | undefined {
   const sigil = sigilOf(run);
@@ -71,6 +86,6 @@ export function combatFor(content: CombatContent, run: RunState, star: Star): Co
     placed: run.sanctuary.towers,
     rite: riteFor(content, run, star),
     vials: { pool: Object.values(content.vials), carried: run.vials, slots: run.setup.vials.slots },
-    rules: { ...base.rules, startingGlimmer: run.sanctuary.glimmer },
+    rules: rulesOf(base.rules, run),
   };
 }

@@ -10,9 +10,11 @@ export interface Profile {
   readonly nightsEnded: number;
   readonly nightsWon: number;
   readonly stardust: number;
+  /** Talents of the Mechanism learnt (GDD §10). */
+  readonly talents: readonly string[];
 }
 
-export const NEW_PROFILE: Profile = { nightsEnded: 0, nightsWon: 0, stardust: 0 };
+export const NEW_PROFILE: Profile = { nightsEnded: 0, nightsWon: 0, stardust: 0, talents: [] };
 
 export const PROFILE_SLOT: SlotSpec = { key: 'profile', migrations: [] };
 

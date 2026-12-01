@@ -175,6 +175,8 @@ export interface RunSetup {
   readonly rewards: Rewards;
   /** What a Night brings to the Astrarium when it ends (GDD §10). */
   readonly stardust: StardustRates;
+  /** Mana added to every combat's rules by the Mechanism's talents (GDD §10). */
+  readonly mana?: { readonly max: number; readonly start: number; readonly regen: number };
 }
 
 /**

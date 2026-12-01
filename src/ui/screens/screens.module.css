@@ -103,3 +103,20 @@
   padding: 1.2em;
   min-width: 14em;
 }
+
+/* The Mechanism: one column per branch (GDD §10). */
+.branches {
+  display: flex;
+  gap: 1.2em;
+}
+
+.branch {
+  display: grid;
+  gap: 0.6em;
+  justify-items: center;
+}
+
+.talent {
+  min-height: 0;
+  width: 13em;
+}
