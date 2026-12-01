@@ -103,8 +103,13 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/**/*.test.ts'],
+    files: ['src/**/*.test.ts', 'tools/**/*.test.ts'],
     rules: { 'max-lines-per-function': 'off' },
+  },
+  {
+    // The headless runner is a Node script.
+    files: ['tools/sim-runner/**'],
+    languageOptions: { globals: globals.node },
   },
   {
     files: ['**/*.js'],

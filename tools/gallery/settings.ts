@@ -2,8 +2,11 @@ import type { Application } from 'pixi.js';
 import type { GameSpeed } from '@/core/fixedLoop';
 import { DEFAULT_HALO_MOTION, type HaloMotion } from '@/render/towerHalo';
 
-/** Dev-only gallery: "inGame" runs the real combat at real size, "atelier" shows every state. */
-export type ViewId = 'inGame' | 'atelier';
+/**
+ * Dev-only gallery: "inGame" runs the real combat at real size, "atelier" shows every state,
+ * "stress" replays the fixed stress scene with the performance overlay.
+ */
+export type ViewId = 'inGame' | 'atelier' | 'stress';
 
 export interface GallerySettings {
   view: ViewId;
@@ -23,10 +26,11 @@ export interface GallerySettings {
   background: boolean;
 }
 
-/** URL parameters: `?view=atelier` and `?zoom=4` (atelier zoom), handy to share a precise view. */
+/** URL parameters: `?view=atelier` or `?view=stress`, and `?zoom=4` (atelier zoom), handy to share a precise view. */
 export function readSettings(search: string): GallerySettings {
   const params = new URLSearchParams(search);
-  const view = params.get('view') === 'atelier' ? 'atelier' : 'inGame';
+  const requested = params.get('view');
+  const view = requested === 'atelier' || requested === 'stress' ? requested : 'inGame';
   return {
     view,
     seed: 1,

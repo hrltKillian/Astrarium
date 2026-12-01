@@ -6,6 +6,7 @@ import { baseRendererOptions } from '@/render/createRenderer';
 import { applyCssTokens } from '@/ui/applyCssTokens';
 import { mountAtelier } from './atelierView';
 import { mountInGame } from './inGameView';
+import { mountStress } from './stressView';
 import {
   readSettings,
   type GallerySettings,
@@ -16,17 +17,19 @@ import {
 
 /**
  * Dev-only art gallery (GDD §14.10), served by `npm run dev`:
- * /tools/gallery/ shows the art at real in-game size, /tools/gallery/?view=atelier shows every state.
+ * /tools/gallery/ shows the art at real in-game size, /tools/gallery/?view=atelier shows every state,
+ * /tools/gallery/?view=stress replays the stress scene.
  */
 const MOUNTERS: Readonly<Record<ViewId, MountView>> = {
   inGame: mountInGame,
   atelier: mountAtelier,
+  stress: mountStress,
 };
 
 function createPane(settings: GallerySettings, onChange: () => void): void {
   const pane = new Pane({ title: 'Gallery' });
   pane.addBinding(settings, 'view', {
-    options: { 'En jeu (taille réelle)': 'inGame', Atelier: 'atelier' },
+    options: { 'En jeu (taille réelle)': 'inGame', Atelier: 'atelier', Stress: 'stress' },
   });
   pane.addBinding(settings, 'seed', { min: 1, max: 999, step: 1 });
   pane.addBinding(settings, 'animate');

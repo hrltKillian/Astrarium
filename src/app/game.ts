@@ -10,7 +10,7 @@ import { fitToScreen } from '@/render/layout';
 import { createSaveSlot, type SaveSlot } from '@/save/saveSlot';
 import type { Aim, UiActions } from '@/ui/store';
 import { listenToCombatPointer, type CombatInput } from './combatInput';
-import { createCombatSession, type CombatSession } from './combatSession';
+import { createCombatSession, type CombatSession, type FrameStats } from './combatSession';
 import { applyLoopAction } from './loopControls';
 import { loadSettings, SETTINGS_SLOT, type Settings } from './settings';
 import { publishAim, publishCombat, publishLoopState } from './uiBridge';
@@ -26,6 +26,8 @@ export interface Game {
   settingsSlot: SaveSlot<Partial<Settings>>;
   /** What a left click on the map will do. */
   aim: Aim | null;
+  /** Timings of the last frame, for the performance overlay. */
+  frameStats: FrameStats;
   /** Single entry point for key actions, whatever their source (keyboard, debug panel). */
   dispatch: (action: Action) => void;
 }
@@ -79,7 +81,7 @@ function startFrameLoop(game: Game, input: CombatInput): void {
   game.app.ticker.add((ticker) => {
     fitToScreen(game.root, game.app.screen);
     game.combat.scene.setPreview(input.preview());
-    game.combat.frame(game.loop, ticker);
+    game.frameStats = game.combat.frame(game.loop, ticker);
     publishCombat(game.combat.world);
   });
 }
@@ -100,6 +102,7 @@ export async function startGame(host: HTMLElement): Promise<Game> {
     audio,
     settingsSlot,
     aim: null,
+    frameStats: { ticks: 0, simMs: 0, renderMs: 0 },
     dispatch: (action) => {
       handleAction(game, action);
     },

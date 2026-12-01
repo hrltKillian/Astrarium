@@ -17,8 +17,15 @@ export interface CombatSession {
   /** During the pause, commands take effect at once (GDD §4.3). */
   command(command: Command, paused: boolean): void;
   /** Runs the ticks this frame is due, then draws the combat between the last two ticks. */
-  frame(loop: FixedLoop, ticker: Ticker): void;
+  frame(loop: FixedLoop, ticker: Ticker): FrameStats;
   destroy(): void;
+}
+
+/** Where a frame's time went, for the performance overlay (GDD §14.12). */
+export interface FrameStats {
+  ticks: number;
+  simMs: number;
+  renderMs: number;
 }
 
 export function createCombatSession(
@@ -44,14 +51,17 @@ export function createCombatSession(
       afterTick();
     },
     frame(loop, ticker) {
+      const started = performance.now();
       const { ticks, alpha } = advanceFrame(loop, ticker.deltaMS);
       for (let i = 0; i < ticks; i++) {
         stepWorld(world);
         afterTick();
       }
+      const simulated = performance.now();
       // Idle animations follow real time; combat effects follow game time (frozen while paused).
       const deltaMs = loop.paused ? 0 : ticker.deltaMS * loop.speed;
       scene.render(world, { alpha, timeMs: ticker.lastTime, deltaMs });
+      return { ticks, simMs: simulated - started, renderMs: performance.now() - simulated };
     },
     destroy() {
       scene.view.destroy({ children: true });

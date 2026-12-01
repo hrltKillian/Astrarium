@@ -1,0 +1,32 @@
+name: Sim
+
+# Headless balancing runs (GDD §14.13): never blocking, started by hand or weekly.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  balance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: mkdir -p report
+      - name: Run every build
+        run: |
+          for build in tools/sim-runner/builds/*.json; do
+            npm run --silent sim -- --build "$build" --out "report/$(basename "$build" .json).csv"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sim-report
+          path: report
+          retention-days: 30
