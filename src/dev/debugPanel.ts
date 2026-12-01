@@ -18,11 +18,13 @@ export function mountDebugPanel(game: Game): void {
     world: () => game.combat.world,
     particles: () => game.combat.scene.particleCount(),
   });
-  const stats = { tick: 0 };
+  const stats = { tick: 0, musicIntensity: 0 };
   game.app.ticker.add(() => {
     stats.tick = game.combat.world.tick;
+    stats.musicIntensity = game.audio.musicIntensity();
   });
   pane.addBinding(stats, 'tick', { readonly: true, format: (value: number) => value.toFixed(0) });
+  pane.addBinding(stats, 'musicIntensity', { readonly: true, view: 'graph', min: 0, max: 1 });
   for (const [title, action] of LOOP_BUTTONS) {
     pane.addButton({ title }).on('click', () => {
       game.dispatch(action);
