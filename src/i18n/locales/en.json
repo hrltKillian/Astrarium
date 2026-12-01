@@ -364,5 +364,15 @@
   "enemy.snuffer.name": "Snuffer",
   "enemy.snuffer.description": "Its breath strips the towers around it of what others lend them, and cuts the constellation lines.",
   "enemy.ink_mother.name": "Ink Mother",
-  "enemy.ink_mother.description": "A swollen elite that keeps bringing forth swarms."
+  "enemy.ink_mother.description": "A swollen elite that keeps bringing forth swarms.",
+  "spell.comet.name": "Comet",
+  "spell.comet.description": "After a moment, a comet falls on the aimed point: a huge impact that leaves the Hollow {status:burn}.",
+  "spell.seal_line.name": "Seal Line",
+  "spell.seal_line.description": "Lays a seal on the ground for 8 seconds: every Hollow crossing it is {status:slow}.",
+  "spell.star_recall.name": "Star Recall",
+  "spell.star_recall.description": "Sends the walking Hollow in the area back 4 tiles along their path.",
+  "spell.blessing.name": "Blessing",
+  "spell.blessing.description": "The towers in the area deal 40% more damage for 10 seconds.",
+  "spell.glimmer_tide.name": "Tide of Glimmer",
+  "spell.glimmer_tide.description": "Turns mana into 70 Glimmer."
 }

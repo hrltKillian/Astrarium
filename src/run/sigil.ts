@@ -25,9 +25,9 @@ export function sigilOf(run: RunState): Sigil | null {
 }
 
 function scaled(action: Action, power: number): Action {
-  return action.type === 'damage'
-    ? { ...action, amount: action.amount * power }
-    : { ...action, stacks: (action.stacks ?? 1) * power };
+  if (action.type === 'damage') return { ...action, amount: action.amount * power };
+  if (action.type === 'applyStatus') return { ...action, stacks: (action.stacks ?? 1) * power };
+  return { ...action, distance: action.distance * power };
 }
 
 /** A Rite of the content, its strength multiplied by the sigil's power. */

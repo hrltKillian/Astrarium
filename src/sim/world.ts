@@ -22,6 +22,7 @@ import { buildTower, placeTowers } from './systems/building';
 import { corePosition, groundOf, hangTerrain, type Ground } from './terrain';
 import { sellTower, upgradeTower } from './towerProgress';
 import { createOwnedEffects, type OwnedEffects } from './owned';
+import type { Blessing } from './blessings';
 import { updateLinks, type Link } from './links';
 import { closeProphecy, hangAugury, type Prophecy } from './prophecies';
 import { hangTurns } from './turns';
@@ -153,6 +154,8 @@ export interface World extends Ground {
   turn: number;
   /** Rarities of the reliquaries slain Carriers leave to the Night (GDD §4.8, §6). */
   found: string[];
+  /** Spells' blessings on the towers, while they last (GDD §4.6). */
+  blessings: Blessing[];
   waves: WaveState;
   commands: Command[];
   /** Events of the last tick, for rendering and audio. */
@@ -193,6 +196,7 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     fortune: 0,
     turn: 0,
     found: [],
+    blessings: [],
     waves: createWaveState(setup.rules),
     commands: [],
     fx: [],

@@ -1,9 +1,11 @@
 import { secondsToTicks, TICK_RATE } from '@/core/fixedLoop';
 import type { Point } from '@/core/vec2';
 import { runActionsAround } from '../actions';
+import { bless, updateBlessings } from '../blessings';
 import { gainMana } from '../damage';
 import type { SpellDef } from '../definitions';
 import type { World } from '../world';
+import { createZone } from './zones';
 
 /** Spells (GDD §4.6): paid in mana, each with its own cooldown, aimed at a point of the map. */
 export interface CastRequest {
@@ -31,12 +33,16 @@ export function castSpell(world: World, request: CastRequest): void {
   world.spellCooldowns.set(spell.id, secondsToTicks(spell.cooldown));
   runActionsAround(world, { center: request.at, radius: spell.radius }, spell.actions);
   const { radius, school } = spell;
+  if (spell.zone) createZone(world, { def: spell.zone, at: request.at, school });
+  if (spell.blessing) bless(world, { center: request.at, radius, ...spell.blessing });
+  world.glimmer += spell.glimmer ?? 0;
   world.fx.push({ type: 'spell', spell: spell.id, at: request.at, radius, school });
 }
 
-/** Mana comes back over time; cooldowns run down. */
+/** Mana comes back over time; cooldowns run down; blessings wear off. */
 export function updateSpells(world: World): void {
   gainMana(world, world.setup.rules.mana.perSecond / TICK_RATE);
+  updateBlessings(world);
   for (const [id, ticks] of world.spellCooldowns) {
     if (ticks > 0) world.spellCooldowns.set(id, ticks - 1);
   }

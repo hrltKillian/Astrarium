@@ -22,7 +22,16 @@ export const LOOT: LootTable = {
     storm_drum: 'rare',
     tempest_bow: 'rare',
   },
-  spells: { star_rain: 'common', frost_nova: 'rare', targeted_bolt: 'rare' },
+  spells: {
+    star_rain: 'common',
+    frost_nova: 'rare',
+    targeted_bolt: 'rare',
+    seal_line: 'common',
+    star_recall: 'rare',
+    blessing: 'rare',
+    glimmer_tide: 'epic',
+    comet: 'legendary',
+  },
   relics: {
     hollow_tooth: 'common',
     knell_bell: 'rare',
