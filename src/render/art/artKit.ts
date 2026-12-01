@@ -9,10 +9,12 @@ export interface StrokeStyle {
   color: number;
   width: number;
   alpha?: number;
+  /** Replaces the plain colour of the main stroke (e.g. stained-glass lines). */
+  paint?: CanvasGradient;
 }
 
 interface OffsetStroke {
-  color: number;
+  paint: string | CanvasGradient;
   width: number;
   alpha: number;
   dx: number;
@@ -22,28 +24,35 @@ interface OffsetStroke {
 function strokeOffset(ctx: Ctx2D, path: Path2D, stroke: OffsetStroke): void {
   ctx.save();
   ctx.translate(stroke.dx, stroke.dy);
-  ctx.strokeStyle = toCssHex(stroke.color, stroke.alpha);
+  ctx.globalAlpha = stroke.alpha;
+  ctx.strokeStyle = stroke.paint;
   ctx.lineWidth = stroke.width;
   ctx.stroke(path);
   ctx.restore();
 }
 
-/** Engraved metal line: a dark under-cut, the main stroke, then a thin catch of light. */
+/** Engraved line: a dark under-cut, the main stroke, then a thin catch of light. */
 export function engrave(ctx: Ctx2D, path: Path2D, style: StrokeStyle): void {
   const alpha = style.alpha ?? 1;
-  const { color, width } = style;
+  const { width } = style;
+  const main = style.paint ?? toCssHex(style.color);
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
+  const undercut = toCssHex(PALETTE.ink);
   strokeOffset(ctx, path, {
-    color: PALETTE.ink,
+    paint: undercut,
     width: width * 1.8,
     alpha: alpha * 0.7,
     dx: 0.5,
     dy: 0.7,
   });
-  strokeOffset(ctx, path, { color, width, alpha, dx: 0, dy: 0 });
-  const highlight = { color: PALETTE.starlight, width: width * 0.35, alpha: alpha * 0.45 };
+  strokeOffset(ctx, path, { paint: main, width, alpha, dx: 0, dy: 0 });
+  const highlight = {
+    paint: toCssHex(PALETTE.starlight),
+    width: width * 0.35,
+    alpha: alpha * 0.45,
+  };
   strokeOffset(ctx, path, { ...highlight, dx: -0.25, dy: -0.35 });
   ctx.restore();
 }

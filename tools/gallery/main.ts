@@ -6,7 +6,6 @@ import { renderResolution } from '@/render/createRenderer';
 import { mountAtelier } from './atelierView';
 import { mountInGame } from './inGameView';
 import {
-  PATH_STYLES,
   readSettings,
   type GallerySettings,
   type GalleryView,
@@ -31,8 +30,6 @@ function createPane(settings: GallerySettings, onChange: () => void): void {
   pane.addBinding(settings, 'seed', { min: 1, max: 999, step: 1 });
   pane.addBinding(settings, 'animate');
   const inGame = pane.addFolder({ title: 'En jeu' });
-  const pathOptions = Object.fromEntries(PATH_STYLES.map((style) => [style, style]));
-  inGame.addBinding(settings, 'pathStyle', { options: pathOptions });
   inGame.addBinding(settings, 'inkTrail');
   inGame.addBinding(settings, 'firing');
   inGame.addBinding(settings, 'showRange');
