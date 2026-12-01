@@ -1,4 +1,4 @@
-import type { EnemyDef, TowerDef } from '@/sim/definitions';
+import type { EnemyDef, RelicDef, TowerDef } from '@/sim/definitions';
 
 /**
  * Content registries (GDD §14.6, §16): every file of a content folder registers itself, so
@@ -14,4 +14,8 @@ export const TOWERS = byId(
 
 export const ENEMIES = byId(
   import.meta.glob<EnemyDef>('./enemies/*.ts', { eager: true, import: 'default' }),
+);
+
+export const RELICS = byId(
+  import.meta.glob<RelicDef>('./relics/*.ts', { eager: true, import: 'default' }),
 );

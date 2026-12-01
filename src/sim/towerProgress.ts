@@ -1,5 +1,4 @@
 import type { Branch, Rank } from './definitions';
-import { effectiveDef, stagesOf } from './towerStages';
 import { layoutChanged } from './layout';
 import type { Tower, World } from './world';
 
@@ -49,7 +48,6 @@ export function upgradeTower(world: World, request: UpgradeRequest): void {
   tower.spent += cost;
   if (tower.level < 3) tower.level += 1;
   else tower.branch = request.branch ?? null;
-  tower.def = effectiveDef(tower.base, stagesOf(world, tower));
   layoutChanged(world);
   world.fx.push({ type: 'towerUpgraded', towerId: tower.id });
 }

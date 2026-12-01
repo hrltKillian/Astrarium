@@ -2,7 +2,8 @@ import { distance } from '@/core/vec2';
 import type { Action, TowerDef, TowerStat } from './definitions';
 import { modified, type Modifier } from './stats';
 import { resonanceModifiers } from './resonances';
-import { rankOf, stagesOf } from './towerStages';
+import { ownedTowerModifiers, transformTower } from './owned';
+import { effectiveDef, rankOf, stagesOf } from './towerStages';
 import type { Tower, World } from './world';
 
 /**
@@ -72,7 +73,17 @@ function ownModifiers(world: World, tower: Tower): Modifier<TowerStat>[] {
   const stages = stagesOf(world, tower).flatMap((stage) => stage.modifiers ?? []);
   const rank = rankOf(world, tower.base.id);
   const ranked = rank === 1 ? [] : world.setup.rules.progression.ranks[rank];
-  return [...stages, ...ranked, ...resonanceModifiers(world, tower)];
+  return [
+    ...stages,
+    ...ranked,
+    ...resonanceModifiers(world, tower),
+    ...ownedTowerModifiers(world, tower),
+  ];
+}
+
+/** The definition a tower fights with: its stages, then what owners change (relics). */
+function redefine(world: World, tower: Tower): void {
+  tower.def = transformTower(world, effectiveDef(tower.base, stagesOf(world, tower)));
 }
 
 function refresh(
@@ -87,6 +98,7 @@ function refresh(
 
 /** Supports first, on their own modifiers alone, so their reach is known for the others. */
 export function refreshTowerStats(world: World): void {
+  for (const tower of world.towers) redefine(world, tower);
   const isSupport = (tower: Tower): boolean => tower.def.archetype === 'support';
   for (const support of world.towers.filter(isSupport)) {
     refresh(support, ownModifiers(world, support), []);

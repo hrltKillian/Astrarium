@@ -21,6 +21,8 @@ import { tickStatuses } from './statuses';
 import { createAvatar, sendAvatar, updateAvatar, type Avatar } from './systems/avatar';
 import { buildTower } from './systems/building';
 import { sellTower, upgradeTower } from './towerProgress';
+import { createOwnedEffects, type OwnedEffects } from './owned';
+import { equipRelic } from './relics';
 import { hangDeathTraits, updateTraits } from './traits';
 import { createTriggerBus, type TriggerBus } from './triggers';
 import { resolveLeaks } from './systems/leaks';
@@ -116,6 +118,10 @@ export interface World {
   ranks: Map<string, Rank>;
   /** Hooks of resonances and relics (GDD §14.6). */
   triggers: TriggerBus;
+  /** Modifiers, tower changes and counters hung by relics (GDD §14.6). */
+  owned: OwnedEffects;
+  /** Relics equipped for this combat. */
+  relics: string[];
   /** Towers of each school on the map, which set its resonance tier (GDD §4.5). */
   schoolCounts: Map<SchoolId, number>;
   /** Extra power the resonances give each status. */
@@ -153,6 +159,8 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     rng: forkRng(seed, 'combat'),
     ranks: new Map(Object.entries(setup.ranks ?? {})),
     triggers: createTriggerBus(),
+    owned: createOwnedEffects(),
+    relics: [],
     schoolCounts: new Map(),
     statusPower: new Map(),
     auraSources: [],
@@ -167,6 +175,7 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     outcome: 'playing',
   };
   hangDeathTraits(world);
+  for (const relic of setup.relics ?? []) equipRelic(world, relic);
   return world;
 }
 

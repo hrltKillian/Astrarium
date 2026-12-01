@@ -1,5 +1,6 @@
 import type { EnemyStat } from './definitions';
 import { modified, type Modifier } from './stats';
+import { ownedEnemyModifiers } from './owned';
 import { traitModifiers } from './traits';
 import type { Enemy, World } from './world';
 
@@ -27,6 +28,10 @@ const BASES: Readonly<Record<EnemyStat, (enemy: Enemy) => number>> = {
 };
 
 export function enemyStat(world: World, enemy: Enemy, stat: EnemyStat): number {
-  const modifiers = [...statusModifiers(world, enemy), ...traitModifiers(world, enemy)];
+  const modifiers = [
+    ...statusModifiers(world, enemy),
+    ...traitModifiers(world, enemy),
+    ...ownedEnemyModifiers(world),
+  ];
   return Math.max(0, modified(BASES[stat](enemy), stat, modifiers));
 }
