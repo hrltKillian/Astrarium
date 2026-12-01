@@ -3,6 +3,7 @@ import hud from '../hud/hud.module.css';
 import { runView, type UiActions } from '../store';
 import { Ritual } from './Ritual';
 import { RunStatus } from './RunStatus';
+import { Visit } from './Visit';
 import styles from './screens.module.css';
 
 /** The omen of the star under the pointer (GDD §5.2): its kind, House, influence and Hollow. */
@@ -44,18 +45,20 @@ function SpoilsLine() {
 export function MapScreen({ actions }: { actions: UiActions }) {
   const count = runView.reliquaries.value;
   const ritual = runView.ritual.value;
+  const visit = runView.visit.value;
   return (
     <>
       <RunStatus />
       <aside class={`${hud.panel} ${styles.omen}`}>
         <SpoilsLine />
-        {count > 0 && (
+        {count > 0 && !visit && (
           <button type="button" class={`interactive ${hud.button}`} onClick={actions.unseal}>
             {t('ritual.unseal', { count })}
           </button>
         )}
         <Omen />
       </aside>
+      {visit && <Visit visit={visit} actions={actions} />}
       {ritual && <Ritual ritual={ritual} actions={actions} />}
     </>
   );

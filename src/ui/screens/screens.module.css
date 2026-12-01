@@ -54,3 +54,14 @@
   padding-bottom: 1em;
   border-bottom: 1px solid color-mix(in srgb, var(--palette-gold) 30%, transparent);
 }
+
+.story {
+  max-width: 36em;
+  margin: 0;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.curses {
+  color: var(--rarity-cursed);
+}

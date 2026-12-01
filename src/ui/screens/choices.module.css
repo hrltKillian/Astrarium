@@ -1,0 +1,58 @@
+/* Overlays where the player picks one card among a few: the ritual, the stars visited (GDD §5.1, §6). */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2em;
+  background: color-mix(in srgb, var(--palette-night-deep) 82%, transparent);
+}
+
+.cards {
+  display: flex;
+  gap: 1.5em;
+  animation: flash 500ms ease-out;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: 0.6em;
+  width: 16em;
+  min-height: 15em;
+  padding: 1.2em;
+  text-align: left;
+  font: inherit;
+  color: var(--palette-silver);
+  border-width: 2px;
+  cursor: pointer;
+}
+
+.card:hover {
+  box-shadow: 0 0 1.5em color-mix(in srgb, var(--palette-gold) 40%, transparent);
+}
+
+.cardTitle {
+  font-size: 1.2em;
+  letter-spacing: 0.08em;
+  color: var(--palette-gold);
+}
+
+.hint {
+  opacity: 0.7;
+  letter-spacing: 0.15em;
+}
+
+.card:disabled {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+
+@keyframes flash {
+  from {
+    opacity: 0;
+    filter: brightness(3);
+  }
+}

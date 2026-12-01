@@ -1,10 +1,11 @@
 import { ACT1_COMBAT } from '@/content/combat';
-import { RELICS } from '@/content/registry';
+import { CURSES, RELICS } from '@/content/registry';
 import { RUN_SETUP } from '@/content/run';
 import type { Star } from '@/run/constellation';
 import { combatFor } from '@/run/combatSetup';
 import { openReliquary } from '@/run/reliquaries';
 import { claim, spoilsOf } from '@/run/rewards';
+import { isVisit, staysOpen, take } from '@/run/visits';
 import {
   currentStar,
   nextAct,
@@ -16,7 +17,14 @@ import {
 import { createCombatSession } from './combatSession';
 import type { Game } from './game';
 import { letGo } from './playerHand';
-import { publishOmen, publishRitual, publishRun, publishScreen, publishSpoils } from './uiBridge';
+import {
+  publishOmen,
+  publishRitual,
+  publishRun,
+  publishScreen,
+  publishSpoils,
+  publishVisit,
+} from './uiBridge';
 
 /**
  * The game flow (GDD §14.8), written by hand: Title, then a Night across the constellation,
@@ -25,12 +33,10 @@ import { publishOmen, publishRitual, publishRun, publishScreen, publishSpoils } 
  */
 export type Flow =
   | { screen: 'title' }
-  | { screen: 'map'; run: RunState }
+  /** On the map, maybe visiting a star that is not fought (GDD §5.1). */
+  | { screen: 'map'; run: RunState; visit: Star | null }
   | { screen: 'combat'; run: RunState; star: Star }
   | { screen: 'end'; run: RunState };
-
-/** Stars that are fought; the others are resolved in their own way (P3.5). */
-const FIGHTS = new Set(['combat', 'elite', 'boss', 'blackStar']);
 
 function clearScreen(game: Game): void {
   letGo(game);
@@ -38,6 +44,7 @@ function clearScreen(game: Game): void {
   game.combat = null;
   game.root.removeChildren();
   publishOmen(null);
+  publishVisit(null);
 }
 
 function enter(game: Game, flow: Flow): void {
@@ -53,12 +60,14 @@ export function showTitle(game: Game): void {
   enter(game, { screen: 'title' });
 }
 
-function showMap(game: Game, run: RunState): void {
+/** The map; while a star is visited, no other star can be chosen. */
+function showMap(game: Game, run: RunState, visit: Star | null = null): void {
   clearScreen(game);
-  const reachable = reachableStars(run).map((star) => star.id);
+  const reachable = visit ? [] : reachableStars(run).map((star) => star.id);
   game.mapView.show({ map: run.map, path: run.path, reachable });
   game.root.addChild(game.mapView.view);
-  enter(game, { screen: 'map', run });
+  enter(game, { screen: 'map', run, visit });
+  if (visit) publishVisit({ run, star: visit });
 }
 
 function showEnd(game: Game, run: RunState): void {
@@ -74,23 +83,37 @@ export function beginNight(game: Game): void {
 
 function startCombat(game: Game, run: RunState, star: Star): void {
   clearScreen(game);
-  const setup = combatFor({ base: ACT1_COMBAT, relics: RELICS }, run, star);
+  const setup = combatFor({ base: ACT1_COMBAT, relics: { ...RELICS, ...CURSES } }, run, star);
   game.combat = createCombatSession(setup, game.root);
   enter(game, { screen: 'combat', run, star });
 }
 
 export function chooseStar(game: Game, starId: string): void {
   const { flow } = game;
-  if (flow.screen !== 'map' || !travel(flow.run, starId)) return;
+  if (flow.screen !== 'map' || flow.visit || !travel(flow.run, starId)) return;
   publishSpoils(null);
   const star = currentStar(flow.run);
-  if (star && FIGHTS.has(star.kind)) startCombat(game, flow.run, star);
+  if (!star) return;
+  if (isVisit(star)) showMap(game, flow.run, star);
+  else startCombat(game, flow.run, star);
+}
+
+/** Takes a choice of the visited star; it ends the visit, except at the Peddler. */
+export function chooseOption(game: Game, choiceId: string): void {
+  const { flow } = game;
+  if (flow.screen !== 'map' || !flow.visit || !take(flow.run, flow.visit, choiceId)) return;
+  publishRun(flow.run);
+  if (staysOpen(flow.visit)) publishVisit({ run: flow.run, star: flow.visit });
   else showMap(game, flow.run);
 }
 
-/** Unseals the first waiting reliquary (GDD §6); the ritual shows on the map. */
+export function leaveVisit(game: Game): void {
+  if (game.flow.screen === 'map' && game.flow.visit) showMap(game, game.flow.run);
+}
+
+/** Unseals the first waiting reliquary (GDD §6); the ritual shows on the map, between visits. */
 export function unseal(game: Game): void {
-  if (game.flow.screen === 'map') publishRitual(game.flow.run);
+  if (game.flow.screen === 'map' && !game.flow.visit) publishRitual(game.flow.run);
 }
 
 export function chooseOffer(game: Game, index: number): void {

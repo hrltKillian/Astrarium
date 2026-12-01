@@ -6,6 +6,7 @@ export type MessageParams = Readonly<Record<string, string | number>>;
 
 const PLACEHOLDER = /\{(\w+)\}/g;
 const englishNumbers = new Intl.NumberFormat('en');
+const signedNumbers = new Intl.NumberFormat('en', { signDisplay: 'exceptZero' });
 
 /** Replaces `{name}` placeholders; numbers are locale-formatted, unknown placeholders are kept. */
 export function formatMessage(template: string, params: MessageParams = {}): string {
@@ -14,6 +15,11 @@ export function formatMessage(template: string, params: MessageParams = {}): str
     if (value === undefined) return placeholder;
     return typeof value === 'number' ? englishNumbers.format(value) : value;
   });
+}
+
+/** A change shown with its sign, e.g. +15 or −10. */
+export function signed(value: number): string {
+  return signedNumbers.format(value);
 }
 
 export function t(key: MessageKey, params?: MessageParams): string {
@@ -40,7 +46,8 @@ export type ContentKind =
   | 'enemy'
   | 'star'
   | 'house'
-  | 'influence';
+  | 'influence'
+  | 'curse';
 
 /** Key of a content item's name, e.g. `tower.penitent_lantern.name`. */
 export function nameKey(kind: ContentKind, id: string): MessageKey {
