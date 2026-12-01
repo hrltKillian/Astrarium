@@ -9,6 +9,8 @@ export const PALETTE = {
   gold: 0xd9b26a,
   silver: 0xc9d3e6,
   ink: 0x020206,
+  /** Cold violet rim that separates ink creatures from the night background. */
+  inkRim: 0x2e2850,
   starlight: 0xfff4d6,
 } as const;
 
@@ -20,6 +22,8 @@ export const SCHOOL_COLORS = {
   void: 0x6b3fa0,
   dawn: 0xf4b6a8,
 } as const;
+
+export type SchoolId = keyof typeof SCHOOL_COLORS;
 
 export const RARITY_COLORS = {
   common: 0xc9d3e6,
@@ -38,9 +42,12 @@ const TOKEN_GROUPS: Readonly<Record<string, ColorGroup>> = {
   rarity: RARITY_COLORS,
 };
 
-/** Converts a 0xRRGGBB number to a CSS hex string. */
-export function toCssHex(color: number): string {
-  return `#${color.toString(16).padStart(6, '0')}`;
+/** Converts a 0xRRGGBB number to a CSS hex string, with an optional alpha in [0, 1]. */
+export function toCssHex(color: number, alpha = 1): string {
+  const rgb = `#${color.toString(16).padStart(6, '0')}`;
+  if (alpha >= 1) return rgb;
+  const alphaByte = Math.round(Math.max(0, alpha) * 255);
+  return rgb + alphaByte.toString(16).padStart(2, '0');
 }
 
 function toKebabCase(name: string): string {

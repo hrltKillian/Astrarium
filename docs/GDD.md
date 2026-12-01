@@ -581,7 +581,7 @@ Ces trois principes **priment sur tout le reste**, performance comprise, sauf me
 - TypeScript strict (avec `noUncheckedIndexedAccess`), Vite, **PixiJS v8**, **pixi-filters** (bloom et rayons de lumière, sur la couche lumineuse uniquement).
 - **Preact** et **@preact/signals** pour l'interface DOM, en CSS modules avec des jetons de design (pas de Tailwind).
 - **Tone.js** pour la musique générative ; `OfflineAudioContext` pour pré-synthétiser les bruitages.
-- **localStorage** pour les sauvegardes (elles pèsent bien moins que le quota ; pas de couche IndexedDB, KISS), **d3-delaunay** (pavage des vitraux).
+- **localStorage** pour les sauvegardes (elles pèsent bien moins que le quota ; pas de couche IndexedDB, KISS).
 - Outillage : **Tweakpane** (panneau de debug), **Vitest**, ESLint (typescript-eslint strict) et Prettier.
 
 ### 14.3 Arborescence
@@ -605,7 +605,7 @@ src/
   meta/       # profile, talents, unlocks, storyFlags, codex, circles, daily
   content/    # towers/ enemies/ spells/ relics/ statuses/ reactions/ characters/ events/ waves/ sigils/ dialogues/ registry.ts
   render/     # PixiRenderer, layers, views/, fx/, shaders/, filters/
-    art/        # ArtKit (primitives), palettes, recipes/, baker.worker.ts, atlas, stainedGlass
+    art/        # ArtKit (primitives), bake, towerFrame, inkCreature, motifs, stainedGlass, recipes/
   ui/         # Preact : screens/, hud/, components/, tooltips/, store/ (signals), styles/
   audio/      # AudioService, sfx/ (recettes), music/ (moteur génératif), AudioDirector
   i18n/       # t(), pluriels et nombres via Intl, markup → VNodes, pseudo-locale
@@ -691,7 +691,7 @@ docs/               # GDD.md (ce document), art-bible.md, lore.md…
 
 ### 14.10 Pipeline d'art procédural
 
-1. **Gravures statiques :** dessinées en Canvas2D dans un **Web Worker** (`OffscreenCanvas`), puis empaquetées en atlas et envoyées à Pixi sous forme d'`ImageBitmap`. Les hachures par clip, les halos (`shadowBlur`), les dégradés et l'antialiasing des traits fins y sont fiables.
+1. **Gravures statiques :** dessinées en Canvas2D sur un `OffscreenCanvas`, puis envoyées à Pixi via une `CanvasSource` (résolution ×2, mipmaps). La cuisson tourne pour l'instant sur le thread principal ; le même code pourra passer dans un **Web Worker** et en atlas quand la quantité de textures le justifiera (KISS). Les hachures par clip, les halos (`shadowBlur`), les dégradés et l'antialiasing des traits fins y sont fiables.
 2. **Vecteurs dynamiques :** `Graphics` Pixi v8 pour les lignes de constellation, les portées, le tracé du sigil et l'aperçu de placement.
 3. **GPU :** un shader de fond (nébuleuse, étoiles scintillantes, grille céleste qui tourne lentement) rendu à demi-résolution. Le bloom ne s'applique **qu'à la couche lumineuse**. Les ennemis « effacent » le terrain grâce à une `RenderTexture` d'encre persistante, lue par un filtre.
 4. **Couches de rendu**, dans l'ordre :
@@ -711,7 +711,7 @@ docs/               # GDD.md (ce document), art-bible.md, lore.md…
    - **ArtKit** est la bibliothèque de primitives : `engraveStroke` (trait gravé en 3 passes), `hatch`/`crossHatch`, `stipple`, `filigree`, `ornamentRing`, `runeGlyph(seed)`, symétries.
    - **Axes de variation :** le niveau ajoute de la densité et des ornements ; la branche change de motif ; le rang passe de l'argent à l'or puis au prismatique, avec un incrust de vitrail.
    - La cuisson se fait à la demande et passe par un cache. Les variations par instance (teinte, échelle ±3 %, phase d'animation) sont appliquées au runtime, sans recuire.
-6. **Vitrail :** pavage de Voronoï (d3-delaunay) découpé selon la silhouette, cellules couleur joyau, plombs épais, et rayons de lumière.
+6. **Vitrail :** rosace en pavage polaire (anneaux de cellules couleur joyau, plombs épais, contre-jour), sans dépendance. Un pavage de Voronoï ne sera ajouté que si un vitrail en silhouette le demande (KISS).
 7. **API à vérifier dans la doc v8 avant de s'appuyer dessus :** upload d'un `ImageBitmap`, `cacheAsTexture`, gradient radial de `FillGradient`, version minimale du nouveau `ParticleContainer`, et noms exacts des options de pixi-filters.
 
 ### 14.11 Audio

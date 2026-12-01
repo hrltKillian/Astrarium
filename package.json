@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
-    "dup": "jscpd src",
+    "dup": "jscpd src tools",
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
