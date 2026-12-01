@@ -1,7 +1,9 @@
 import { Pane, type FolderApi } from 'tweakpane';
 import type { Game } from '@/app/game';
 import type { Action } from '@/input/bindings';
+import { publishRun } from '@/app/uiBridge';
 import { RELICS, TOWERS } from '@/content/registry';
+import { grantReliquary } from '@/run/reliquaries';
 import type { Rank } from '@/sim/definitions';
 import { equipRelic, unequipRelic } from '@/sim/relics';
 import { setRank } from '@/sim/towerProgress';
@@ -40,6 +42,11 @@ export function mountDebugPanel(game: Game): void {
   });
   pane.addButton({ title: 'Reset settings' }).on('click', () => {
     void game.settingsSlot.clear();
+  });
+  pane.addButton({ title: 'Grant a rare reliquary' }).on('click', () => {
+    if (game.flow.screen === 'title') return;
+    grantReliquary(game.flow.run, 'rare');
+    publishRun(game.flow.run);
   });
   addRankControls(pane.addFolder({ title: 'Ranks', expanded: false }), game);
   addRelicControls(pane.addFolder({ title: 'Relics', expanded: false }), game);

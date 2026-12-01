@@ -3,6 +3,7 @@ import { RELICS } from '@/content/registry';
 import { RUN_SETUP } from '@/content/run';
 import type { Star } from '@/run/constellation';
 import { combatFor } from '@/run/combatSetup';
+import { openReliquary } from '@/run/reliquaries';
 import { claim, spoilsOf } from '@/run/rewards';
 import {
   currentStar,
@@ -15,7 +16,7 @@ import {
 import { createCombatSession } from './combatSession';
 import type { Game } from './game';
 import { letGo } from './playerHand';
-import { publishOmen, publishRun, publishScreen, publishSpoils } from './uiBridge';
+import { publishOmen, publishRitual, publishRun, publishScreen, publishSpoils } from './uiBridge';
 
 /**
  * The game flow (GDD §14.8), written by hand: Title, then a Night across the constellation,
@@ -85,6 +86,18 @@ export function chooseStar(game: Game, starId: string): void {
   const star = currentStar(flow.run);
   if (star && FIGHTS.has(star.kind)) startCombat(game, flow.run, star);
   else showMap(game, flow.run);
+}
+
+/** Unseals the first waiting reliquary (GDD §6); the ritual shows on the map. */
+export function unseal(game: Game): void {
+  if (game.flow.screen === 'map') publishRitual(game.flow.run);
+}
+
+export function chooseOffer(game: Game, index: number): void {
+  const { flow } = game;
+  if (flow.screen !== 'map' || !openReliquary(flow.run, index)) return;
+  publishRitual(null);
+  showMap(game, flow.run);
 }
 
 export function hoverStar(game: Game, starId: string | null): void {

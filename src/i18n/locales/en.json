@@ -192,5 +192,14 @@
   "rarity.rare.name": "rare",
   "rarity.epic.name": "epic",
   "rarity.legendary.name": "legendary",
-  "rarity.divine.name": "divine"
+  "rarity.divine.name": "divine",
+  "ritual.unseal": "Unseal a reliquary ({count})",
+  "ritual.skip": "Click to break the seals at once",
+  "ritual.choose": "Choose what you keep",
+  "ritual.new": "New",
+  "ritual.rankUp": "Fuses into rank ★{rank}",
+  "ritual.duplicate": "Duplicate: {starshards} Starshards",
+  "ritual.kind.tower": "Tower",
+  "ritual.kind.spell": "Spell",
+  "ritual.kind.relic": "Relic"
 }

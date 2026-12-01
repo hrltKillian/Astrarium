@@ -29,7 +29,8 @@ describe('spoils', () => {
   it('give a red star Starshards, Corruption and a rare reliquary; the boss a legendary one', () => {
     const run = startRun(TEST_RUN_SETUP, 4);
     claim(run, spoilsOf(run, star('elite')));
-    expect([run.starshards, run.corruption, run.reliquaries]).toEqual([40, 10, ['rare']]);
+    const rarities = run.reliquaries.map((reliquary) => reliquary.rarity);
+    expect([run.starshards, run.corruption, rarities]).toEqual([40, 10, ['rare']]);
     expect(spoilsOf(run, star('boss'))).toEqual({
       starshards: 100,
       corruption: 0,

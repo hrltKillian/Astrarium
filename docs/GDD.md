@@ -542,6 +542,20 @@ Trois actes, plus un acte secret. Chaque acte a une **carte-constellation** (env
 
 - **Éthique :** aucun argent réel, jamais. Les tables de butin sont consultables dans l'Atlas.
 
+**Fait en P3** (`run/reliquaries.ts`, table de butin dans `content/loot.ts`) :
+
+- Le contenu est tiré à l'obtention, avec le flux `loot` de la run. Le nombre d'offres suit la rareté (1, 2, 3, 3), dont d'abord une de la rareté du reliquaire. Les reliques possédées sont exclues.
+- **Garantie** : après 8 reliquaires sous Épique, le suivant monte à Épique.
+- **Doublons** :
+  - une tour possédée gagne un rang (fusion) ;
+  - au-delà de ★3, et pour un sort possédé, le doublon devient 25 Éclats. Les niveaux de sort viendront avec leur contenu.
+- **Rituel v1** (Preact et SVG) :
+  - le reliquaire flotte ;
+  - ses sceaux se brisent un à un, et son vitrail monte de rareté en rareté jusqu'à la sienne ;
+  - un éclat révèle les cartes ;
+  - un clic brise tous les sceaux d'un coup.
+- Pas encore là : l'option « Rituel rapide » (P9), les reliquaires maudits (Crypte, P3.5), les fragments divins (P7) et les mini-reliquaires des Porteurs (P7).
+
 ---
 
 ## 7. Astromanciens (personnages jouables)
@@ -832,7 +846,8 @@ src/
     effects/    # stats+modifiers, statuses, reactions, damagePipeline, triggerBus, derived (résonances, liens, auras)
     spatial/    # UniformGrid (le chemin, lui, utilise core/polyline)
   run/          # PUR (P3) : definitions (actes, Grimoire, récompenses), constellation (génération de la carte), runState (Nuit,
-                # déplacements), combatSetup (combat d'une étoile), waves (vagues d'une étoile), rewards (butin) ;
+                # déplacements), combatSetup (combat d'une étoile), waves (vagues d'une étoile), rewards (butin),
+                # reliquaries (contenu, garantie, fusions) ;
                 # à venir : nodes, sanctuary, terrainMods, sigils, corruption, reliquaries+pity, merchant, prophecy
   meta/         # (P8) profile, talents, unlocks, storyFlags, codex, circles, daily
   content/      # PUR, données seules : towers/, enemies/ et relics/ (un fichier chacun, inscrit tout seul via registry.ts), affixes,

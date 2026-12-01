@@ -1,6 +1,7 @@
 import { contentKey, nameKey, t } from '@/i18n/i18n';
 import hud from '../hud/hud.module.css';
-import { runView } from '../store';
+import { runView, type UiActions } from '../store';
+import { Ritual } from './Ritual';
 import { RunStatus } from './RunStatus';
 import styles from './screens.module.css';
 
@@ -40,14 +41,22 @@ function SpoilsLine() {
   );
 }
 
-export function MapScreen() {
+export function MapScreen({ actions }: { actions: UiActions }) {
+  const count = runView.reliquaries.value;
+  const ritual = runView.ritual.value;
   return (
     <>
       <RunStatus />
       <aside class={`${hud.panel} ${styles.omen}`}>
         <SpoilsLine />
+        {count > 0 && (
+          <button type="button" class={`interactive ${hud.button}`} onClick={actions.unseal}>
+            {t('ritual.unseal', { count })}
+          </button>
+        )}
         <Omen />
       </aside>
+      {ritual && <Ritual ritual={ritual} actions={actions} />}
     </>
   );
 }

@@ -14,7 +14,16 @@ import type { UiActions } from '@/ui/store';
 import type { Aim } from '@/ui/store';
 import { listenToCombatPointer, type CombatInput } from './combatInput';
 import type { CombatSession, FrameStats } from './combatSession';
-import { beginNight, chooseStar, hoverStar, leaveCombat, showTitle, type Flow } from './flow';
+import {
+  beginNight,
+  chooseOffer,
+  chooseStar,
+  hoverStar,
+  leaveCombat,
+  showTitle,
+  unseal,
+  type Flow,
+} from './flow';
 import { applyLoopAction } from './loopControls';
 import { letGo, sellSelected, setAim, upgradeSelected } from './playerHand';
 import { loadSettings, SETTINGS_SLOT, type Settings } from './settings';
@@ -82,6 +91,12 @@ export function createUiActions(game: Game): UiActions {
     },
     backToTitle: () => {
       showTitle(game);
+    },
+    unseal: () => {
+      unseal(game);
+    },
+    chooseOffer: (index) => {
+      chooseOffer(game, index);
     },
     callWave: () => {
       game.combat?.command({ type: 'callWave' }, game.loop.paused);

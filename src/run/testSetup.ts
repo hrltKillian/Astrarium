@@ -22,5 +22,11 @@ export const TEST_RUN_SETUP: RunSetup = {
   acts: [TEST_ACT, { ...TEST_ACT, id: 'second' }],
   grimoire: { towers: { shooter: 2 }, spells: [], relics: [] },
   coreHp: 20,
+  loot: {
+    towers: { shooter: 'common', harp: 'rare', mortar: 'epic', ray: 'legendary' },
+    spells: { blast: 'common' },
+    relics: { charm: 'rare', crown: 'legendary' },
+  },
+  reliquaries: { pity: 8, duplicateStarshards: 25 },
   rewards: { combat: [15, 25], elite: 40, boss: 100, eliteCorruption: 10, combatReliquary: 0.35 },
 };

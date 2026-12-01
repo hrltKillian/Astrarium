@@ -62,8 +62,25 @@ export interface Grimoire {
   readonly relics: readonly string[];
 }
 
+/** What reliquaries may hold, and how rare each item is (GDD §6). */
+export interface LootTable {
+  readonly towers: Readonly<Record<string, Rarity>>;
+  readonly spells: Readonly<Record<string, Rarity>>;
+  readonly relics: Readonly<Record<string, Rarity>>;
+}
+
+/** How reliquaries open (GDD §6), shared by every Night. */
+export interface ReliquaryRules {
+  /** Openings below Epic after which the next reliquary is at least Epic (pity). */
+  readonly pity: number;
+  /** Starshards a duplicate gives when it cannot raise anything any more. */
+  readonly duplicateStarshards: number;
+}
+
 export interface RunSetup {
   readonly acts: readonly ActDef[];
+  readonly loot: LootTable;
+  readonly reliquaries: ReliquaryRules;
   /** The Grimoire a Night starts with (the Astromancer's, GDD §7). */
   readonly grimoire: Grimoire;
   readonly coreHp: number;
