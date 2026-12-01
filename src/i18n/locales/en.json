@@ -274,10 +274,17 @@
   "characters.back": "Back",
   "character.merid.name": "Merid",
   "character.merid.title": "the Meridian",
-  "character.merid.description": "The tactician of placement. Compass aura: towers within 2 tiles of the avatar attack 15% faster. Starts with the Penitent Lantern, the Frost Vigil and Star Rain.",
+  "character.merid.description": "The tactician of placement. Aligned towers, 4 tiles apart at most, are linked by constellation lines: +8% damage and +5% range for each link (3 at most), and the Hollow crossing a line are grazed. Compass aura: towers within 2 tiles of the avatar attack 15% faster. Starts with the Penitent Lantern, the Frost Vigil, the Meridian and Star Rain.",
   "character.alea.name": "Aléa",
   "character.alea.title": "the Augur",
   "character.alea.description": "The mastery of chance. Lucky Star aura: towers within 2 tiles of the avatar gain 10% critical chance. Starts with the Votive Rod, the Penitent Lantern and Targeted Lightning.",
   "spell.targeted_bolt.name": "Targeted Lightning",
-  "spell.targeted_bolt.description": "A narrow, heavy strike that leaves its target {status:electrified}."
+  "spell.targeted_bolt.description": "A narrow, heavy strike that leaves its target {status:electrified}.",
+  "tower.meridian.name": "The Meridian",
+  "tower.meridian.description": "A pylon that never attacks: it links every tower of its row and column, whatever the distance, each link counting twice.",
+  "combat.reject.noAbility": "Your Astromancer has no ability",
+  "combat.reject.abilityCooling": "The ability is not ready yet",
+  "ability.trace.name": "Trace",
+  "ability.trace.description": "Draws a line of light from the avatar towards the aimed point (5 tiles at most): for 6 seconds it grazes the Hollow on it and leaves them {status:slow}.",
+  "hud.abilityKey": "F"
 }

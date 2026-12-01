@@ -74,8 +74,17 @@ function aimSpell(game: Game, slot: number): void {
   setAim(game, aimed ? null : { kind: 'spell', id: spell.id });
 }
 
+/** The ability key aims the avatar's ability, or puts it down (GDD §4.7). */
+function aimAbility(game: Game): void {
+  const ability = game.combat?.world.avatar.def.ability;
+  if (!ability) return;
+  const aimed = game.aim?.kind === 'ability';
+  setAim(game, aimed ? null : { kind: 'ability', id: ability.id });
+}
+
 const HAND_ACTIONS: Partial<Record<Action, (game: Game) => void>> = {
   cancel: letGo,
+  ability: aimAbility,
   upgrade: (game) => {
     upgradeSelected(game);
   },

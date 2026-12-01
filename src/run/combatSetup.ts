@@ -59,6 +59,7 @@ export function combatFor(content: CombatContent, run: RunState, star: Star): Co
     towers: Object.fromEntries(Object.entries(base.towers).filter(([id]) => id in owned)),
     spells: base.spells.filter((spell) => run.grimoire.spells.includes(spell.id)),
     avatar: character.avatar,
+    links: character.links,
     relics: character.passive ? [character.passive, ...worn] : worn,
     ranks: owned,
     coreStart: run.coreHp,

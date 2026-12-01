@@ -1,5 +1,6 @@
 import { distance } from '@/core/vec2';
 import type { Action, TowerDef, TowerStat } from './definitions';
+import { linkModifiers } from './links';
 import { modified, type Modifier } from './stats';
 import { resonanceModifiers } from './resonances';
 import { ownedTowerModifiers, transformTower } from './owned';
@@ -72,7 +73,8 @@ function supportsOf(world: World, tower: Tower): Tower[] {
 
 /**
  * Modifiers a tower owes to itself, its school and its place: its stages, its rank, its
- * resonance, what owners lend it, the terrain it stands on (GDD §5.2) and the avatar's aura.
+ * resonance, what owners lend it, the terrain it stands on (GDD §5.2), the avatar's aura and
+ * Merid's lines (GDD §7.1).
  */
 function ownModifiers(world: World, tower: TowerGrowth): Modifier<TowerStat>[] {
   const stages = stagesOf(world, tower).flatMap((stage) => stage.modifiers ?? []);
@@ -85,6 +87,7 @@ function ownModifiers(world: World, tower: TowerGrowth): Modifier<TowerStat>[] {
     ...ownedTowerModifiers(world, tower),
     ...(tower.tile ? terrainTowerModifiers(world, tower.tile) : []),
     ...auraModifiers(world, tower),
+    ...linkModifiers(world, tower.id),
   ];
 }
 

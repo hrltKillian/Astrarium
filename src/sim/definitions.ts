@@ -1,4 +1,5 @@
 import type { SchoolId } from '@/core/tokens';
+import type { LinkRules } from './links';
 import type { PlacedTower, RiteDef, SanctuaryDef, Terrain } from './sanctuaryDefinitions';
 import type { Modifier } from './stats';
 import type { World } from './world';
@@ -337,14 +338,23 @@ export type TowerDef =
   | (TowerBase & Attack & { readonly archetype: 'pulse' })
   | (TowerBase & Attack & { readonly archetype: 'cone'; readonly cone: ConeDef })
   | (TowerBase & Attack & { readonly archetype: 'beam'; readonly beam: BeamDef })
-  /** Supports never attack: they lend their modifiers to the towers within their range. */
-  | (TowerBase & { readonly archetype: 'support'; readonly buffs: readonly Modifier<TowerStat>[] });
+  /**
+   * Supports never attack: they lend their modifiers to the towers within their range. A
+   * support that links across draws Merid's lines along its whole row and column (GDD §7.1).
+   */
+  | (TowerBase & {
+      readonly archetype: 'support';
+      readonly buffs: readonly Modifier<TowerStat>[];
+      readonly linksAcross?: boolean;
+    });
 
 export type TowerArchetype = TowerDef['archetype'];
 
 /** The Astromancer on the map (GDD §4.7): walks where it is sent and shoots weakly on its own. */
 export interface AvatarDef extends Attack {
   readonly id: string;
+  /** Used with its key, then cooling down (GDD §4.7). */
+  readonly ability?: AbilityDef;
   /** Lent to the towers within its radius while the avatar stands near them (GDD §4.7). */
   readonly aura?: { readonly radius: number; readonly modifiers: readonly Modifier<TowerStat>[] };
   /** Tiles. */
@@ -353,6 +363,20 @@ export interface AvatarDef extends Attack {
   readonly speed: number;
   readonly projectile: ProjectileDef;
   readonly visual: string;
+}
+
+/**
+ * The avatar's ability (GDD §4.7), aimed at a point. A line (Merid's Trace) runs from the avatar
+ * towards that point and lays zones along it.
+ */
+export interface AbilityDef {
+  readonly kind: 'line';
+  readonly id: string;
+  /** Seconds before it can be used again. */
+  readonly cooldown: number;
+  /** Tiles, at most. */
+  readonly length: number;
+  readonly zone: ZoneDef;
 }
 
 /** A spell (GDD §4.6): paid in mana, aimed at a point, affects every enemy around it. */
@@ -392,6 +416,8 @@ export interface CombatSetup {
   readonly placed?: readonly PlacedTower[];
   /** The Rite the sigil grants at the boss, usable once (GDD §5.2). */
   readonly rite?: RiteDef;
+  /** Merid's constellation lines, when Merid plays (GDD §7.1). */
+  readonly links?: LinkRules;
   readonly rules: CombatRules;
 }
 

@@ -8,13 +8,13 @@ import { playFx } from './fxHandlers';
 import { createInkTrail } from './inkTrail';
 import { createParticles } from './particles';
 import { createBeams } from './beams';
-import { createSupportLinks } from './supportLinks';
+import { createTowerThreads } from './towerThreads';
 import { createZoneViews } from './zoneViews';
 import { buildSanctuaryGround } from './sanctuaryGround';
 
 /**
  * The combat on screen: it only reads the world and its events (GDD §14.1). Layers, back to
- * front: ground, ink trail, zones, support threads, aim preview, entities (sorted by depth),
+ * front: ground, ink trail, zones, tower threads, aim preview, entities (sorted by depth),
  * beams, sparks, effects.
  */
 export interface CombatFrame {
@@ -42,7 +42,7 @@ export function createCombatScene(world: World, options: EntityViewOptions = {})
   const entityLayer = new Container({ sortableChildren: true });
   const fxLayer = new Container();
   const particles = createParticles();
-  const links = createSupportLinks();
+  const links = createTowerThreads();
   const zoneLayer = new Container();
   const beams = createBeams();
   view.addChild(

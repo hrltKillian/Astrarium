@@ -9,6 +9,7 @@ export const ACTIONS = [
   'spell2',
   'spell3',
   'spell4',
+  'ability',
   'upgrade',
   'sell',
 ] as const;
@@ -26,6 +27,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   spell2: ['KeyW'],
   spell3: ['KeyE'],
   spell4: ['KeyR'],
+  ability: ['KeyF'],
   upgrade: ['KeyU'],
   sell: ['KeyS'],
 };

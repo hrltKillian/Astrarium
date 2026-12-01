@@ -614,6 +614,10 @@ Chaque personnage a un passif, éventuellement une ressource propre, un avatar (
 - **Capacité, Tracé :** par cliquer-glisser, il trace une ligne qui ralentit et blesse pendant 6 s.
 - **Tour unique, le Méridien :** un pylône qui n'attaque pas. Il relie toutes les tours de sa ligne et de sa colonne, quelle que soit la distance, et compte comme un lien double.
 - **Départ :** Lanterne du Pénitent, Veilleuse de Givre, le Méridien ; sort Pluie d'étoiles.
+- **Fait en P4.2** :
+  - Les lignes sont un état dérivé du placement (`sim/links.ts`), recalculé sur `layoutChanged` : règles en données sur le personnage (`content/characters/merid.ts`). Les liens possibles sont pris dans l'ordre : ceux du Méridien, puis les plus courts. Un trait d'or relie les tours liées, plus épais pour le Méridien. Toutes les 0,5 s, les Creux sur un trait subissent 2 dégâts.
+  - Le Méridien est une tour de soutien sans bonus de voisinage qui relie sa ligne et sa colonne (`linksAcross`). École : l'Aube, sans résonance dans la démo (les écoles sans résonance ne s'affichent pas dans les pastilles). Dessin gris provisoire (P5).
+  - Le **Tracé** (touche F, ou son bouton) : une ligne de l'avatar vers le point visé, 5 cases au plus, qui pose des zones (dégâts légers et Ralenti pendant 6 s) ; recharge de 15 s. Plus simple qu'un cliquer-glisser : la ligne part toujours de l'avatar. La capacité est une donnée de l'avatar (`AbilityDef`), réutilisant les zones.
 
 ### 7.2 Aléa, l'Augure (démo, débloquée après la première run) : la maîtrise de l'aléatoire
 

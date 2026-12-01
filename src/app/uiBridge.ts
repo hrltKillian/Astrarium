@@ -68,13 +68,18 @@ export function publishCombat(world: World): void {
   );
   publishIfChanged(combatView.spellCooldowns, cooldowns);
   publishIfChanged(combatView.buildOptions, buildOptions(world));
-  const resonances = [...world.schoolCounts].map(([school, count]) => ({
+  const resonant = new Set(world.setup.resonances.map((resonance) => resonance.school));
+  const counted = [...world.schoolCounts].filter(([school]) => resonant.has(school));
+  const resonances = counted.map(([school, count]) => ({
     school,
     count,
     next: nextTier(count),
   }));
   publishIfChanged(combatView.resonances, resonances);
   publishRite(world);
+  const ability = world.avatar.def.ability;
+  const cooldown = Math.ceil(world.abilityCooldown / TICK_RATE);
+  publishIfChanged(combatView.ability, ability ? { id: ability.id, cooldown } : null);
 }
 
 function publishRite(world: World): void {

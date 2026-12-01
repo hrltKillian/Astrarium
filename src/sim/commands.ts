@@ -12,4 +12,6 @@ export type Command =
   | { type: 'moveAvatar'; tile: Tile }
   /** `at` is in tile units. */
   | { type: 'castSpell'; spell: string; at: Point }
-  | { type: 'invokeRite' };
+  | { type: 'invokeRite' }
+  /** `at` is in tile units. */
+  | { type: 'useAbility'; at: Point };

@@ -22,12 +22,14 @@ import { buildTower, placeTowers } from './systems/building';
 import { corePosition, groundOf, hangTerrain, type Ground } from './terrain';
 import { sellTower, upgradeTower } from './towerProgress';
 import { createOwnedEffects, type OwnedEffects } from './owned';
+import { updateLinks, type Link } from './links';
 import { equipRelic } from './relics';
 import { hangDeathTraits, updateTraits } from './traits';
 import { createTriggerBus, type TriggerBus } from './triggers';
 import { resolveLeaks } from './systems/leaks';
 import { moveEnemies } from './systems/movement';
 import { updateProjectiles, type Projectile } from './systems/projectiles';
+import { updateAbility, useAbility } from './systems/ability';
 import { invokeRite } from './systems/rite';
 import { castSpell, updateSpells } from './systems/spells';
 import { updateZones, type Zone } from './systems/zones';
@@ -121,6 +123,8 @@ export interface World extends Ground {
   owned: OwnedEffects;
   /** Relics equipped for this combat. */
   relics: string[];
+  /** Merid's constellation lines between towers (GDD §7.1), derived from the layout. */
+  links: Link[];
   /** Towers of each school on the map, which set its resonance tier (GDD §4.5). */
   schoolCounts: Map<SchoolId, number>;
   /** Extra power the resonances give each status. */
@@ -135,6 +139,8 @@ export interface World extends Ground {
   spellCooldowns: Map<string, number>;
   /** The sigil's Rite is still to be invoked (GDD §5.2). */
   riteReady: boolean;
+  /** Ticks before the avatar's ability can be used again (GDD §4.7). */
+  abilityCooldown: number;
   waves: WaveState;
   commands: Command[];
   /** Events of the last tick, for rendering and audio. */
@@ -160,6 +166,7 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     triggers: createTriggerBus(),
     owned: createOwnedEffects(),
     relics: [],
+    links: [],
     schoolCounts: new Map(),
     statusPower: new Map(),
     auraSources: [],
@@ -169,6 +176,7 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     mana: setup.rules.mana.start,
     spellCooldowns: new Map(),
     riteReady: setup.rite !== undefined,
+    abilityCooldown: 0,
     waves: createWaveState(setup.rules),
     commands: [],
     fx: [],
@@ -207,11 +215,14 @@ const COMMAND_HANDLERS: Handlers<Command, World> = {
   invokeRite: (_command, world) => {
     invokeRite(world);
   },
+  useAbility: (command, world) => {
+    useAbility(world, command.at);
+  },
 };
 
-/** Spells and the Rite invoked during the pause take effect on resume (GDD §4.3). */
+/** Spells, the Rite and the ability used during the pause take effect on resume (GDD §4.3). */
 function waitsForResume(command: Command): boolean {
-  return command.type === 'castSpell' || command.type === 'invokeRite';
+  return ['castSpell', 'invokeRite', 'useAbility'].includes(command.type);
 }
 
 function applyCommands(world: World): void {
@@ -243,6 +254,7 @@ export function stepWorld(world: World): void {
   updateWaves(world);
   updateTraits(world);
   moveEnemies(world);
+  updateLinks(world);
   resolveLeaks(world);
   updateTowers(world);
   updateAvatar(world);
@@ -250,6 +262,7 @@ export function stepWorld(world: World): void {
   updateZones(world);
   tickStatuses(world);
   updateSpells(world);
+  updateAbility(world);
   world.enemies = world.enemies.filter((enemy) => enemy.alive);
   world.projectiles = world.projectiles.filter((projectile) => projectile.alive);
   world.zones = world.zones.filter((zone) => zone.ticksLeft > 0);

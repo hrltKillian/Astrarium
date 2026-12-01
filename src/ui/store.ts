@@ -51,7 +51,8 @@ export interface SelectionView {
 }
 
 /** What a left click on the map will do (GDD §13). */
-export type Aim = { kind: 'build'; id: string } | { kind: 'spell'; id: string };
+export type Aim =
+  { kind: 'build'; id: string } | { kind: 'spell'; id: string } | { kind: 'ability'; id: string };
 
 export interface Toast {
   key: MessageKey;
@@ -81,6 +82,8 @@ export const combatView = {
   /** Schools with towers on the map: how many, and the next resonance tier (GDD §4.5). */
   resonances: signal<readonly { school: SchoolId; count: number; next: number }[]>([]),
   toast: signal<Toast | null>(null),
+  /** The avatar's ability (GDD §4.7), and whole seconds before it is ready again. */
+  ability: signal<{ id: string; cooldown: number } | null>(null),
   /** The sigil's Rite at the boss (GDD §5.2), with its scaled strength for the tooltip. */
   rite: signal<RiteView | null>(null),
 };
