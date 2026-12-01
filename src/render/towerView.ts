@@ -1,10 +1,11 @@
-import { AnimatedSprite, Container, Sprite, type Texture } from 'pixi.js';
+import { AnimatedSprite, Container, Sprite } from 'pixi.js';
 import { SCHOOL_COLORS } from '@/core/tokens';
 import { anchorToFrame } from './art/bake';
-import type { Point } from './art/geometry';
-import { FLAME_FRAME_COUNT, FLAME_HEIGHT, flameFrame, GLOW_SIZE, glowDisc } from './art/recipes/fx';
+import type { Point } from '@/core/vec2';
+import { FLAME_FRAME_COUNT, FLAME_HEIGHT, flameFrame } from './art/recipes/fx';
 import { bakeCached } from './art/textureCache';
 import type { TowerLight, TowerLook, TowerVisual } from './art/towerFrame';
+import { createGlow, flameTextures } from './effects';
 import { flicker } from './flicker';
 
 /**
@@ -35,12 +36,6 @@ interface LightRig {
   phase: number;
 }
 
-export function flameTextures(color: number): Texture[] {
-  return Array.from({ length: FLAME_FRAME_COUNT }, (_, frame) =>
-    bakeCached(flameFrame, { phase: frame / FLAME_FRAME_COUNT, color }),
-  );
-}
-
 function relative(point: Point, origin: Point): Point {
   return { x: point.x - origin.x, y: point.y - origin.y };
 }
@@ -60,15 +55,6 @@ function createFlame(
   sprite.rotation = (flame.lean ?? 0) * 0.06;
   sprite.gotoAndPlay(Math.floor(Math.abs(base.x * 7 + base.y * 3)) % FLAME_FRAME_COUNT);
   return sprite;
-}
-
-export function createGlow(radius: number, color: number): Sprite {
-  const glow = new Sprite(bakeCached(glowDisc, null));
-  glow.anchor.set(0.5);
-  glow.blendMode = 'add';
-  glow.tint = color;
-  glow.scale.set((radius * 2) / GLOW_SIZE);
-  return glow;
 }
 
 function addLight(view: Container, light: TowerLight, context: LightContext): LightRig {

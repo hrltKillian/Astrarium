@@ -26,13 +26,16 @@ export const SCHOOL_COLORS = {
 export type SchoolId = keyof typeof SCHOOL_COLORS;
 
 export const RARITY_COLORS = {
-  common: 0xc9d3e6,
+  common: PALETTE.silver,
   rare: 0x5aa9ff,
   epic: 0xa970ff,
   legendary: 0xf2c14e,
   divine: 0xffffff,
   cursed: 0x9e1b32,
 } as const;
+
+/** Serif family used by every text, in the DOM UI and in Pixi. */
+export const SERIF_FONT = "Georgia, 'Times New Roman', serif";
 
 type ColorGroup = Readonly<Record<string, number>>;
 
@@ -62,5 +65,6 @@ export function tokensToCssVars(): Record<string, string> {
       vars[`--${group}-${toKebabCase(name)}`] = toCssHex(color);
     }
   }
+  vars['--font-serif'] = SERIF_FONT;
   return vars;
 }

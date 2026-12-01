@@ -1,7 +1,8 @@
 import { createRng, nextFloat } from '@/core/rng';
 import { PALETTE, toCssHex } from '@/core/tokens';
 import { engrave, fillPath, glow, sparkle } from './artKit';
-import { polar, TAU, type Point } from './geometry';
+import type { Point } from '@/core/vec2';
+import { polar, TAU } from './geometry';
 import type { Ctx2D } from './visual';
 
 /** Reusable motifs shared by many recipes (flames for every Pyre tower, sunbursts for sacred objects…). */

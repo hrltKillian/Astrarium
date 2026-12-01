@@ -1,7 +1,8 @@
 import { createRng, pick } from '@/core/rng';
 import { PALETTE, toCssHex } from '@/core/tokens';
 import { engrave, fillPath, glow } from './artKit';
-import { closedPath, polar, TAU, type Point } from './geometry';
+import type { Point } from '@/core/vec2';
+import { closedPath, polar, TAU } from './geometry';
 import type { Ctx2D } from './visual';
 
 /** Stained glass, reserved for sacred moments and third-rank towers (GDD §11). */

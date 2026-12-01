@@ -1,4 +1,5 @@
 import type { Container } from 'pixi.js';
+import type { Point } from '@/core/vec2';
 
 /**
  * Screen layout at the reference resolution (GDD §13, §14.4). Everything is placed in these
@@ -27,14 +28,36 @@ export const MAP_AREA: Rect = {
   height: GRID_ROWS * TILE_SIZE,
 };
 
+/** HUD sizes; the zones below are derived from them and from the logical stage. */
+const HUD_TOP_HEIGHT = 64;
+const HUD_BOTTOM_HEIGHT = 96;
+const HUD_RIGHT_WIDTH = 312;
+const HUD_RIGHT_X = LOGICAL_WIDTH - HUD_RIGHT_WIDTH;
+const HUD_BOTTOM_Y = LOGICAL_HEIGHT - HUD_BOTTOM_HEIGHT;
+
 export const HUD_ZONES: Readonly<Record<'top' | 'bottom' | 'right', Rect>> = {
-  top: { x: 0, y: 0, width: LOGICAL_WIDTH, height: 64 },
-  bottom: { x: 0, y: 984, width: 1608, height: 96 },
-  right: { x: 1608, y: 64, width: 312, height: 1016 },
+  top: { x: 0, y: 0, width: LOGICAL_WIDTH, height: HUD_TOP_HEIGHT },
+  bottom: { x: 0, y: HUD_BOTTOM_Y, width: HUD_RIGHT_X, height: HUD_BOTTOM_HEIGHT },
+  right: {
+    x: HUD_RIGHT_X,
+    y: HUD_TOP_HEIGHT,
+    width: HUD_RIGHT_WIDTH,
+    height: LOGICAL_HEIGHT - HUD_TOP_HEIGHT,
+  },
 };
 
+/** Ground points sit slightly below the tile centre so plinths and creatures stand on their tile. */
+export const TOWER_FOOT = TILE_SIZE * 0.3;
+export const CREATURE_FOOT = TILE_SIZE * 0.2;
+
+/** Places an entity at its ground point; lower entities are drawn in front (GDD §4.4). */
+export function standAt(view: Container, ground: Point): void {
+  view.position.set(ground.x, ground.y);
+  view.zIndex = ground.y;
+}
+
 /** Centre of a tile, in logical pixels. */
-export function tileCenter(column: number, row: number): { x: number; y: number } {
+export function tileCenter(column: number, row: number): Point {
   return {
     x: MAP_AREA.x + (column + 0.5) * TILE_SIZE,
     y: MAP_AREA.y + (row + 0.5) * TILE_SIZE,

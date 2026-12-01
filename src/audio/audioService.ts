@@ -4,11 +4,9 @@ export interface AudioService {
   /** Must be called from a user gesture: browsers keep audio suspended until then. */
   unlock(): void;
   playSfx(id: SfxId): void;
-  setMasterVolume(volume: number): void;
 }
 
-export function createAudioService(initialVolume: number): AudioService {
-  let volume = initialVolume;
+export function createAudioService(volume: number): AudioService {
   let context: AudioContext | null = null;
   let master: GainNode | null = null;
 
@@ -25,10 +23,6 @@ export function createAudioService(initialVolume: number): AudioService {
     playSfx(id) {
       if (context?.state !== 'running' || !master) return;
       SFX[id](context, master);
-    },
-    setMasterVolume(nextVolume) {
-      volume = nextVolume;
-      if (master) master.gain.value = nextVolume;
     },
   };
 }

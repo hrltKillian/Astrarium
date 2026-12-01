@@ -1,6 +1,7 @@
 import { PALETTE, RARITY_COLORS, SCHOOL_COLORS, type SchoolId } from '@/core/tokens';
 import { engrave, glow, sparkle } from './artKit';
-import { polar, TAU, type Point } from './geometry';
+import type { Point } from '@/core/vec2';
+import { polar, TAU } from './geometry';
 import { drawGlassStar, drawRosette, stainedGlassPaint } from './stainedGlass';
 import type { Rank } from './towerFrame';
 import type { Ctx2D, VisualFrame } from './visual';
@@ -49,6 +50,7 @@ export function drawRankHalo(
   halo: { center: Point; radius: number },
 ): void {
   if (decor.rank === 3) {
+    // The school colour is listed twice on purpose: it dominates the rosette.
     const colors = [SCHOOL_COLORS[decor.school], ...jewelColors(decor.school)];
     drawRosette(ctx, { ...halo, seed: decor.seed, colors, opacity: 0.42 });
     return;

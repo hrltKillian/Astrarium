@@ -1,8 +1,7 @@
 import type { Application } from 'pixi.js';
 
 /** Dev-only gallery: "inGame" shows the art at real size in a mock sanctuary, "atelier" shows every state. */
-export const VIEWS = ['inGame', 'atelier'] as const;
-export type ViewId = (typeof VIEWS)[number];
+export type ViewId = 'inGame' | 'atelier';
 
 export interface GallerySettings {
   view: ViewId;

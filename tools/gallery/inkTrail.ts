@@ -26,7 +26,7 @@ export function createInkTrail(
       for (const walker of walkers) {
         const stamp = new Sprite(bakeCached(inkStain, null));
         stamp.anchor.set(0.5);
-        stamp.position.set(walker.sprite.x, walker.sprite.y - 4);
+        stamp.position.set(walker.creature.view.x, walker.creature.view.y - 4);
         stamp.scale.set(settings.enemyScale);
         stamp.alpha = STAMP_ALPHA;
         layer.addChild(stamp);

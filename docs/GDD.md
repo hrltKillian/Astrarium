@@ -5,42 +5,47 @@
 
 ## Contexte
 
-Le joueur veut un tower defense desktop mêlant **roguelike**, **case opening** et une **grande variété de styles de jeu**, pour que chacun teste et trouve sa façon de jouer. La stack est HTML/CSS/TS avec Vite. Au départ, il n'y avait ni thème, ni histoire, ni nom. Ce plan fige l'ensemble du jeu (univers, systèmes, contenu, direction artistique, architecture, roadmap) **avant d'écrire la moindre ligne de code**, pour éviter les refontes. Le dossier projet est vide : on part de zéro.
+Le joueur veut un tower defense desktop mêlant **roguelike**, **case opening** et une **grande variété de styles de jeu**, pour que chacun teste et trouve sa façon de jouer. La stack est HTML/CSS/TS avec Vite. Au départ, il n'y avait ni thème, ni histoire, ni nom. Ce plan fige l'ensemble du jeu (univers, systèmes, contenu, direction artistique, architecture, roadmap) **avant d'écrire la moindre ligne de code**, pour éviter les refontes. Le projet est parti d'un dossier vide.
 
-**Première étape d'implémentation :** copier ce document dans le dépôt sous `docs/GDD.md`. Il devient la référence de conception, découpée ensuite par thème (`docs/art-bible.md`, `docs/lore.md`, etc.).
+Ce document vit dans le dépôt sous `docs/GDD.md`. C'est la référence de conception. **Version 2 (2026-12-01)** : elle intègre tout ce qui a été décidé ou modifié pendant les phases P0 et P0.5, ainsi que le système de projectiles (§4.9). L'historique des écarts par rapport à la v1 est au §19.
 
 ---
 
 ## 0. Décisions verrouillées
 
-| Sujet                 | Décision                                                                                                                                                                                           |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Nom                   | **Astrarium** (le hub porte aussi ce nom)                                                                                                                                                          |
-| Genre                 | Tower defense roguelite ; le case opening (reliquaires) est un moyen d'obtenir du contenu, pas le cœur du jeu                                                                                      |
-| Plateforme            | Navigateur desktop (itch.io), puis app Electron pour Steam si le jeu plaît                                                                                                                         |
-| Stack                 | TypeScript strict + Vite + **PixiJS v8** (monde du jeu) + **Preact** (interface DOM) + Web Audio                                                                                                   |
-| Direction artistique  | **Atlas céleste vivant**, avec des **touches de vitrail** pour les moments sacrés. 100 % généré en code                                                                                            |
-| Designs               | Chaque tour et chaque ennemi a une silhouette **unique**, avec une **variation** procédurale selon le niveau, la branche, le rang et une graine par instance                                       |
-| Audio                 | 100 % généré en code : bruitages synthétisés et musique générative adaptative                                                                                                                      |
-| Langues               | Anglais d'abord, français ensuite. Système i18n en place dès le premier jour                                                                                                                       |
-| Code / docs           | Code en anglais, documentation en français                                                                                                                                                         |
-| **Principes de code** | **KISS, DRY et SRP avant tout** (§14.1). Ils priment sur toute autre considération technique et sont vérifiés automatiquement en CI                                                                |
-| Tours et ennemis      | On code d'abord les **archétypes de base** (7 pour les tours, 4 pour les ennemis). Chaque tour ou ennemi en dérive : archétype + données + effets ou traits partagés, sans code dédié (§4.4, §4.8) |
-| Run                   | 3 actes, environ 40 à 60 min. Carte-constellation à embranchements avec 4 twists                                                                                                                   |
-| Persistance           | Un sanctuaire (carte de tower defense) par acte. Les tours restent pendant l'acte et sont retirées à l'acte suivant                                                                                |
-| Placement             | Grille libre autour d'un chemin fixe                                                                                                                                                               |
-| Rythme                | Temps réel, pause active (on peut agir en pause), vitesse x1/x2/x3                                                                                                                                 |
-| Contrôles             | Tout à la souris (clic gauche : construire et sélectionner, clic droit : déplacer l'avatar), sorts sur raccourcis                                                                                  |
-| Progression des tours | Niveaux 1 à 3, puis une branche A ou B au niveau 4, plus une **fusion** des doublons pour monter de rang (★1 à ★3)                                                                                 |
-| Reliquaires           | Rituel de descellement animé. Contenu selon la rareté. Obtenus en récompense de combat, dans des nœuds Crypte, chez le marchand et sur certains ennemis pendant le combat                          |
-| Méta-progression      | Déblocages de contenu et arbre de talents à bonus modestes                                                                                                                                         |
-| Rejouabilité          | Cercles (difficulté cumulative), défi quotidien, mode sans fin, codex                                                                                                                              |
-| Narration             | Récit révélé run après run dans le hub, avec une fin normale et une fin cachée                                                                                                                     |
-| Démo itch.io          | Acte 1 complet et soigné, avec **Merid** et **Aléa**                                                                                                                                               |
-| Développeur           | Temps plein ; quelques petits jeux déjà réalisés                                                                                                                                                   |
-| Dépôt                 | `git@github.com:hrltKillian/Astrarium.git`. Public pendant le développement (GitHub Actions illimité), passage en privé une fois le jeu terminé                                                    |
-| Licence               | **Tous droits réservés** (fichier `LICENSE` et mention dans le README)                                                                                                                             |
-| CI / déploiement      | GitHub Actions : un job `check` exigé par la ruleset de `main`. Déploiement sur itch.io **manuel**, depuis la machine locale                                                                       |
+| Sujet                 | Décision                                                                                                                                                                                                                                                   |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nom                   | **Astrarium** (le hub porte aussi ce nom)                                                                                                                                                                                                                  |
+| Genre                 | Tower defense roguelite ; le case opening (reliquaires) est un moyen d'obtenir du contenu, pas le cœur du jeu                                                                                                                                              |
+| Plateforme            | Navigateur desktop (itch.io), puis app Electron pour Steam si le jeu plaît                                                                                                                                                                                 |
+| Stack                 | TypeScript strict + Vite + **PixiJS v8** (monde du jeu) + **Preact** (interface DOM) + Web Audio                                                                                                                                                           |
+| Direction artistique  | **Atlas céleste vivant**, avec des **touches de vitrail** pour les moments sacrés. 100 % généré en code                                                                                                                                                    |
+| Designs               | Chaque tour et chaque ennemi a une silhouette **unique**, avec une **variation** procédurale selon le niveau, la branche, le rang et une graine par instance                                                                                               |
+| Audio                 | 100 % généré en code : bruitages synthétisés et musique générative adaptative                                                                                                                                                                              |
+| Langues               | Anglais d'abord, français ensuite. Système i18n en place dès le premier jour                                                                                                                                                                               |
+| Code / docs           | Code en anglais, documentation en français                                                                                                                                                                                                                 |
+| **Principes de code** | **KISS, DRY et SRP avant tout** (§14.0). Ils priment sur toute autre considération technique et sont vérifiés automatiquement en CI                                                                                                                        |
+| Tours et ennemis      | On code d'abord les **archétypes de base** (7 pour les tours, 4 pour les ennemis). Chaque tour ou ennemi en dérive : archétype + données + effets ou traits partagés, sans code dédié (§4.4, §4.8)                                                         |
+| Run                   | 3 actes, environ 40 à 60 min. Carte-constellation à embranchements avec 4 twists                                                                                                                                                                           |
+| Persistance           | Un sanctuaire (carte de tower defense) par acte. Les tours restent pendant l'acte et sont retirées à l'acte suivant                                                                                                                                        |
+| Placement             | Grille libre autour d'un chemin fixe                                                                                                                                                                                                                       |
+| Rythme                | Temps réel, pause active (on peut agir en pause), vitesse x1/x2/x3                                                                                                                                                                                         |
+| Contrôles             | Tout à la souris (clic gauche : construire et sélectionner, clic droit : déplacer l'avatar), sorts sur raccourcis                                                                                                                                          |
+| Progression des tours | Niveaux 1 à 3, puis une branche A ou B au niveau 4, plus une **fusion** des doublons pour monter de rang (★1 à ★3)                                                                                                                                         |
+| Reliquaires           | Rituel de descellement animé. Contenu selon la rareté. Obtenus en récompense de combat, dans des nœuds Crypte, chez le marchand et sur certains ennemis pendant le combat                                                                                  |
+| Méta-progression      | Déblocages de contenu et arbre de talents à bonus modestes                                                                                                                                                                                                 |
+| Rejouabilité          | Cercles (difficulté cumulative), défi quotidien, mode sans fin, codex                                                                                                                                                                                      |
+| Narration             | Récit révélé run après run dans le hub, avec une fin normale et une fin cachée                                                                                                                                                                             |
+| Démo itch.io          | Acte 1 complet et soigné, avec **Merid** et **Aléa**                                                                                                                                                                                                       |
+| Développeur           | Temps plein ; quelques petits jeux déjà réalisés                                                                                                                                                                                                           |
+| Dépôt                 | `git@github.com:hrltKillian/Astrarium.git`. Public pendant le développement (GitHub Actions illimité), passage en privé une fois le jeu terminé                                                                                                            |
+| Licence               | **Tous droits réservés** (fichier `LICENSE` et mention dans le README)                                                                                                                                                                                     |
+| CI / déploiement      | GitHub Actions : un job `check` exigé par la ruleset de `main` (active). Déploiement sur itch.io **manuel**, depuis la machine locale                                                                                                                      |
+| Gestion des PR        | **Autonome** (Claude) : une branche et une PR par lot, Auto-fix (CI, conflits, commentaires) et **auto-merge en squash** dès que `check` est vert ; les branches mergées sont supprimées automatiquement                                                   |
+| Projectiles           | **Pas de tête chercheuse par défaut** : ligne droite. La tête chercheuse est un **type** de projectile parmi d'autres. Visée propre à chaque type, disparition au point visé sauf stat de Persistance, projectile qui évolue avec les améliorations (§4.9) |
+| Échelle à l'écran     | Validée : scène logique 1920×1080, cases de 64 px. Une tour fait environ 1 case de large et 2 de haut ; un ennemi s'affiche à l'échelle 1× (§4.1, §11)                                                                                                     |
+| Chemin des ennemis    | Une **ligne de constellation** seule (pointillés et étoile à chaque virage), sans bande, pour que l'effacement par les Creux se voie (§11)                                                                                                                 |
+| Animation des tours   | Corps cuit une fois, plus des **lumières animées** (flammes, lueur, éclair au tir). Le balancement des lanternes est reporté (§11)                                                                                                                         |
 
 ---
 
@@ -132,7 +137,7 @@ Le joueur veut un tower defense desktop mêlant **roguelike**, **case opening** 
 
 ### 4.1 Sanctuaire
 
-- Grille de **24 × 14 cases** (16:9). Un ou plusieurs chemins fixes relient une **Brèche** (point d'apparition) au **Cœur stellaire**.
+- Grille de **24 × 14 cases** de **64 px** à la résolution de référence 1920×1080. La carte laisse la place au HUD (haut, bas, droite) ; constantes partagées dans `render/layout.ts`. Un ou plusieurs chemins fixes relient une **Brèche** (point d'apparition) au **Cœur stellaire**.
 - Types de cases : constructible, chemin, obstacle (encre, roche), vide.
 - Chaque gabarit de sanctuaire contient des **éléments dormants** que les étoiles choisies activent (voir §5.2). Gabarits faits à la main, 3 ou 4 par acte.
 
@@ -151,9 +156,14 @@ Le joueur veut un tower defense desktop mêlant **roguelike**, **case opening** 
 
 ### 4.4 Tours
 
-- Une tour occupe 1 case. Statistiques : dégâts, cadence, portée, type de projectile, statut appliqué, ciblage (Premier, Dernier, Plus fort, Plus faible, Plus proche, plus quelques modes spéciaux).
+- Une tour occupe 1 case. Statistiques : dégâts, cadence, portée, projectile (§4.9), statut appliqué, ciblage (Premier, Dernier, Plus fort, Plus faible, Plus proche, plus quelques modes spéciaux).
+- **Portée et ciblage partent du centre de la case.** Le projectile part de la source de lumière de la tour (son _point de tir_), mais c'est purement visuel. Pour placer une tour, seule la case compte.
+- **À l'écran :** environ 1 case de large et 2 de haut ; la tour déborde sur la case du dessus, et l'ordre d'affichage suit la position verticale.
 - **Niveaux :** 1 → 2 → 3 en dépensant de la Lueur. Au niveau 3, on choisit la **branche A ou B**, ce qui donne le niveau 4A ou 4B : une spécialisation forte avec un changement visuel marqué.
-- **Rangs ★1 à ★3** par fusion des doublons tirés des reliquaires. Le rang s'applique au **type de tour pour toute la run**. ★2 améliore les statistiques ; ★3 débloque un passif unique, l'**Éveil**, et un halo de vitrail.
+- **Rangs ★1 à ★3** par fusion des doublons tirés des reliquaires. Le rang s'applique au **type de tour pour toute la run**. ★2 améliore les statistiques ; ★3 débloque un passif unique, l'**Éveil**. Le rang se voit sur la tour :
+  - ★1 : gravure argent ;
+  - ★2 : gravure or, anneau d'or et étoiles de rang plus grandes ;
+  - ★3 : traits, rosace et étoiles **en vitrail**.
 - **Diversité encouragée :** chaque exemplaire supplémentaire d'un même type coûte 10 % de plus (valeur réglable).
 
 **Archétypes de tours (réutilisation, DRY).** Une tour n'est **jamais** une classe ni un fichier de logique dédié. C'est **un archétype de base, plus des données, plus des effets partagés**. Les 17 tours de la démo reposent sur 7 archétypes :
@@ -209,7 +219,7 @@ Il y a 6 écoles au total, dont 3 dans la démo.
   - Miroir Boréal : soutien qui duplique une partie des projectiles des tours voisines.
 - **Orage :**
   - Paratonnerre Votif : éclair en chaîne ; tour de départ.
-  - Oiseau-Tonnerre : tirs rapides avec beaucoup de critiques.
+  - Oiseau-Tonnerre : oiseaux de foudre à **tête chercheuse**, tirs rapides avec beaucoup de critiques.
   - Tambour d'Orage : impulsion de zone qui étourdit brièvement.
   - Arc des Tempêtes : tireur d'élite à longue portée et gros critiques.
   - Harpe des Vents : soutien qui augmente la cadence des tours voisines.
@@ -292,6 +302,59 @@ Un **élite** est un ennemi normal auquel on ajoute des affixes : il n'existe pa
   - Phase 2 : ouvre une nouvelle Brèche.
   - Phase 3 : efface des zones du sanctuaire, qui deviennent de l'encre inconstructible et mettent les tours posées dessus hors service.
 - **Lisibilité :** les couleurs d'école sont réservées aux tours et aux sorts. Les ennemis sont en encre, avec une teinte selon leur affixe.
+- **À l'écran :**
+  - les ennemis s'affichent à l'échelle 1× ;
+  - ils sont dessinés tournés vers la gauche et retournés en miroir quand ils vont vers la droite ;
+  - quand ils montent ou descendent, ils gardent leur dernière orientation horizontale (pas de vues de face ni de dos : elles doubleraient le dessin) ;
+  - le design reste simple, sans détails illisibles à cette taille (§11) ;
+  - le point d'impact des projectiles (centre du corps) est fourni par la recette visuelle.
+
+### 4.9 Projectiles
+
+**Règle de base : un projectile va tout droit.** La tête chercheuse n'est pas un comportement par défaut, c'est un **type** de projectile parmi d'autres.
+
+- **Déplacements** (chacun codé une seule fois, réutilisé par toutes les tours, sorts et reliques — DRY) :
+
+  | Déplacement                   | Comportement                                                                            | Exemple                                                                |
+  | ----------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+  | **Ligne droite** (par défaut) | Part vers un point visé figé au tir et ne dévie plus                                    | Braise de la Lanterne du Pénitent                                      |
+  | **Tête chercheuse**           | Suit sa cible jusqu'à l'impact ; si la cible meurt, continue tout droit                 | Oiseaux de foudre de l'Oiseau-Tonnerre ; relique « Braises obstinées » |
+  | **En cloche**                 | Retombe sur un point au sol et frappe la zone ; un ennemi rapide peut en sortir à temps | Boule de feu du Bûcher sacré, Faiseur de Comètes                       |
+  | **Instantané**                | Pas d'objet qui voyage : l'effet frappe tout de suite                                   | Éclair en chaîne, rayon, cône                                          |
+
+- **Visée, propre à chaque type de projectile** (une donnée) :
+  - _actuelle_ : vise l'endroit où se trouve l'ennemi au moment du tir ;
+  - _anticipée_ : vise l'endroit où il sera s'il garde son cap (calcul dans `core/intercept.ts`).
+
+  Une visée actuelle avec un projectile lent rate les ennemis rapides. Une visée anticipée rate dans les virages, qui deviennent des zones à couvrir autrement.
+
+- **Raté et Persistance.**
+  - Par défaut, un projectile qui manque sa cible **disparaît au point visé** (ou y éclate, selon son type).
+  - La **Persistance** est une statistique : c'est la distance que le projectile parcourt encore au-delà du point visé (0 par défaut). Améliorations, reliques ou malédictions peuvent l'augmenter ou la réduire.
+  - Un projectile qui persiste peut toucher d'autres ennemis sur sa ligne.
+  - La durée des effets laissés au sol (feu, givre) est une statistique séparée.
+- **Collision :** un projectile touche le premier ennemi qu'il croise (y compris un autre que sa cible), sauf s'il est perçant.
+- **Propriétés combinables :**
+  - perçant (traverse N ennemis), division à l'impact, rebond, explosion de zone, zone persistante, tir multiple en éventail ;
+  - statistiques : vitesse, taille, Persistance.
+
+  Ce sont des données. Améliorations, reliques, sorts et personnages peuvent en ajouter, par exemple rendre les projectiles d'une école chercheurs ou perçants.
+
+- **Le projectile évolue avec la tour :**
+  - **Niveaux 1 → 3** : même comportement, visuel plus fort (taille, traînée, gerbe d'étincelles à l'impact).
+  - **Branche A ou B** : nouveau type de projectile.
+  - **Rang ★3 (Éveil)** : aspect vitrail et effet unique lié au passif d'Éveil.
+  - **Reliques, sorts, personnages** : propriétés ajoutées par-dessus.
+- **Exemple : la Lanterne du Pénitent.**
+
+  | Stade                    | Projectile                             | Déplacement / visée                | Particularité                                          |
+  | ------------------------ | -------------------------------------- | ---------------------------------- | ------------------------------------------------------ |
+  | Niveau 1                 | Braise                                 | Ligne droite, anticipée            | Brûlure                                                |
+  | Niveau 2                 | Braise ardente                         | Idem                               | Plus grosse, traînée de feu                            |
+  | Niveau 3                 | Braise ardente                         | Idem                               | Éclate en étincelles à l'impact (petite zone)          |
+  | Branche A — Bûcher sacré | Boule de feu                           | En cloche, anticipée               | Explose et laisse une flaque de feu (zone persistante) |
+  | Branche B — Ostensoir    | Lance de lumière                       | Ligne droite très rapide, actuelle | Perçante, longue portée                                |
+  | Rang ★3                  | Version vitrail du projectile du stade | —                                  | Effet d'Éveil (défini avec le contenu, P7)             |
 
 ---
 
@@ -484,24 +547,41 @@ Tout est généré en code, sans aucun fichier image.
   - Fond : nuit indigo, grain de vélin, grille de coordonnées célestes gravée.
   - Tracés : lignes or et argent, hachures de gravure, filigranes.
   - Lumière : douce, celle des étoiles et des dieux (halo, scintillement). Le bloom est réservé aux sources de lumière.
-  - Chemin des ennemis : une **ligne de constellation** (pointillés de lumière stellaire, une étoile à chaque virage), sans bande opaque, pour que l'atlas reste visible et que l'effacement par les Creux se voie.
-- **Les Creux :** des corps d'encre noire aux bords qui bouillonnent (bruit procédural), avec des yeux d'étoiles mortes ; pas de détails trop fins (pattes, fumées, gueule), illisibles à la taille du jeu. Ils **effacent** les lignes de l'atlas sous eux et laissent une **traînée d'encre cumulative** : un Creux isolé assombrit à peine la carte, une meute y creuse une cicatrice noire, qui se résorbe avec le temps.
+  - Chemin des ennemis : une **ligne de constellation** (pointillés de lumière stellaire, une étoile à chaque virage). Pas de bande opaque, pour que l'atlas reste visible et que l'effacement par les Creux se voie.
+- **Les Creux :**
+  - des corps d'encre noire aux bords qui bouillonnent (bruit procédural), avec des yeux d'étoiles mortes ;
+  - pas de détails trop fins (pattes, piques, fumées, gueule), illisibles à la taille du jeu ;
+  - ils **effacent** les lignes de l'atlas sous eux et laissent une **traînée d'encre cumulative** : un Creux isolé assombrit à peine la carte, une meute y creuse une cicatrice noire, qui se résorbe avec le temps. Réglages validés dans l'aperçu : constantes de `tools/gallery/inkTrail.ts`.
 - **Les designs :** chaque tour et chaque ennemi a sa propre silhouette, dans l'univers mais sans se limiter à des instruments : bête, statue, arme-relique, esprit, créature, objet sacré… Chacun est une **recette visuelle** en code qui varie selon :
   - le niveau (plus d'ornements, plus de lumière) ;
   - la branche (une silhouette transformée) ;
-  - le rang : ★1 gravure argent ; ★2 gravure or, anneau d'or et étoiles de rang plus grandes ; ★3 traits, halo (rosace) et étoiles de rang **en vitrail** ;
+  - le rang :
+    - ★1 : gravure argent ;
+    - ★2 : gravure or, anneau d'or et étoiles de rang plus grandes, cernées avec un halo ;
+    - ★3 : traits gravés en vitrail (bandes de couleurs joyau à arêtes nettes), rosace et étoiles de rang **pleines en vitrail** ;
+    - les étoiles de rang, une par rang sur le socle, restent lisibles sans la couleur ;
   - une graine par instance (micro-variations).
+- **Une tour, ce sont deux couches :**
+  - un **corps fixe**, cuit une seule fois par état ;
+  - des **lumières animées** partagées par toutes les tours : flammes qui crépitent, lueur additive qui vacille, éclair au tir.
+
+  Animer chaque tour image par image coûterait trop de mémoire. Le balancement des lanternes et les braises qui s'élèvent sont **reportés** (P5).
+
 - **Le vitrail, réservé aux moments sacrés :** rituel des reliquaires, objets divins, introductions des boss, rosace du hub, transitions entre actes.
 - **Palette** (jetons nommés) :
   - Nuit indigo, Vélin sombre, Or gravé, Argent, Encre (pour les Creux).
   - Écoles : Brasier ambre et vermillon, Givre bleu glacier, Orage blanc-violet, Sang carmin, Vide violet-noir, Aube rose-or.
 - **Animation et « juice » :**
-  - Tours : respiration et anneaux en rotation au repos, anticipation avant l'attaque.
+  - Tours : lumières vivantes au repos (flammes, lueur), éclair de la source de lumière au tir.
   - Impacts : flash, nombres de dégâts, léger tremblement d'écran (désactivable).
   - Morts : les ennemis se dissolvent en gouttes d'encre et en poussières d'étoile.
   - Ralenti sur le coup fatal d'un boss.
 - **Accessibilité :** option de réduction des flashs, tremblement d'écran désactivable, rareté lisible sans les couleurs (nombre de sceaux, formes).
-- **Outillage :** une **galerie visuelle** de développement pour itérer sur chaque recette en isolation (curseurs pour le niveau, la branche, le rang et la graine).
+- **Outillage :** une **galerie visuelle** de développement, `/tools/gallery/` avec `npm run dev`, hors du build de prod. Elle a deux vues :
+  - **En jeu (taille réelle)** : un sanctuaire factice avec la mise en page du jeu (HUD, grille, chemin constellation), des tours côte à côte, des Creux isolés et en meutes qui marchent dans les quatre directions, la traînée d'encre et des tirs ;
+  - **Atelier** : tous les états d'une recette, avec zoom (`?view=atelier&zoom=4`).
+
+  Des réglages permettent de faire varier la graine, l'échelle des tours et des ennemis, la vitesse, la traînée, les tirs, les portées et le HUD.
 
 ---
 
@@ -562,16 +642,15 @@ Ces trois principes **priment sur tout le reste**, performance comprise, sauf me
   - Une abstraction est créée **dès qu'un deuxième usage réel apparaît**, jamais par anticipation. C'est ainsi que KISS et DRY cohabitent.
 - **SRP (une responsabilité par module) :**
   - Un fichier ou une fonction n'a qu'une raison de changer. Par exemple, `targeting.ts` choisit les cibles et ne touche jamais aux dégâts ; une recette visuelle dessine et ne connaît pas les statistiques ; un écran Preact affiche et passe des commandes, sans aucune règle de jeu.
-  - Les couches (`sim`, `run`, `meta`, `content`, `render`, `ui`, `audio`, `platform`) ont des frontières vérifiées par le lint.
+  - Les couches (`core`, `sim`, `run`, `meta`, `content` d'un côté ; `app`, `render`, `ui`, `audio`, `input`, `platform`, `dev` de l'autre) ont des frontières vérifiées par le lint.
 - **Contrôles automatiques dans le job CI `check` :**
-  - ESLint : `max-lines` (300 par fichier), `max-lines-per-function` (50), `complexity` (10), `max-depth` (3), `max-params` (3 ; au-delà, on passe un objet), et des règles de frontières entre couches.
-  - **jscpd** (détection de copier-coller) : le check échoue au-delà du seuil de duplication.
-  - Ces seuils sont réglés dans la config, une fois, au début de P0.
+  - ESLint : taille des fichiers et des fonctions, complexité, profondeur, nombre de paramètres (au-delà, on passe un objet), frontières entre couches et déterminisme des couches pures. Les seuils vivent dans `eslint.config.js`, seule source de vérité.
+  - **jscpd** (détection de copier-coller) : le check échoue au-delà du seuil défini dans `.jscpd.json`.
 - **Revue humaine :** le modèle de PR contient une checklist explicite KISS, DRY et SRP. Le fichier `CLAUDE.md` à la racine du dépôt reprend ces règles pour que chaque session de développement assistée les applique. Le détail se trouve dans `docs/conventions.md`.
 
 ### 14.1 Cinq principes d'architecture
 
-1. **Simulation pure.** `src/sim`, `src/run` et `src/content` n'importent jamais Pixi, Preact, le DOM ni Web Audio. Une règle ESLint de frontières l'impose. C'est ce qui permet les tests, la simulation sans rendu (headless), les replays et un port Electron peu coûteux.
+1. **Couches pures.** `src/core`, `src/sim`, `src/run`, `src/meta` et `src/content` n'importent jamais Pixi, Preact, le DOM, Web Audio ni les couches de présentation, et n'utilisent ni hasard global, ni horloge, ni maths approximées (`Math.sin`, `hypot`, `**`…). Une règle ESLint de frontières l'impose. C'est ce qui permet les tests, la simulation sans rendu (headless), les replays et un port Electron peu coûteux.
 2. **Toute action de jeu est une `Command`** horodatée au tick (clavier, souris et boutons Preact passent tous par la même file). On obtient ainsi déterminisme et replays.
 3. **Le contenu, c'est des données typées et des hooks.** Les systèmes ne connaissent aucune relique ni aucun personnage en particulier.
 4. **Le rendu et l'audio consomment des `FxEvent`** produits par la simulation. Ils ne modifient jamais l'état de jeu.
@@ -579,20 +658,21 @@ Ces trois principes **priment sur tout le reste**, performance comprise, sauf me
 
 ### 14.2 Stack et dépendances
 
-- TypeScript strict (avec `noUncheckedIndexedAccess`), Vite, **PixiJS v8**, **pixi-filters** (bloom et rayons de lumière, sur la couche lumineuse uniquement).
-- **Preact** et **@preact/signals** pour l'interface DOM, en CSS modules avec des jetons de design (pas de Tailwind).
-- **Tone.js** pour la musique générative ; `OfflineAudioContext` pour pré-synthétiser les bruitages.
+- **TypeScript 6.0.x** strict (avec `noUncheckedIndexedAccess`). TypeScript 7 est exclu tant que typescript-eslint ne le supporte pas (`<6.1`) ; Dependabot est configuré pour ne pas le proposer.
+- **Vite 8**, **PixiJS 8.23+**. **pixi-filters** (bloom, rayons de lumière) seulement quand le rendu final en aura besoin (P5).
+- **Preact 11** et **@preact/signals** pour l'interface DOM, en CSS modules avec les jetons de design de `core/tokens.ts` (pas de Tailwind). Le JSX passe par le `jsxImportSource` de `tsconfig`, sans `@preact/preset-vite` ni Babel (KISS).
+- **Tone.js** pour la musique générative (à ajouter en P1/P6) ; les bruitages actuels sont synthétisés directement avec Web Audio.
 - **localStorage** pour les sauvegardes (elles pèsent bien moins que le quota ; pas de couche IndexedDB, KISS).
-- Outillage : **Tweakpane** (panneau de debug), **Vitest**, ESLint (typescript-eslint strict) et Prettier.
+- Outillage : **Tweakpane 4** (avec `@tweakpane/core` pour les types) pour le panneau de debug et la galerie, **Vitest 5**, **ESLint 10** (typescript-eslint strict), Prettier, jscpd.
 
 ### 14.3 Arborescence
 
 ```
 src/
-  main.ts
-  app/        # bootstrap, GameFlow (machine à états), GameBridge (sim → store UI)
-  core/       # rng, vec2, TypedEmitter, Pool, ids, FixedLoop
-  sim/        # DÉTERMINISTE : world, commands, fxEvents
+  main.ts       # point d'entrée : jetons CSS, jeu, interface, outils de dev
+  app/          # game (câblage), settings, loopControls, uiBridge (état → signals) ; plus tard : GameFlow (machine à états)
+  core/         # PUR : rng, fixedLoop, tokens, vec2, polyline, intercept (visée anticipée) ; plus tard : TypedEmitter, Pool, ids
+  sim/          # PUR et DÉTERMINISTE : world (pour l'instant un compteur de ticks) ; à venir en P1-P2 :
     systems/    # spawn, movement, targeting, towerAttack, projectiles, status, avatar, spells, waves, economy, leak
     archetypes/
       towers/   # shooter, chain, beam, cone, pulse, artillery, support (un fichier par archétype, réutilisé par toutes les tours)
@@ -600,32 +680,36 @@ src/
     actions/    # effets partagés : damage, applyStatus, createZone, chain, knockback, spawn, modifyStats
     traits/     # traits d'ennemis combinables, affixes compris : invisible, phase, split, aura, saboteur, dispel, carrier, spawner, openBreach, inkErase, regen…
     effects/    # stats+modifiers, statuses, reactions, damagePipeline, triggerBus, derived (résonances, liens, auras)
-    spatial/    # UniformGrid
-    path/       # polylignes, distance au Cœur
-  run/        # RunState, constellationGen, nodes, sanctuary, terrainMods, sigils, corruption, reliquaries+pity, merchant, prophecy, grimoire
-  meta/       # profile, talents, unlocks, storyFlags, codex, circles, daily
-  content/    # towers/ enemies/ spells/ relics/ statuses/ reactions/ characters/ events/ waves/ sigils/ dialogues/ registry.ts
-  render/     # PixiRenderer, layers, views/, fx/, shaders/, filters/
-    art/        # ArtKit (primitives), bake, towerFrame, inkCreature, motifs, stainedGlass, recipes/
-  ui/         # Preact : screens/, hud/, components/, tooltips/, store/ (signals), styles/
-  audio/      # AudioService, sfx/ (recettes), music/ (moteur génératif), AudioDirector
-  i18n/       # t(), pluriels et nombres via Intl, markup → VNodes, pseudo-locale
-  input/      # InputService, bindings (KeyboardEvent.code), contextes
-  save/       # enveloppe, schéma vN, migrations/
-  platform/   # interface Platform ; web/ maintenant, electron/ plus tard
-  dev/        # panneau de debug, overlay de perf, replay (DEV uniquement, import dynamique)
-locales/en/*.json   (fr/ plus tard)
-tools/gallery/      # galerie visuelle (page Vite séparée, hors build de prod)
-tools/sim-runner/   # simulation headless pour l'équilibrage
-tests/
-docs/               # GDD.md (ce document), art-bible.md, lore.md…
+    spatial/    # UniformGrid (le chemin, lui, utilise core/polyline)
+  run/          # (P3) RunState, constellationGen, nodes, sanctuary, terrainMods, sigils, corruption, reliquaries+pity, merchant, prophecy, grimoire
+  meta/         # (P8) profile, talents, unlocks, storyFlags, codex, circles, daily
+  content/      # (P1+) towers/ enemies/ spells/ relics/ statuses/ reactions/ characters/ events/ waves/ sigils/ dialogues/ registry.ts
+  render/       # createRenderer, layout (1920×1080, cases de 64 px, HUD, placement au sol), atlasBackground, constellationPath,
+                # towerView (corps + lumières), creatureView (Creux animés), effects (halo, flammes), flicker,
+                # placeholderSigil (temporaire, remplacé en P1) ; plus tard : layers, shaders/, filters/
+    art/        # artKit (gravure, hachures, shadeVolume, halo, étoiles), visual, bake, textureCache,
+                # towerFrame (socle, lumières), towerRank (métal, halo, étoiles de rang), inkCreature,
+                # motifs, stainedGlass, noise, geometry
+      recipes/  # towers/ (penitentLantern, penitentLanternHead, penitentLanternShape), enemies/ (prowler), fx
+  ui/           # Preact : App, hud/, store (signals), applyCssTokens, styles/ ; plus tard : screens/, components/, tooltips/
+  audio/        # audioService, sfx (recettes) ; plus tard : music/ (moteur génératif), AudioDirector
+  i18n/         # i18n.ts (t(), nombres via Intl), locales/en.json (fr plus tard) ; plus tard : pluriels, markup, pseudo-locale
+  input/        # bindings (actions ↔ touches physiques), keyboard (écoute du clavier) ; plus tard : contextes par écran
+  save/         # saveSlot (enveloppe versionnée, migrations, copie de secours)
+  platform/     # storage (interface + mémoire), web/localStorageBackend ; electron/ plus tard
+  dev/          # debugPanel (DEV uniquement, import dynamique) ; plus tard : overlay de perf, replay
+tools/gallery/    # galerie visuelle (page Vite séparée, hors build de prod) : vues « En jeu » et « Atelier »
+tools/sim-runner/ # (P1) simulation headless pour l'équilibrage
+docs/             # GDD.md (ce document), conventions.md ; plus tard : art-bible.md, lore.md…
 ```
+
+Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
 
 ### 14.4 Boucle de jeu
 
 - **Simulation à pas fixe de 60 Hz.** Les vitesses x2 et x3 exécutent 2 ou 3 fois plus de ticks par frame ; on n'agrandit jamais le pas de temps. Plafond de 4 à 6 ticks par frame : sur une machine lente, le jeu ralentit au lieu de geler.
 - **Pause :** aucun tick n'est simulé, mais le rendu, l'interface et les animations au repos continuent. Les commandes de construction s'appliquent immédiatement.
-- **Rendu interpolé** entre la position précédente et la position courante. Pixi est piloté par notre propre boucle (`autoStart: false` puis `app.render()`).
+- **Rendu interpolé** entre la position précédente et la position courante. Le ticker de Pixi fournit les frames : à chaque frame, `FixedLoop` décide combien de ticks simuler, puis Pixi dessine (pas de boucle `requestAnimationFrame` maison, KISS).
 - Les unités de la simulation sont des **cases** (nombres flottants). Résolution logique de rendu : 1920×1080.
 
 ### 14.5 Modèle d'entités
@@ -657,6 +741,10 @@ docs/               # GDD.md (ce document), art-bible.md, lore.md…
 - **Pipeline de dégâts par phases :** base → flat → increased → more → crit → résistances → bouclier → final. Chaque phase accepte des hooks, et un seul `DamageContext` est réutilisé pour éviter les allocations.
 - **État dérivé** (résonances, liens de Merid) : recalculé sur `layoutChanged`, jamais à chaque tick. Les auras de l'avatar sont recalculées à environ 10 Hz.
 - **Reliques, talents, prophéties et personnages** sont des propriétaires qui enregistrent des hooks et des modificateurs. Leur état (compteurs) est sérialisable ; au chargement, on ré-enregistre les hooks et on réinjecte cet état.
+- **Projectiles** (§4.9) : un système `projectiles` dans `sim/systems/` gère les déplacements (ligne droite, tête chercheuse, en cloche) et la collision au premier ennemi croisé.
+  - Chaque tour décrit son projectile **par stade**, en données : `{ motion, aim: 'current' | 'lead', speed, persistence, pierce, onHit: actions[], visual }`. Niveaux, branche et rang ★3 surchargent seulement les champs qui changent.
+  - Les propriétés ajoutées par reliques et sorts sont des modificateurs sur ces champs.
+  - La visée anticipée est calculée par `core/intercept.ts` (testé), qui n'utilise que `sqrt` pour rester déterministe.
 - **Contenu :** des fonctions `defineTower`, `defineEnemy`, `defineSpell`, `defineRelic`, `defineCharacter`, `defineTerrainMod`, `defineSigil` et `defineEvent`, typées avec `satisfies`. Elles ne contiennent **aucun texte** : les clés i18n sont dérivées de l'id. Un test `content.validate` vérifie l'unicité des ids, la présence des clés i18n, l'existence des recettes visuelles et sonores, et la cohérence des réactions.
 
 ### 14.7 Aléatoire déterministe
@@ -674,27 +762,36 @@ docs/               # GDD.md (ce document), art-bible.md, lore.md…
 
 - **Machine à états écrite à la main :** `Boot → Title → Hub → CharacterSelect → Run{ Constellation ⇄ Node(Combat|Elite|Crypt|Merchant|Event|Altar|Boss) → ActTransition } → RunEnd → Hub`. Les sous-états du combat sont `Build`, `Wave`, `Cleared`, `Victory` et `Defeat`.
 - **Une seule racine Preact** (`#ui-root`) par-dessus le canvas, avec `pointer-events` activé seulement sur les panneaux. L'échelle de l'interface suit le letterbox 16:9 via une variable CSS.
-- **Le `GameBridge` échantillonne la simulation à 10–15 Hz**, et à chaque événement clé, pour alimenter des signals Preact. L'interface ne lit jamais directement les pools de la simulation. Dans l'autre sens, l'interface envoie des `game.dispatch(command)`, et un refus produit un toast via une clé i18n.
+- **Le pont `app/uiBridge.ts` publie l'état du jeu dans des signals Preact** : aujourd'hui à chaque action ; en P1, en échantillonnant la simulation à 10–15 Hz et à chaque événement clé. L'interface ne lit jamais directement les pools de la simulation. Dans l'autre sens, l'interface envoie des `game.dispatch(command)`, et un refus produit un toast via une clé i18n.
 
 ### 14.9 i18n, input, sauvegarde, plateforme
 
 - **i18n :**
-  - Un wrapper maison : `t(key, params)` avec des clés typées depuis `en`, `Intl.PluralRules` et `Intl.NumberFormat`, et un markup d'info-bulle (`{dmg:value}`, `{icon:pyre}`).
+  - Un wrapper maison (`i18n/i18n.ts`) : `t(key, params)` avec des clés typées depuis `locales/en.json`, et les nombres formatés par `Intl.NumberFormat`. Les pluriels (`Intl.PluralRules`) et le markup d'info-bulle (`{dmg:value}`, `{icon:pyre}`) viendront avec leur premier usage.
   - Les info-bulles affichent les **valeurs calculées en direct**.
   - Une **pseudo-locale** de dev, 30 % plus longue, révèle le texte codé en dur et les débordements prévisibles en français.
   - Polices woff2 OFL **auto-hébergées**, couvrant `éèêàçœ`.
-- **Input :** `InputService` traduit les touches physiques (`KeyboardEvent.code`) en actions, avec des raccourcis modifiables et un contexte par écran. Le menu contextuel est bloqué sur le canvas, et Espace ne fait pas défiler la page itch.
+- **Input :** `input/bindings.ts` associe les actions aux touches physiques (`KeyboardEvent.code`, raccourcis modifiables) et `input/keyboard.ts` écoute le clavier. Les contextes par écran viendront avec les écrans. Le menu contextuel est bloqué sur le canvas, et Espace ne fait pas défiler la page itch.
 - **Sauvegarde :**
-  - Format : une enveloppe `{ schemaVersion, contentVersion, savedAt, data }`, avec des migrations qui s'enchaînent de version en version.
+  - Format : une enveloppe `{ schemaVersion, data }` (version entière ≥ 1), avec des migrations qui s'enchaînent de version en version. `contentVersion` et `savedAt` seront ajoutés avec leur premier usage (rapports de bug).
+  - Robustesse : une sauvegarde illisible ou venant d'une version plus récente est ignorée (valeurs par défaut) ; si le stockage est bloqué (iframe, navigation privée), le jeu tourne sans persistance.
   - Méta et run sont sauvegardées séparément, chacune en 2 copies tournantes. Le contenu est référencé par id texte.
   - Export et import en JSON.
 - **Plateforme :** interface `Platform { storage, achievements, openExternal, setFullscreen, locale }`. L'implémentation web utilise localStorage (via un adaptateur `fromSyncStore` commun avec le stockage mémoire des tests) ; l'implémentation Electron arrivera plus tard (fichiers, Steam Auto-Cloud, succès via `steamworks.js`).
 
 ### 14.10 Pipeline d'art procédural
 
-1. **Gravures statiques :** dessinées en Canvas2D sur un `OffscreenCanvas`, puis envoyées à Pixi via une `CanvasSource` (résolution ×2, mipmaps). La cuisson tourne pour l'instant sur le thread principal ; le même code pourra passer dans un **Web Worker** et en atlas quand la quantité de textures le justifiera (KISS). Les hachures par clip, les halos (`shadowBlur`), les dégradés et l'antialiasing des traits fins y sont fiables.
-2. **Vecteurs dynamiques :** `Graphics` Pixi v8 pour les lignes de constellation, les portées, le tracé du sigil et l'aperçu de placement.
-3. **GPU :** un shader de fond (nébuleuse, étoiles scintillantes, grille céleste qui tourne lentement) rendu à demi-résolution. Le bloom ne s'applique **qu'à la couche lumineuse**. Les ennemis « effacent » le terrain grâce à une `RenderTexture` d'encre persistante, lue par un filtre.
+1. **Gravures statiques :** dessinées en Canvas2D sur un `OffscreenCanvas`, puis envoyées à Pixi via une `CanvasSource` (résolution ×2, mipmaps).
+   - La cuisson tourne pour l'instant sur le thread principal. Le même code pourra passer dans un **Web Worker**, et en atlas, quand la quantité de textures le justifiera (KISS).
+   - Un **cache** (`bakeCached`) ne cuit qu'une fois chaque couple recette + paramètres : les tours et les Creux identiques partagent leurs textures. La graine d'apparence fait partie de la clé : en P1, chaque instance tirera sa graine parmi quelques variantes par état, pour que les textures restent partagées.
+   - Les hachures par clip, les halos, les dégradés et l'antialiasing des traits fins y sont fiables.
+2. **Vecteurs dynamiques :** `Graphics` Pixi v8 pour le chemin en ligne de constellation (`render/constellationPath.ts`, géométrie dans `core/polyline.ts`), les lignes de constellation de Merid, les portées, le tracé du sigil et l'aperçu de placement.
+3. **GPU :** un shader de fond (nébuleuse, étoiles scintillantes, grille céleste qui tourne lentement) rendu à demi-résolution. Le bloom ne s'applique **qu'à la couche lumineuse**. Les ennemis « effacent » le terrain :
+   - chacun porte une tache d'effacement cuite sous lui ;
+   - la **traînée cumulative** est faite de tampons d'encre très légers qui s'additionnent et s'estompent (validée dans l'aperçu avec des sprites).
+
+   Si le nombre de tampons coûte trop cher, on passera à une `RenderTexture` d'encre persistante, lue par un filtre (à mesurer avec la scène de stress).
+
 4. **Couches de rendu**, dans l'ordre :
    1. fond
    2. terrain gravé
@@ -708,11 +805,33 @@ docs/               # GDD.md (ce document), art-bible.md, lore.md…
    10. lumière (bloom)
    11. overlays
    12. textes flottants (`BitmapText`)
-5. **Recettes visuelles :** `defineVisual('tower/<id>', { parts, draw(part, { level, branch, rank, school }, kit, rng) })`. Les pièces sont animables séparément (une tête qui vise, un halo qui pulse).
-   - **ArtKit** est la bibliothèque de primitives : `engraveStroke` (trait gravé en 3 passes), `hatch`/`crossHatch`, `stipple`, `filigree`, `ornamentRing`, `runeGlyph(seed)`, symétries.
-   - **Axes de variation :** le niveau ajoute de la densité et des ornements ; la branche change de motif ; le rang passe de l'argent à l'or puis au prismatique, avec un incrust de vitrail.
-   - La cuisson se fait à la demande et passe par un cache. Les variations par instance (teinte, échelle ±3 %, phase d'animation) sont appliquées au runtime, sans recuire.
-6. **Vitrail :** rosace en pavage polaire (anneaux de cellules couleur joyau, plombs épais, contre-jour), sans dépendance. Un pavage de Voronoï ne sera ajouté que si un vitrail en silhouette le demande (KISS).
+5. **Recettes visuelles :** `defineVisual({ id, frame, draw(ctx, params) })`. Le cadre (`frame`) donne la taille logique et le point d'ancrage au sol.
+   - **ArtKit** (`render/art/artKit.ts`) est la bibliothèque de primitives :
+     - `engrave` : trait gravé en 3 passes, avec une peinture de remplacement possible (vitrail) ;
+     - `hatch` ;
+     - `shadeVolume` : hachures claires côté lumière, encre dans l'ombre ;
+     - `glow`, `sparkle`, chemins de base.
+   - On ajoute des primitives au fil des besoins réels (KISS).
+   - **Pièces partagées (DRY)** :
+     - `towerFrame` : socle qui grandit avec le niveau, et assemblage `defineTowerVisual` ;
+     - `towerRank` : métal, halo et étoiles de rang, palette joyau commune ;
+     - `inkCreature` : corps d'encre, tache d'effacement, yeux ;
+     - `motifs` : flamme, soleil rayonnant, braises ;
+     - `recipes/fx` : images de flamme, halo, tache d'encre.
+
+     Une tour ne peint que son corps ; un Creux ne définit que sa forme.
+
+   - **Tours = corps + lumières.** Une recette de tour déclare ses **lumières** (`TowerLight` : centre, rayon de lueur, flamme éventuelle). `render/towerView.ts` assemble :
+     - le corps cuit ;
+     - les flammes animées (images partagées, `FLAME_FRAME_COUNT`) ;
+     - la lueur additive qui vacille ;
+     - l'éclair au tir.
+
+     Il expose le **point de tir** (première lumière).
+
+   - **Axes de variation :** le niveau ajoute de la densité et des ornements ; la branche change de motif ; le rang passe de l'argent à l'or, puis aux traits, à la rosace et aux étoiles en vitrail.
+   - **Créatures animées :** `INK_FRAME_COUNT` images cuites par graine, assemblées par `render/creatureView.ts` (miroir gauche/droite, hauteur d'impact fournie par la recette) (contour qui bouillonne en boucle parfaite grâce au bruit périodique de `noise.ts`).
+6. **Vitrail :** rosace en pavage polaire (anneaux de cellules couleur joyau, plombs épais, contre-jour), étoiles de vitrail à facettes, traits en bandes joyau à arêtes nettes (`stainedGlassPaint`). Sans dépendance ; un pavage de Voronoï ne sera ajouté que si un vitrail en silhouette le demande (KISS).
 7. **API à vérifier dans la doc v8 avant de s'appuyer dessus :** upload d'un `ImageBitmap`, `cacheAsTexture`, gradient radial de `FillGradient`, version minimale du nouveau `ParticleContainer`, et noms exacts des options de pixi-filters.
 
 ### 14.11 Audio
@@ -727,6 +846,9 @@ docs/               # GDD.md (ce document), art-bible.md, lore.md…
 - **Simulation headless** : `vite-node tools/sim-runner/main.ts --waves 1-15 --build builds/x.json --runs 500`, parallélisée sur `worker_threads`. Elle produit en CSV ou JSON les fuites, le DPS par tour, le temps pour tuer et la courbe de Lueur.
 - **Panneau de debug** (DEV uniquement) : faire apparaître des ennemis, donner des ressources, sauter une vague, forcer une rareté ou une prophétie, ajouter une relique, afficher portées et grille. Il inclut un **inspecteur « pourquoi cette stat »** et l'export ou le rejeu d'un replay.
 - **Overlay de performance :** FPS, ms de simulation par tick, ms de rendu, nombre d'entités et de particules. Une **scène de stress** fixe est rejouée à chaque phase.
+- **Galerie visuelle** (`tools/gallery/`, voir §11) : elle utilise les mêmes modules que le jeu (`layout`, `towerView`, `creatureView`, `effects`, `constellationPath`, `core/intercept`, recettes). Ce qu'on y valide est donc fidèle au rendu en jeu.
+  - Sa logique de démonstration (marche des Creux, tirs, traînée) reste dans `tools/`.
+  - En P1, la simulation la remplace dans le jeu.
 - **Déploiement itch.io (manuel) :**
   - Script `npm run deploy:itch`, qui fait `vite build` puis `butler push dist <itch-user>/astrarium:html5 --userversion <version de package.json>`.
   - `butler` est installé sur la machine, et tu te connectes toi-même (`butler login`). Aucune clé itch dans le dépôt ni dans la CI.
@@ -736,16 +858,23 @@ docs/               # GDD.md (ce document), art-bible.md, lore.md…
 
 ### 14.13 Git, GitHub et CI
 
-**État du dépôt :** `hrltKillian/Astrarium` est public et vide. Sa ruleset « main » vise la branche par défaut et contient quatre règles :
+**État du dépôt :** `hrltKillian/Astrarium` est public. Sa ruleset « main » vise la branche par défaut et contient quatre règles :
 
 - pas de suppression de la branche ;
 - pas de force-push ;
 - **PR obligatoire** (0 approbation requise) ;
 - **status check `check` obligatoire** (GitHub Actions).
 
-Elle est actuellement **désactivée**, et personne ne peut la contourner.
+Elle est **active** depuis l'amorçage, et personne ne peut la contourner. Réglages du dépôt : **auto-merge autorisé** et **suppression automatique des branches mergées**.
 
-**Amorçage, dans l'ordre :**
+**Gestion des PR (autonome, demandée explicitement) :**
+
+1. Une branche et une PR par lot de travail.
+2. Claude active l'**Auto-fix** (réveil sur échec de CI, conflit ou commentaire de revue) et l'**auto-merge en squash**.
+3. GitHub merge dès que `check` est vert.
+4. Pas de demande « je merge ? » ; jamais de push direct sur `main`.
+
+**Amorçage (fait), dans l'ordre :**
 
 1. En local : `git init -b main`, puis `git remote add origin git@github.com:hrltKillian/Astrarium.git`.
 2. **Commit d'amorçage** directement sur `main`. C'est possible parce que la ruleset est désactivée, et indispensable : avec le check obligatoire, `main` ne pourrait pas être créée. Contenu :
@@ -775,14 +904,14 @@ Elle est actuellement **désactivée**, et personne ne peut la contourner.
   - `npm run build`.
 - `dist/` est publié comme artefact de la PR, pour tester un build sans rien construire en local.
 
-**Workflow `sim.yml`** (non bloquant, lancé à la main via `workflow_dispatch` et chaque semaine) : exécute la simulation headless d'équilibrage avec beaucoup de runs, et publie les rapports CSV en artefacts. Le dépôt étant public, les minutes Actions sont gratuites : on peut faire tourner de grosses simulations.
+**Workflow `sim.yml`** (à créer quand la simulation headless existera, en P1 ; non bloquant, lancé à la main via `workflow_dispatch` et chaque semaine) : exécute la simulation headless d'équilibrage avec beaucoup de runs, et publie les rapports CSV en artefacts. Le dépôt étant public, les minutes Actions sont gratuites : on peut faire tourner de grosses simulations.
 
 **Conventions :**
 
 - Branches `feat/…`, `fix/…`, `chore/…`, `docs/…` et commits au format Conventional Commits.
 - Merge en **squash**, une PR par étape cohérente d'une phase de la roadmap.
 - Un modèle de PR avec une checklist : tests, scène de stress si le rendu est touché, pseudo-locale si l'interface est touchée.
-- Dependabot chaque semaine pour npm et les actions GitHub, avec les mises à jour regroupées.
+- Dependabot chaque semaine pour npm et les actions GitHub, avec les mises à jour regroupées. TypeScript est bloqué sous 6.1 tant que typescript-eslint ne supporte pas mieux.
 - Aucun secret dans le dépôt.
 
 **Le jour où le dépôt passe en privé :**
@@ -797,19 +926,19 @@ Elle est actuellement **désactivée**, et personne ne peut la contourner.
 
 Les durées sont des estimations pour un développeur à temps plein.
 
-| Phase                    | Durée | Critère de fin                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ------------------------ | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **P0 Fondations**        | 2 sem | Amorçage Git et CI (§14.13), puis ruleset activée. Projet Vite/TS/Pixi/Preact, `FixedLoop` (pause, x2, x3), RNG, i18n (une chaîne), input rebindable, déblocage de l'audio, sauvegarde, panneau de debug. Check `check` au vert sur une première PR. **Brouillon privé en ligne sur itch**, via `npm run deploy:itch`.                                                                                                                                                                          |
-| **P0.5 Spike d'art**     | 1 sem | Dans la galerie : 1 tour (3 niveaux × 2 branches × 3 rangs) et 1 ennemi d'encre **au niveau de qualité final**. Décision : on continue ou on ajuste la direction artistique.                                                                                                                                                                                                                                                                                                                    |
-| **P1 Combat en gris**    | 4 sem | 10 vagues jouables. Archétypes de tours Tireur, Chaîne et Impulsion, archétypes d'ennemis Marcheur et Volant, et effets partagés `damage` et `applyStatus`. Les 3 tours et les 3 ennemis sont de la pure donnée sur ces archétypes. Ciblage, projectiles, avatar au clic droit, 2 sorts, Lueur, Cœur. **Stress test** : 500 ennemis, 1 000 projectiles et 3 000 particules à 60 FPS. 10 vagues simulées en headless en moins d'1 s. Test de déterminisme au vert. Prototype musical de 2 jours. |
-| **P2 Profondeur**        | 4 sem | Les 7 archétypes de tours et les 4 archétypes d'ennemis, tous les effets partagés, et le système de traits (affixes compris). Modificateurs, statuts, réactions, résonances, niveaux et branches (en données), rangs, TriggerBus. 3 écoles × 2 tours, **sans aucun code propre à une tour**. **6 reliques « bizarres »** ajoutées sans toucher aux systèmes. Info-bulles avec valeurs en direct.                                                                                                |
-| **P3 Boucle de run**     | 5 sem | Carte-constellation, tous les nœuds, sanctuaire persistant, influences de terrain, sigil, Corruption, présages. Reliquaires avec garantie de rareté et rituel v1. Colporteur. Autosave et migrations. **Acte 1 jouable de bout en bout** (contenu provisoire). Smoke test Electron. **Playtest externe n° 1.**                                                                                                                                                                                  |
-| **P4 Astromanciens**     | 3 sem | Merid (liens, aura, Tracé, le Méridien) et Aléa (prophéties, Fortune, Osselets, Roue). Les deux se jouent de façon nettement différente, ce que confirment les tests headless.                                                                                                                                                                                                                                                                                                                  |
-| **P5 Art complet**       | 4 sem | ArtKit stabilisé, toutes les couches, bloom, encre, vitrail, carte et hub stylisés. Nouveau stress test avec l'art final.                                                                                                                                                                                                                                                                                                                                                                       |
-| **P6 Audio**             | 3 sem | Environ 40 bruitages, limite de voix, musique adaptative sur 4 niveaux d'intensité, mixage dans les options.                                                                                                                                                                                                                                                                                                                                                                                    |
-| **P7 Contenu**           | 7 sem | 15 tours et 2 tours uniques, 12 ennemis et le Berger d'Encre, 8 sorts, 20 reliques, environ 12 événements, environ 15 prophéties, 5 consommables. Équilibrage avec la simulation headless. **Playtest externe n° 2.**                                                                                                                                                                                                                                                                           |
-| **P8 Méta et hub**       | 3 sem | Stations de l'Astrarium, une douzaine de talents du Mécanisme, déblocages par jalons, dialogues à conditions (environ 60 lignes), Atlas.                                                                                                                                                                                                                                                                                                                                                        |
-| **P9 Polish de la démo** | 4 sem | Tutoriel, game feel, options (qualité du bloom, densité des particules, réduction des flashs, accessibilité), passe pseudo-locale, correction des bugs, page itch. **Sortie de la démo.**                                                                                                                                                                                                                                                                                                       |
+| Phase                    | Durée             | Critère de fin                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **P0 Fondations** ✅     | fait (PR #2)      | Amorçage Git et CI, ruleset activée. Projet Vite/TS/Pixi/Preact, `FixedLoop` (pause, x2, x3), RNG à flux nommés, i18n typée, input rebindable, déblocage de l'audio, sauvegarde versionnée avec copie de secours, panneau de debug. Reste à faire par toi : **brouillon privé sur itch** via `npm run deploy:itch`.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **P0.5 Spike d'art** ✅  | fait (PR #3 à #7) | Lanterne du Pénitent (15 états) et Rôdeur validés **à taille réelle** dans la galerie, après trois passes de retours. En plus du prévu : mise en page du jeu (`render/layout.ts`), tours en corps et lumières animées (`TowerView`), chemin en ligne de constellation, traînée d'encre cumulative. Ces éléments avancent une partie de P5.                                                                                                                                                                                                                                                                                                                                                                                            |
+| **P1 Combat en gris**    | 4 sem             | 10 vagues jouables. Archétypes de tours Tireur, Chaîne et Impulsion, archétypes d'ennemis Marcheur et Volant, et effets partagés `damage` et `applyStatus`. Les 3 tours et les 3 ennemis sont de la pure donnée sur ces archétypes. Ciblage depuis le centre de la case. **Projectiles en ligne droite (visée actuelle ou anticipée, Persistance, collision au premier ennemi) et tête chercheuse comme type à part** (§4.9). Avatar au clic droit, 2 sorts, Lueur, Cœur. Le combat réutilise `TowerView`, `layout` et `constellationPath`. **Stress test** : 500 ennemis, 1 000 projectiles et 3 000 particules à 60 FPS. 10 vagues simulées en headless en moins d'1 s. Test de déterminisme au vert. Prototype musical de 2 jours. |
+| **P2 Profondeur**        | 4 sem             | Les 7 archétypes de tours et les 4 archétypes d'ennemis, tous les effets partagés, et le système de traits (affixes compris). **Tous les déplacements et propriétés de projectiles**, et un projectile par stade (niveaux, branches, rang ★3) en données. Modificateurs, statuts, réactions, résonances, niveaux et branches (en données), rangs, TriggerBus. 3 écoles × 2 tours, **sans aucun code propre à une tour**. **6 reliques « bizarres »** ajoutées sans toucher aux systèmes. Info-bulles avec valeurs en direct.                                                                                                                                                                                                          |
+| **P3 Boucle de run**     | 5 sem             | Carte-constellation, tous les nœuds, sanctuaire persistant, influences de terrain, sigil, Corruption, présages. Reliquaires avec garantie de rareté et rituel v1. Colporteur. Autosave et migrations. **Acte 1 jouable de bout en bout** (contenu provisoire). Smoke test Electron. **Playtest externe n° 1.**                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **P4 Astromanciens**     | 3 sem             | Merid (liens, aura, Tracé, le Méridien) et Aléa (prophéties, Fortune, Osselets, Roue). Les deux se jouent de façon nettement différente, ce que confirment les tests headless.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **P5 Art complet**       | 3 à 4 sem         | ArtKit stabilisé, toutes les couches, bloom, vitrail, carte et hub stylisés. Visuels des projectiles par stade. Reportés depuis P0.5 : **balancement des lanternes, braises qui s'élèvent**. Traînée d'encre en `RenderTexture` si la scène de stress l'exige. Nouveau stress test avec l'art final.                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **P6 Audio**             | 3 sem             | Environ 40 bruitages, limite de voix, musique adaptative sur 4 niveaux d'intensité, mixage dans les options.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **P7 Contenu**           | 7 sem             | 15 tours et 2 tours uniques, 12 ennemis et le Berger d'Encre, 8 sorts, 20 reliques, environ 12 événements, environ 15 prophéties, 5 consommables. Équilibrage avec la simulation headless. **Playtest externe n° 2.**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **P8 Méta et hub**       | 3 sem             | Stations de l'Astrarium, une douzaine de talents du Mécanisme, déblocages par jalons, dialogues à conditions (environ 60 lignes), Atlas.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **P9 Polish de la démo** | 4 sem             | Tutoriel, game feel, options (qualité du bloom, densité des particules, réduction des flashs, accessibilité), passe pseudo-locale, correction des bugs, page itch. **Sortie de la démo.**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 **Total : environ 40 semaines, soit 11 à 12 mois avec 20 % de marge.**
 
@@ -838,6 +967,10 @@ Les durées sont des estimations pour un développeur à temps plein.
 ## 16. Vérification
 
 - **À chaque PR :** le job GitHub Actions `check` (typecheck, lint avec règles de complexité et de frontières, jscpd, tests, build) doit être au vert avant le merge. La ruleset l'impose. La checklist KISS, DRY et SRP du modèle de PR doit être cochée.
+- **Projectiles :**
+  - tests unitaires de la visée anticipée (point d'interception), de la Persistance (disparition au point visé quand elle vaut 0) et de la collision au premier ennemi croisé ;
+  - le test de déterminisme couvre les tirs ;
+  - vérification visuelle dans la galerie : ligne droite, ratés dans les virages, tête chercheuse seulement pour les projectiles de ce type.
 - **Test de réutilisation :** ajouter une nouvelle tour ou un nouvel ennemi dans un archétype existant, avec des traits existants, ne doit toucher **que** `content/towers/<id>.ts` ou `content/enemies/<id>.ts`, une recette visuelle et des clés i18n. Si un autre fichier doit changer, c'est un signal d'alerte DRY ou SRP à corriger.
 - **À chaque phase :**
   - `npm run dev` pour jouer, `npm run test` (Vitest), `npm run lint`.
@@ -884,3 +1017,29 @@ Ces points ne bloquent pas le démarrage :
 - Le texte des dialogues.
 - La liste détaillée des Cercles.
 - Les fonctionnalités Steam.
+- Les effets d'Éveil (rang ★3) de chaque tour et de son projectile.
+- Le projectile de chaque stade pour les 14 autres tours de la démo (sur le modèle du §4.9).
+- Des vues de face et de dos pour les Creux : écartées pour l'instant (dessin doublé), à reconsidérer si le miroir gauche/droite ne suffit pas.
+
+---
+
+## 19. Historique des écarts par rapport à la v1 du plan
+
+| Sujet                   | v1 (plan initial)                     | v2 (décision actuelle)                                                                                                                                                                                                                                                                                                                                      | Raison                                                           |
+| ----------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Sauvegardes             | IndexedDB via idb-keyval              | localStorage, derrière l'adaptateur `fromSyncStore`                                                                                                                                                                                                                                                                                                         | Sauvegardes très légères (KISS)                                  |
+| TypeScript              | « TS strict » (dernière version)      | TS 6.0.x, TS 7 bloqué dans Dependabot                                                                                                                                                                                                                                                                                                                       | typescript-eslint ne supporte pas TS 7                           |
+| Preact + Vite           | `@preact/preset-vite`                 | JSX natif via `jsxImportSource`                                                                                                                                                                                                                                                                                                                             | Pas de Babel ni de dépendance de plus (KISS)                     |
+| Cuisson des textures    | Web Worker + atlas `ImageBitmap`      | `OffscreenCanvas` sur le thread principal, `CanvasSource`, cache `bakeCached`                                                                                                                                                                                                                                                                               | Suffisant pour l'instant ; même code portable en Worker (KISS)   |
+| Vitrail                 | Voronoï avec d3-delaunay              | Rosace polaire, étoiles à facettes, traits en bandes joyau                                                                                                                                                                                                                                                                                                  | Sans dépendance (KISS)                                           |
+| Recettes visuelles      | `parts` animables par pièce           | Corps cuit + `TowerLight` animées (`TowerView`)                                                                                                                                                                                                                                                                                                             | Animation sans multiplier les textures                           |
+| Rangs                   | ★3 : halo de vitrail                  | ★2 : or, anneau, étoiles plus grandes ; ★3 : traits, rosace et étoiles pleines en vitrail ; frise du socle retirée                                                                                                                                                                                                                                          | Retours de direction artistique                                  |
+| Creux                   | Bords effilochés                      | Corps d'encre simple et yeux ; plus de pattes, piques, fumées ni gueule ; échelle 1×                                                                                                                                                                                                                                                                        | Illisible à la taille du jeu                                     |
+| Effacement de la carte  | `RenderTexture` d'encre               | Tache sous chaque Creux, plus une traînée cumulative en tampons (réglages dans `inkTrail.ts`)                                                                                                                                                                                                                                                               | Validé visuellement ; RenderTexture seulement si la perf l'exige |
+| Chemin                  | Non spécifié (bande dans l'aperçu v1) | Ligne de constellation seule                                                                                                                                                                                                                                                                                                                                | Laisse voir l'effacement par les Creux                           |
+| Projectiles             | « type de projectile » sans détail    | Ligne droite par défaut, tête chercheuse comme type, visée par type, Persistance, évolution par stade (§4.9)                                                                                                                                                                                                                                                | Précision demandée                                               |
+| Animation des tours     | Respiration, anneaux en rotation      | Flammes, lueur et éclair au tir ; balancement reporté en P5                                                                                                                                                                                                                                                                                                 | Priorités du spike                                               |
+| Mise en page            | Résolution logique 1920×1080          | + grille de cases de 64 px, zones HUD fixées (`render/layout.ts`) ; tour ≈ 1×2 cases                                                                                                                                                                                                                                                                        | Validé à taille réelle                                           |
+| Gestion des PR          | Merge manuel par l'utilisateur        | Autonome : Auto-fix + auto-merge en squash, suppression des branches                                                                                                                                                                                                                                                                                        | Demande explicite                                                |
+| Galerie                 | Une page d'atelier                    | Vues « En jeu (taille réelle) » et « Atelier », paramètres d'URL                                                                                                                                                                                                                                                                                            | Juger l'art en situation                                         |
+| Audit KISS/DRY/SRP (v2) | —                                     | Géométrie pure dans `core` (`vec2`, `polyline`, `intercept`) ; Creux animés et effets partagés dans `render` (`creatureView`, `effects`, placement `standAt`) ; lint des couches pures renforcé (chemins relatifs, maths approximées, `**`) ; démarrage robuste si le stockage est bloqué ; la doc renvoie aux constantes au lieu de recopier leurs valeurs | Respect des principes du §14.0                                   |

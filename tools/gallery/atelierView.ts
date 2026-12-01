@@ -1,11 +1,12 @@
 import { Container, Graphics, Text, type Ticker } from 'pixi.js';
-import { PALETTE } from '@/core/tokens';
+import { PALETTE, SERIF_FONT } from '@/core/tokens';
+import { prowler } from '@/render/art/recipes/enemies/prowler';
 import { penitentLantern } from '@/render/art/recipes/towers/penitentLantern';
 import { RANKS, TOWER_STAGES } from '@/render/art/towerFrame';
 import { drawAtlas } from '@/render/atlasBackground';
+import { createCreatureView } from '@/render/creatureView';
 import { createTowerView, type TowerView } from '@/render/towerView';
 import type { GallerySettings, GalleryView, MountView } from './settings';
-import { PROWLER_ID, prowlerSprite } from './sprites';
 
 /** Atelier: every state of the spike tower, then animated creatures, zoomable. */
 const MARGIN = 48;
@@ -16,7 +17,7 @@ const ENEMY_SPACING = 120;
 function label(text: string, position: { x: number; y: number }): Text {
   const view = new Text({
     text,
-    style: { fontFamily: 'Georgia', fontSize: 11, fill: PALETTE.silver },
+    style: { fontFamily: SERIF_FONT, fontSize: 11, fill: PALETTE.silver },
   });
   view.anchor.set(0.5, 0);
   view.position.set(position.x, position.y);
@@ -43,11 +44,12 @@ function buildTowerGrid(seed: number, towers: TowerView[]): Container {
 function buildEnemyRow(settings: GallerySettings): Container {
   const row = new Container();
   for (let i = 0; i < 4; i++) {
-    const creature = prowlerSprite(settings.seed + i, settings.animate);
+    const { view: creature } = createCreatureView(prowler, { seed: settings.seed + i, scale: 1 });
+    if (settings.animate) creature.play();
     creature.position.set((i + 0.5) * ENEMY_SPACING, 64);
     row.addChild(creature);
   }
-  row.addChild(label(PROWLER_ID, { x: 2 * ENEMY_SPACING, y: 76 }));
+  row.addChild(label(prowler.id, { x: 2 * ENEMY_SPACING, y: 76 }));
   return row;
 }
 

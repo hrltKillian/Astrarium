@@ -24,6 +24,10 @@ describe('tokensToCssVars', () => {
     expect(vars['--rarity-legendary']).toBe('#f2c14e');
   });
 
+  it('exposes the serif font', () => {
+    expect(tokensToCssVars()['--font-serif']).toContain('Georgia');
+  });
+
   it('uses kebab-case names', () => {
     expect(tokensToCssVars()['--palette-night-deep']).toBe('#03040d');
   });

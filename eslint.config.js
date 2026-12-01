@@ -17,14 +17,38 @@ const SIZE_RULES = {
   'max-params': ['error', 3],
 };
 
-/** Determinism: the simulation must never read wall-clock time, global randomness or engine-dependent maths. */
-const NON_DETERMINISTIC = ['random', 'sin', 'cos', 'tan', 'atan2', 'exp', 'log', 'pow'].map(
-  (property) => ({
-    object: 'Math',
-    property,
-    message: 'Not deterministic: use core/rng or core/math.',
-  }),
-);
+/** Layers a pure layer may never import, whether through the `@/` alias or a relative path. */
+const PRESENTATION_LAYERS = ['app', 'render', 'ui', 'audio', 'platform', 'input', 'dev'];
+
+const DETERMINISM_HINT =
+  'Not deterministic across engines: use core/rng, core/vec2 or plain arithmetic.';
+
+/** Determinism: the simulation must never read wall-clock time, global randomness or approximated maths. */
+const APPROXIMATED_MATHS = [
+  'random',
+  'sin',
+  'cos',
+  'tan',
+  'asin',
+  'acos',
+  'atan',
+  'atan2',
+  'sinh',
+  'cosh',
+  'tanh',
+  'asinh',
+  'acosh',
+  'atanh',
+  'exp',
+  'expm1',
+  'log',
+  'log1p',
+  'log2',
+  'log10',
+  'pow',
+  'cbrt',
+  'hypot',
+].map((property) => ({ object: 'Math', property, message: DETERMINISM_HINT }));
 
 export default defineConfig(
   { ignores: ['dist', 'coverage', 'report'] },
@@ -48,11 +72,11 @@ export default defineConfig(
         {
           patterns: [
             {
-              group: ['pixi.js', 'preact', 'preact/*', '@preact/*'],
+              group: ['pixi.js', 'preact', 'preact/*', '@preact/*', 'tweakpane'],
               message: 'Pure layers must not depend on rendering or UI.',
             },
             {
-              group: ['@/app/*', '@/render/*', '@/ui/*', '@/audio/*', '@/platform/*', '@/input/*'],
+              group: PRESENTATION_LAYERS.flatMap((layer) => [`@/${layer}/*`, `**/${layer}/*`]),
               message: 'Pure layers must not depend on presentation or platform layers.',
             },
           ],
@@ -68,8 +92,13 @@ export default defineConfig(
       ],
       'no-restricted-properties': [
         'error',
-        ...NON_DETERMINISTIC,
+        ...APPROXIMATED_MATHS,
         { object: 'Date', property: 'now', message: 'Not deterministic: use the simulation tick.' },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        { selector: "BinaryExpression[operator='**']", message: DETERMINISM_HINT },
+        { selector: "AssignmentExpression[operator='**=']", message: DETERMINISM_HINT },
       ],
     },
   },

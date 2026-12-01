@@ -43,6 +43,12 @@ describe('createSaveSlot', () => {
     expect(await slot.load()).toBe(1);
   });
 
+  it('ignores envelopes whose schema version is not a positive integer', async () => {
+    const storage = createMemoryStorage();
+    await storage.set('test', JSON.stringify({ schemaVersion: 0, data: 1 }));
+    expect(await createSaveSlot<number>(storage, NO_MIGRATIONS).load()).toBeNull();
+  });
+
   it('clears both copies', async () => {
     const slot = createSaveSlot<number>(createMemoryStorage(), NO_MIGRATIONS);
     await slot.save(1);

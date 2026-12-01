@@ -13,15 +13,15 @@ body {
 body {
   display: grid;
   place-items: center;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-serif);
   color: var(--palette-silver);
 }
 
-/* 16:9 letterboxed stage: the canvas and the UI overlay share the same box. */
+/* Letterboxed stage at the logical ratio (--stage-ratio, set from render/layout): canvas and UI share it. */
 #stage {
   position: relative;
-  width: min(100vw, calc(100vh * 16 / 9));
-  aspect-ratio: 16 / 9;
+  width: min(100vw, calc(100vh * var(--stage-ratio)));
+  aspect-ratio: var(--stage-ratio);
 }
 
 #game,

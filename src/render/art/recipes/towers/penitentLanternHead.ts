@@ -1,17 +1,17 @@
-import { PALETTE, SCHOOL_COLORS, toCssHex } from '@/core/tokens';
+import { PALETTE, toCssHex } from '@/core/tokens';
 import { engrave, ellipsePath, fillPath, rectPath, shadeVolume, sparkle } from '../../artKit';
-import { closedPath, type Point } from '../../geometry';
+import type { Point } from '@/core/vec2';
+import { closedPath } from '../../geometry';
 import { drawEmbers, drawSunburst } from '../../motifs';
 import { ornamentTier, type TowerLight, type TowerLook, type TowerStage } from '../../towerFrame';
 import type { Metal } from '../../towerRank';
 import type { Ctx2D } from '../../visual';
+import { FIRE, STAFF_TOP } from './penitentLanternShape';
 
 /**
  * The staff head changes with the upgrade path: lantern (levels 1-3), Sacred Pyre (A) or Monstrance (B).
  * Flames and glows are not painted here: they are animated lights (see `headLights`).
  */
-const FIRE = SCHOOL_COLORS.pyre;
-const STAFF_TOP = { x: 34, y: 23 };
 const LANTERN_X = 22;
 const LANTERN_TOP = 25;
 const MONSTRANCE_CENTER = { x: STAFF_TOP.x, y: 16 };
