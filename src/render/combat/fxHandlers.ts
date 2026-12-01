@@ -33,10 +33,13 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
   shot: (event, context) => {
     attackFrom(context, event.sourceId);
   },
-  hit: (event, { fx, particles }) => {
+  // Shots of grown towers strike with a wider spray of sparks (GDD §4.9).
+  hit: (event, { world, fx, particles }) => {
     const at = toScreen(event.at);
-    fx.flash(at, 16, magicColor(event.school));
-    particles.burst({ at, count: 6, color: magicColor(event.school), speed: 90 });
+    const level = towerOf(world, event.sourceId)?.level ?? 1;
+    const color = magicColor(event.school);
+    fx.flash(at, 12 + 4 * level, color);
+    particles.burst({ at, count: 4 + 4 * level, color, speed: 70 + 20 * level });
   },
   fizzle: (event, { fx }) => {
     fx.flash(toScreen(event.at), 7, magicColor(event.school));
