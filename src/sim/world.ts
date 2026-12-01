@@ -4,7 +4,15 @@ import { forkRng, type Rng } from '@/core/rng';
 import type { SchoolId } from '@/core/tokens';
 import type { Point } from '@/core/vec2';
 import type { Command } from './commands';
-import type { Action, Branch, CombatSetup, EnemyDef, Rank, TowerDef } from './definitions';
+import type {
+  Action,
+  Branch,
+  CombatSetup,
+  EnemyDef,
+  Rank,
+  TowerDef,
+  TraitDef,
+} from './definitions';
 import type { FxEvent } from './fxEvents';
 import { pathTileKeys, tileCenter, type Tile } from './grid';
 import type { StatusInstance } from './statuses';
@@ -13,6 +21,7 @@ import { tickStatuses } from './statuses';
 import { createAvatar, sendAvatar, updateAvatar, type Avatar } from './systems/avatar';
 import { buildTower } from './systems/building';
 import { sellTower, upgradeTower } from './towerProgress';
+import { hangDeathTraits, updateTraits } from './traits';
 import { createTriggerBus, type TriggerBus } from './triggers';
 import { resolveLeaks } from './systems/leaks';
 import { moveEnemies } from './systems/movement';
@@ -38,6 +47,20 @@ export interface Enemy {
   /** Distance travelled along the path (walkers). */
   travelled: number;
   statuses: StatusInstance[];
+  /** Its active traits: those of its kind, of its affixes, and of the boss phases reached. */
+  traits: TraitDef[];
+  /** Affixes it was given (an elite has some). */
+  readonly affixes: readonly string[];
+  /** Ticks since each trait became active, in the order of `traits`. */
+  clocks: number[];
+  /** Boss phases already reached. */
+  phasesReached: number;
+  /** Out of the towers' and avatar's sight (invisible trait). */
+  hidden: boolean;
+  /** Immune to damage for now (phase trait). */
+  immune: boolean;
+  /** Sideways offset from the path, in tiles (swarms spread out). */
+  readonly lateral: number;
   reachedCore: boolean;
   alive: boolean;
 }
@@ -55,6 +78,8 @@ export interface Tower {
   spent: number;
   /** Waves started when it was built: sold during the same wave, it is fully refunded. */
   readonly builtWave: number;
+  /** Ticks it stays silenced by a saboteur or an explosion (GDD §4.8). */
+  disabled: number;
   readonly tile: Tile;
   /** Tile centre: ranges and targeting start here (GDD §4.4). */
   readonly position: Point;
@@ -95,6 +120,8 @@ export interface World {
   schoolCounts: Map<SchoolId, number>;
   /** Extra power the resonances give each status. */
   statusPower: Map<string, number>;
+  /** Enemies with an aura this tick: the others read their modifiers from these few. */
+  auraSources: Enemy[];
   avatar: Avatar;
   coreHp: number;
   glimmer: number;
@@ -112,7 +139,7 @@ export interface World {
 export function createWorld(setup: CombatSetup, seed = 1): World {
   const path = setup.sanctuary.path.map(tileCenter);
   const core = path.at(-1) ?? { x: 0, y: 0 };
-  return {
+  const world: World = {
     tick: 0,
     nextId: 2,
     setup,
@@ -128,6 +155,7 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     triggers: createTriggerBus(),
     schoolCounts: new Map(),
     statusPower: new Map(),
+    auraSources: [],
     avatar: createAvatar(1, setup.avatar, core),
     coreHp: setup.rules.coreHp,
     glimmer: setup.rules.startingGlimmer,
@@ -138,6 +166,8 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     fx: [],
     outcome: 'playing',
   };
+  hangDeathTraits(world);
+  return world;
 }
 
 export function queueCommand(world: World, command: Command): void {
@@ -197,6 +227,7 @@ export function stepWorld(world: World): void {
   applyCommands(world);
   // Enemies move first so towers aim at up-to-date positions and velocities.
   updateWaves(world);
+  updateTraits(world);
   moveEnemies(world);
   resolveLeaks(world);
   updateTowers(world);

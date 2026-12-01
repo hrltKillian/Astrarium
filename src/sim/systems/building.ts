@@ -46,6 +46,7 @@ export function buildTower(world: World, request: BuildRequest): void {
     branch: null,
     spent: cost,
     builtWave: world.waves.next,
+    disabled: 0,
     tile: request.tile,
     position: tileCenter(request.tile),
     cooldown: 0,

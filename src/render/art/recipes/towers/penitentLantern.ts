@@ -155,7 +155,7 @@ function paintArm(ctx: Ctx2D, look: TowerLook, metal: Metal): void {
   engrave(ctx, hand, { ...metal, width: 0.7 });
 }
 
-export const penitentLantern = defineTowerVisual({
+const penitentLantern = defineTowerVisual({
   id: 'tower/penitent_lantern',
   school: LANTERN_SCHOOL,
   lights: headLights,
@@ -167,3 +167,5 @@ export const penitentLantern = defineTowerVisual({
     paintArm(ctx, look, metal);
   },
 });
+
+export default penitentLantern;

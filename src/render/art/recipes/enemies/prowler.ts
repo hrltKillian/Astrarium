@@ -1,7 +1,7 @@
 import { defineInkCreature } from '../../inkCreature';
 
 /** Prowler (walker): the basic Hollow, a low ink beast gliding over the map. */
-export const prowler = defineInkCreature({
+export default defineInkCreature({
   id: 'enemy/prowler',
   frame: { width: 80, height: 64, anchorX: 40, anchorY: 57 },
   body: {

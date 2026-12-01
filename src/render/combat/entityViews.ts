@@ -13,8 +13,8 @@ import { createProjectileView, orientAlong } from '../projectileView';
 import type { TowerLook } from '../art/towerFrame';
 import type { HaloMotion } from '../towerHalo';
 import { createTowerView, type TowerView } from '../towerView';
-import { AVATAR_VISUALS, CREATURE_VISUALS, towerVisual, visualFor } from '../visuals';
-import { createStatusAuras, type StatusAuras } from './statusAuras';
+import { AFFIX_TINTS, AVATAR_VISUALS, CREATURE_VISUALS, towerVisual, visualFor } from '../visuals';
+import { addAffixGlows, createStatusAuras, type StatusAuras } from './statusAuras';
 import { createViewPool, type ViewPool } from './viewPool';
 
 /** Views of the simulated towers, creatures and projectiles, interpolated between ticks (GDD §14.4). */
@@ -90,11 +90,18 @@ function towerPool(
         entry.look = key;
       }
       entry.view.update(frame.timeMs);
+      entry.view.view.alpha = tower.disabled > 0 ? 0.4 : 1;
     },
     destroy: (entry) => {
       entry.view.view.destroy({ children: true });
     },
   });
+}
+
+/** Veiled enemies are barely there; phasing ones flicker while immune (GDD §4.8). */
+function presence(enemy: Enemy, timeMs: number): number {
+  if (enemy.hidden) return 0.3;
+  return enemy.immune ? 0.45 + 0.25 * Math.sin(timeMs * 0.02) : 1;
 }
 
 /** A creature, with the glows of its statuses laid over it. */
@@ -113,6 +120,8 @@ function creaturePool(layer: Container): ViewPool<Enemy, CreatureEntry, Frame> {
       creature.view.play();
       const root = new Container();
       root.addChild(creature.view);
+      const tints = enemy.affixes.flatMap((affix) => AFFIX_TINTS[affix] ?? []);
+      addAffixGlows(root, creature.hitHeight, tints);
       layer.addChild(root);
       return { root, creature, auras: createStatusAuras(root, creature.hitHeight) };
     },
@@ -121,6 +130,7 @@ function creaturePool(layer: Container): ViewPool<Enemy, CreatureEntry, Frame> {
       entry.creature.face(enemy.velocity.x);
       entry.creature.hold(enemyStat(frame.world, enemy, 'speed') === 0);
       entry.auras.update(enemy.statuses);
+      entry.root.alpha = presence(enemy, frame.timeMs);
     },
     destroy: (entry) => {
       entry.root.destroy({ children: true });

@@ -86,7 +86,7 @@ function paintStaff(ctx: Ctx2D): void {
   sparkle(ctx, { x: STAFF.x, y: STAFF.top, size: 4, color: PALETTE.starlight });
 }
 
-export const astromancer: AvatarVisual = {
+const astromancer: AvatarVisual = {
   ...defineVisual<null>({
     id: 'avatar/astromancer',
     frame: FRAME,
@@ -98,3 +98,5 @@ export const astromancer: AvatarVisual = {
   }),
   light: { x: STAFF.x, y: STAFF.top },
 };
+
+export default astromancer;

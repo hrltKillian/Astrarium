@@ -22,6 +22,9 @@ export type FxEvent =
   | { type: 'reaction'; reaction: string; at: Point; radius: number; schools: readonly SchoolId[] }
   | { type: 'discharge'; from: Point; to: Point; school: SchoolId }
   | { type: 'crit'; at: Point }
+  /** Towers silenced by a saboteur or an explosion (radius in tiles). */
+  | { type: 'sabotage'; at: Point; radius: number }
+  | { type: 'bossPhase'; at: Point; phase: number }
   | { type: 'explosion'; at: Point; radius: number; school?: SchoolId }
   /** A breath from a tower towards `direction` (unit vector), `angle` degrees wide. */
   | { type: 'cone'; towerId: number; direction: Point; range: number; angle: number }

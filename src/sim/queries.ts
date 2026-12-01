@@ -9,11 +9,16 @@ export function enemiesWithin(world: World, center: Point, range: number): Enemy
   );
 }
 
+/** Enemies within range that can be aimed at: hidden ones are not (GDD §4.8: Veiled). */
+function targetsWithin(world: World, center: Point, range: number): Enemy[] {
+  return enemiesWithin(world, center, range).filter((enemy) => !enemy.hidden);
+}
+
 /** Default targeting: the enemy in range that is closest to the Star Core ("First"). */
 export function firstInRange(world: World, center: Point, range: number): Enemy | undefined {
   let best: Enemy | undefined;
   let bestRemaining = Infinity;
-  for (const enemy of enemiesWithin(world, center, range)) {
+  for (const enemy of targetsWithin(world, center, range)) {
     const remaining = distanceToCore(world, enemy);
     if (remaining < bestRemaining) {
       best = enemy;
@@ -30,7 +35,7 @@ export function nearestTo(
 ): Enemy | undefined {
   let best: Enemy | undefined;
   let bestDistance = Infinity;
-  for (const enemy of enemiesWithin(world, query.center, query.range)) {
+  for (const enemy of targetsWithin(world, query.center, query.range)) {
     const gap = distance(query.center, enemy.position);
     if (!query.exclude.has(enemy) && gap < bestDistance) {
       best = enemy;

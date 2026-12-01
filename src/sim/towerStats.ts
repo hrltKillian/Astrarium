@@ -47,7 +47,12 @@ export function strikeOf(def: TowerDef, stats: TowerStats): readonly Action[] {
     stats.critChance > 0 ? { chance: stats.critChance, multiplier: stats.critMultiplier } : null;
   return def.onHit.map((action) =>
     action.type === 'damage'
-      ? { ...action, amount: action.amount * stats.damage, ...(crit && { crit }) }
+      ? {
+          ...action,
+          amount: action.amount * stats.damage,
+          school: def.school,
+          ...(crit && { crit }),
+        }
       : action,
   );
 }

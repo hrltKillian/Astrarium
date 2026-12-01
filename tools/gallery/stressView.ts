@@ -1,7 +1,7 @@
 import { Pane } from 'tweakpane';
 import { createCombatSession, type CombatSession } from '@/app/combatSession';
 import { ACT1_COMBAT } from '@/content/combat';
-import { prowler } from '@/content/enemies';
+import prowler from '@/content/enemies/prowler';
 import penitentLantern from '@/content/towers/penitentLantern';
 import { addPerfMonitor } from '@/dev/perfMonitor';
 import type { Container } from 'pixi.js';

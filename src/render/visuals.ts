@@ -1,20 +1,25 @@
-import type { SchoolId } from '@/core/tokens';
+import { PALETTE, SCHOOL_COLORS, type SchoolId } from '@/core/tokens';
 import type { CreatureVisual } from './art/inkCreature';
-import { astromancer, type AvatarVisual } from './art/recipes/avatars/astromancer';
-import { colossus } from './art/recipes/enemies/colossus';
-import { inkCrow } from './art/recipes/enemies/inkCrow';
-import { prowler } from './art/recipes/enemies/prowler';
+import type { AvatarVisual } from './art/recipes/avatars/astromancer';
 import { greyboxTower } from './art/recipes/towers/greyboxTower';
-import { penitentLantern } from './art/recipes/towers/penitentLantern';
 import type { TowerVisual } from './art/towerFrame';
 
-/** Links the visual ids named in the content to their recipes (content stays free of rendering). */
-function byId<T extends { id: string }>(visuals: readonly T[]): Readonly<Record<string, T>> {
+/**
+ * Links the visual ids named in the content to their recipes (content stays free of rendering).
+ * Each recipe file registers itself by its default export (GDD §16: adding a tower or an enemy
+ * only touches its content file, its recipe and its texts); helper modules export none.
+ */
+function byId<T extends { id: string }>(
+  modules: Record<string, { default?: T }>,
+): Readonly<Record<string, T>> {
+  const visuals = Object.values(modules).flatMap((module) => module.default ?? []);
   return Object.fromEntries(visuals.map((visual) => [visual.id, visual]));
 }
 
 /** Towers drawn with their own recipe; the others stand as grey boxes until P7. */
-export const TOWER_VISUALS = byId<TowerVisual>([penitentLantern]);
+export const TOWER_VISUALS = byId(
+  import.meta.glob<{ default?: TowerVisual }>('./art/recipes/towers/*.ts', { eager: true }),
+);
 
 const greyboxes = new Map<string, TowerVisual>();
 
@@ -27,9 +32,26 @@ export function towerVisual(tower: { visual: string; school: SchoolId }): TowerV
   return greybox;
 }
 
-export const CREATURE_VISUALS = byId<CreatureVisual>([prowler, colossus, inkCrow]);
+/** Elites are ink tinted by their affixes (GDD §4.8); schools keep their own colour. */
+export const AFFIX_TINTS: Readonly<Record<string, number>> = {
+  armored: PALETTE.silver,
+  hasty: PALETTE.gold,
+  regenerating: SCHOOL_COLORS.dawn,
+  ghostly: PALETTE.starlight,
+  explosive: PALETTE.alarm,
+  pyre_resistant: SCHOOL_COLORS.pyre,
+  rime_resistant: SCHOOL_COLORS.rime,
+  tempest_resistant: SCHOOL_COLORS.tempest,
+  enraged: SCHOOL_COLORS.ichor,
+};
 
-export const AVATAR_VISUALS = byId<AvatarVisual>([astromancer]);
+export const CREATURE_VISUALS = byId(
+  import.meta.glob<{ default?: CreatureVisual }>('./art/recipes/enemies/*.ts', { eager: true }),
+);
+
+export const AVATAR_VISUALS = byId(
+  import.meta.glob<{ default?: AvatarVisual }>('./art/recipes/avatars/*.ts', { eager: true }),
+);
 
 export function visualFor<T>(visuals: Readonly<Record<string, T>>, id: string): T {
   const visual = visuals[id];

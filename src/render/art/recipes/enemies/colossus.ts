@@ -1,7 +1,7 @@
 import { defineInkCreature } from '../../inkCreature';
 
 /** Colossus (walker): a massive, hunched mound of ink that advances slowly. */
-export const colossus = defineInkCreature({
+export default defineInkCreature({
   id: 'enemy/colossus',
   frame: { width: 112, height: 88, anchorX: 56, anchorY: 80 },
   body: {
