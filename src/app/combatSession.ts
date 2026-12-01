@@ -28,10 +28,13 @@ export interface FrameStats {
   renderMs: number;
 }
 
+/** How the combat looks, and who listens to its events (the audio). */
+export type SessionOptions = EntityViewOptions & { listen?: (world: World) => void };
+
 export function createCombatSession(
   setup: CombatSetup,
   layer: Container,
-  options: EntityViewOptions = {},
+  options: SessionOptions = {},
 ): CombatSession {
   const world = createWorld(setup);
   const scene = createCombatScene(world, options);
@@ -40,6 +43,7 @@ export function createCombatSession(
   const afterTick = (): void => {
     scene.handleFx(world);
     publishFx(world);
+    options.listen?.(world);
   };
   return {
     world,
