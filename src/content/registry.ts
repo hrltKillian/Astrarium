@@ -1,3 +1,4 @@
+import type { CharacterDef } from '@/run/definitions';
 import type { EnemyDef, RelicDef, TowerDef } from '@/sim/definitions';
 
 /**
@@ -24,3 +25,8 @@ export const RELICS = byId(
 export const CURSES = byId(
   import.meta.glob<RelicDef>('./curses/*.ts', { eager: true, import: 'default' }),
 );
+
+/** The playable Astromancers (GDD §7), those playable from the start first. */
+export const CHARACTERS: readonly CharacterDef[] = Object.values(
+  import.meta.glob<CharacterDef>('./characters/*.ts', { eager: true, import: 'default' }),
+).sort((a, b) => Number(a.unlock !== 'start') - Number(b.unlock !== 'start'));

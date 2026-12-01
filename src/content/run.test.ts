@@ -24,15 +24,22 @@ const textsOf = (prefix: string, list: readonly Choice[]) =>
 
 /** The Night's content refers only to content that exists. */
 describe('run content', () => {
-  it('starts with towers and spells of the combat content', () => {
-    for (const id of Object.keys(RUN_SETUP.grimoire.towers)) {
-      expect(ACT1_COMBAT.towers[id], id).toBeDefined();
-    }
-    for (const id of RUN_SETUP.grimoire.spells) {
-      expect(
-        ACT1_COMBAT.spells.some((spell) => spell.id === id),
-        id,
-      ).toBe(true);
+  it('gives each Astromancer a starting Grimoire of the combat content, and a name', () => {
+    expect(RUN_SETUP.characters[0]?.unlock).toBe('start');
+    for (const character of RUN_SETUP.characters) {
+      expect(() => [
+        nameKey('character', character.id),
+        descriptionKey('character', character.id),
+      ]).not.toThrow();
+      for (const id of Object.keys(character.grimoire.towers)) {
+        expect(ACT1_COMBAT.towers[id], id).toBeDefined();
+      }
+      for (const id of character.grimoire.spells) {
+        expect(
+          ACT1_COMBAT.spells.some((spell) => spell.id === id),
+          id,
+        ).toBe(true);
+      }
     }
   });
 

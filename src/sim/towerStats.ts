@@ -71,8 +71,8 @@ function supportsOf(world: World, tower: Tower): Tower[] {
 }
 
 /**
- * Modifiers a tower owes to itself, its school and its tile: its stages, its rank, its
- * resonance, what owners lend it and the terrain it stands on (GDD §5.2).
+ * Modifiers a tower owes to itself, its school and its place: its stages, its rank, its
+ * resonance, what owners lend it, the terrain it stands on (GDD §5.2) and the avatar's aura.
  */
 function ownModifiers(world: World, tower: TowerGrowth): Modifier<TowerStat>[] {
   const stages = stagesOf(world, tower).flatMap((stage) => stage.modifiers ?? []);
@@ -84,7 +84,15 @@ function ownModifiers(world: World, tower: TowerGrowth): Modifier<TowerStat>[] {
     ...resonanceModifiers(world, tower),
     ...ownedTowerModifiers(world, tower),
     ...(tower.tile ? terrainTowerModifiers(world, tower.tile) : []),
+    ...auraModifiers(world, tower),
   ];
+}
+
+/** The avatar's aura, for the towers standing within it (GDD §4.7). */
+function auraModifiers(world: World, tower: TowerGrowth): readonly Modifier<TowerStat>[] {
+  const { avatar } = world;
+  const inside = tower.id !== undefined && avatar.inAura.includes(tower.id);
+  return inside ? (avatar.def.aura?.modifiers ?? []) : [];
 }
 
 /** The definition a tower fights with: its stages, then what owners change (relics). */

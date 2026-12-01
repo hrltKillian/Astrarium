@@ -10,10 +10,12 @@ import { isVisit, leave, staysOpen, take } from '@/run/visits';
 import { currentStar, reachableStars, startRun, travel, type RunState } from '@/run/runState';
 import { createCombatSession } from './combatSession';
 import type { Game } from './game';
-import { saveNight } from './nightSave';
+import { saveNight, saveProfile } from './nightSave';
 import { letGo } from './playerHand';
+import { afterNight, isUnlocked } from '@/meta/profile';
 import {
   publishCanContinue,
+  publishCharacters,
   publishOmen,
   publishRitual,
   publishRun,
@@ -29,6 +31,8 @@ import {
  */
 export type Flow =
   | { screen: 'title' }
+  /** Choosing the Astromancer of a new Night (GDD §7, §14.8). */
+  | { screen: 'characters' }
   /** On the map, maybe visiting a star that is not fought (GDD §5.1). */
   | { screen: 'map'; run: RunState; visit: Star | null }
   | { screen: 'combat'; run: RunState; star: Star }
@@ -47,7 +51,7 @@ function clearScreen(game: Game): void {
 function enter(game: Game, flow: Flow): void {
   game.flow = flow;
   publishScreen(flow.screen);
-  if (flow.screen === 'title') return;
+  if (flow.screen === 'title' || flow.screen === 'characters') return;
   publishRun(flow.run);
   saveNight(game.runSlot, flow.run);
   publishCanContinue(flow.run.outcome === 'playing');
@@ -71,15 +75,32 @@ function showMap(game: Game, run: RunState, visit: Star | null = null): void {
   if (visit) publishVisit({ run, star: visit });
 }
 
+/** The end of a Night counts for the profile (GDD §10: Aléa unlocks after the first). */
 function showEnd(game: Game, run: RunState): void {
   clearScreen(game);
   game.root.addChild(game.mapView.view);
   enter(game, { screen: 'end', run });
+  game.profile = afterNight(game.profile);
+  saveProfile(game.profileSlot, game.profile);
 }
 
+/** A new Night starts with the choice of its Astromancer; the locked ones show as such. */
 export function beginNight(game: Game): void {
+  const characters = RUN_SETUP.characters.map((character) => ({
+    id: character.id,
+    unlocked: isUnlocked(game.profile, character),
+  }));
+  publishCharacters(characters);
+  enter(game, { screen: 'characters' });
+}
+
+export function chooseCharacter(game: Game, id: string): void {
+  const character = RUN_SETUP.characters.find((candidate) => candidate.id === id);
+  if (game.flow.screen !== 'characters' || !character || !isUnlocked(game.profile, character)) {
+    return;
+  }
   publishSpoils(null);
-  showMap(game, startRun(RUN_SETUP, Date.now() % 1_000_000_000));
+  showMap(game, startRun(RUN_SETUP, Date.now() % 1_000_000_000, id));
 }
 
 /** A saved Night resumes where it stood: on the map, at its visit, or at the start of its combat. */

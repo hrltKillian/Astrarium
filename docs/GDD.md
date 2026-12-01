@@ -600,6 +600,13 @@ Trois actes, plus un acte secret. Chaque acte a une **carte-constellation** (env
 
 Chaque personnage a un passif, éventuellement une ressource propre, un avatar (aura et capacité), un Grimoire de départ, une tour unique, un biais dans le contenu des reliquaires et une contrepartie.
 
+**Fait en P4.1** :
+
+- Un Astromancien est une donnée (`defineCharacter`, un fichier par personnage dans `content/characters/`) : son avatar (aura, capacité à venir), son passif (porté en combat comme une relique, même `RelicDef`), son Grimoire de départ et son déblocage.
+- **Aura** : des modificateurs prêtés aux tours à portée de l'avatar, relus dix fois par seconde ; les statistiques ne sont recalculées que si la liste des tours change. Un anneau doré discret montre sa portée.
+- **Choix** : « Commencer la Nuit » ouvre l'écran des Astromanciens. Merid est jouable d'emblée, Aléa après la fin d'une première Nuit (`meta/profile.ts`, profil sauvegardé à part de la run).
+- Provisoire jusqu'à P4.2 et P4.3 : sans tour unique, Merid part avec la Lanterne et la Veilleuse ; Aléa avec le Paratonnerre et la Lanterne, et le sort Foudre ciblée. Les deux avatars gardent le dessin de l'Astromancien jusqu'à P5.
+
 ### 7.1 Merid, le Méridien (démo, disponible dès le début) : le tacticien du placement
 
 - **Passif, Lignes de constellation :** deux tours alignées (même ligne, colonne ou diagonale, à 4 cases ou moins) sont reliées par un trait d'or. Chaque lien donne +8 % de dégâts et +5 % de portée, avec 3 liens au maximum par tour. Les ennemis qui traversent un trait subissent de légers dégâts.

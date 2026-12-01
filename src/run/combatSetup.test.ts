@@ -10,7 +10,8 @@ describe('combat of a star', () => {
     const other = defineTower({ ...SHOOTER, id: 'other' });
     const charm = defineRelic({ id: 'charm', equip: () => undefined });
     const grimoire = { towers: { shooter: 2 as const }, spells: [], relics: ['charm'], curses: [] };
-    const run = startRun({ ...TEST_RUN_SETUP, grimoire }, 1);
+    const run = startRun(TEST_RUN_SETUP, 1);
+    run.grimoire = grimoire;
     run.coreHp = 12;
     const base = { ...QUIET_SETUP, towers: { shooter: SHOOTER, other } };
     const star = run.map.stars[0];

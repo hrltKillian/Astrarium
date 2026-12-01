@@ -12,7 +12,10 @@ import type { Tower, World } from './world';
  * What a tower's growth depends on: its kind, its level and its branch (real or previewed), and
  * the tile it stands on once built (the terrain may lend it a rank or modifiers).
  */
-export type TowerGrowth = Pick<Tower, 'base' | 'level' | 'branch'> & { readonly tile?: Tile };
+export type TowerGrowth = Pick<Tower, 'base' | 'level' | 'branch'> & {
+  readonly tile?: Tile;
+  readonly id?: number;
+};
 
 /** The stages a tower has gone through, in order: shared levels, its own levels, its branch. */
 export function stagesOf(world: World, tower: TowerGrowth): TowerStage[] {

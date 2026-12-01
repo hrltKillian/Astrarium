@@ -5,6 +5,7 @@ import { redrawMap } from '@/app/flow';
 import { publishRun } from '@/app/uiBridge';
 import { RELICS, TOWERS } from '@/content/registry';
 import { grantReliquary } from '@/run/reliquaries';
+import type { RunState } from '@/run/runState';
 import type { Rank } from '@/sim/definitions';
 import { equipRelic, unequipRelic } from '@/sim/relics';
 import { setRank } from '@/sim/towerProgress';
@@ -17,6 +18,11 @@ const LOOP_BUTTONS: ReadonlyArray<[string, Action]> = [
   ['Speed x2', 'speed2'],
   ['Speed x3', 'speed3'],
 ];
+
+/** The Night in play, when there is one. */
+function runOf(game: Game): RunState | null {
+  return 'run' in game.flow ? game.flow.run : null;
+}
 
 export function mountDebugPanel(game: Game): void {
   const pane = new Pane({ title: 'Debug' });
@@ -45,14 +51,16 @@ export function mountDebugPanel(game: Game): void {
     void game.settingsSlot.clear();
   });
   pane.addButton({ title: 'Grant a rare reliquary' }).on('click', () => {
-    if (game.flow.screen === 'title') return;
-    grantReliquary(game.flow.run, 'rare');
-    publishRun(game.flow.run);
+    const run = runOf(game);
+    if (!run) return;
+    grantReliquary(run, 'rare');
+    publishRun(run);
   });
   pane.addButton({ title: 'Corruption +25' }).on('click', () => {
-    if (game.flow.screen === 'title') return;
-    game.flow.run.corruption = Math.min(100, game.flow.run.corruption + 25);
-    publishRun(game.flow.run);
+    const run = runOf(game);
+    if (!run) return;
+    run.corruption = Math.min(100, run.corruption + 25);
+    publishRun(run);
     redrawMap(game);
   });
   addRankControls(pane.addFolder({ title: 'Ranks', expanded: false }), game);

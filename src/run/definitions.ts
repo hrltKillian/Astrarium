@@ -1,4 +1,4 @@
-import type { Rank } from '@/sim/definitions';
+import type { AvatarDef, Rank, RelicDef } from '@/sim/definitions';
 import type { SanctuaryDef } from '@/sim/sanctuaryDefinitions';
 
 /**
@@ -157,10 +157,27 @@ export interface RunSetup {
   readonly omenRange: number;
   readonly prices: Prices;
   readonly reliquaries: ReliquaryRules;
-  /** The Grimoire a Night starts with (the Astromancer's, GDD §7). */
-  readonly grimoire: Grimoire;
+  /** The playable Astromancers; the first one is chosen when none is named (GDD §7). */
+  readonly characters: readonly CharacterDef[];
   readonly coreHp: number;
   readonly rewards: Rewards;
+}
+
+/**
+ * A playable Astromancer (GDD §7): an avatar of their own (aura, ability), a passive worn in
+ * every combat like a relic, and the Grimoire a Night starts with.
+ */
+export interface CharacterDef {
+  readonly id: string;
+  readonly avatar: AvatarDef;
+  readonly passive?: RelicDef;
+  readonly grimoire: Grimoire;
+  /** Playable from the start, or once a first Night has ended (GDD §7.2, §10). */
+  readonly unlock: 'start' | 'firstNight';
+}
+
+export function defineCharacter(def: CharacterDef): CharacterDef {
+  return def;
 }
 
 export function defineAct(def: ActDef): ActDef {

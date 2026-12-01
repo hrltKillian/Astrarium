@@ -1,6 +1,6 @@
 import { defineSpell } from '@/sim/definitions';
 
-/** The two P1 spells (GDD §4.6), pure data on the shared actions. */
+/** The spells (GDD §4.6), pure data on the shared actions. */
 export const starRain = defineSpell({
   id: 'star_rain',
   cost: 40,
@@ -21,5 +21,18 @@ export const frostNova = defineSpell({
   ],
 });
 
+/** Targeted Lightning (GDD §4.6, Aléa's first spell): a narrow, heavy strike that electrifies. */
+export const targetedBolt = defineSpell({
+  id: 'targeted_bolt',
+  school: 'tempest',
+  cost: 35,
+  cooldown: 10,
+  radius: 0.7,
+  actions: [
+    { type: 'damage', amount: 60 },
+    { type: 'applyStatus', status: 'electrified' },
+  ],
+});
+
 /** Spell slots, in order (Q, W… by physical position). */
-export const SPELLS = [starRain, frostNova];
+export const SPELLS = [starRain, frostNova, targetedBolt];

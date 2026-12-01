@@ -345,6 +345,8 @@ export type TowerArchetype = TowerDef['archetype'];
 /** The Astromancer on the map (GDD §4.7): walks where it is sent and shoots weakly on its own. */
 export interface AvatarDef extends Attack {
   readonly id: string;
+  /** Lent to the towers within its radius while the avatar stands near them (GDD §4.7). */
+  readonly aura?: { readonly radius: number; readonly modifiers: readonly Modifier<TowerStat>[] };
   /** Tiles. */
   readonly range: number;
   /** Tiles per second. */

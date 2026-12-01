@@ -1,11 +1,13 @@
 import { RUN_SETUP } from '@/content/run';
+import { NEW_PROFILE, type Profile } from '@/meta/profile';
 import type { RunState } from '@/run/runState';
 import { fromSave, toSave, type RunSave } from '@/run/save';
 import type { SaveSlot } from '@/save/saveSlot';
 
 /**
- * The Night's autosave in the browser (GDD §14.9): written at each step of the flow, cleared
- * when the Night ends. An unreadable save, or one the content no longer fits, is ignored.
+ * The saves in the browser (GDD §14.9). The Night's autosave is written at each step of the
+ * flow and cleared when the Night ends; the profile is kept apart. An unreadable save, or one
+ * the content no longer fits, is ignored.
  */
 export async function loadNight(slot: SaveSlot<RunSave>): Promise<RunState | null> {
   try {
@@ -22,5 +24,20 @@ export function saveNight(slot: SaveSlot<RunSave>, run: RunState): void {
   const write = run.outcome === 'playing' ? slot.save(toSave(run)) : slot.clear();
   write.catch((error: unknown) => {
     console.warn('Night not saved', error);
+  });
+}
+
+export async function loadProfile(slot: SaveSlot<Profile>): Promise<Profile> {
+  try {
+    return { ...NEW_PROFILE, ...(await slot.load()) };
+  } catch (error) {
+    console.warn('Saved profile ignored', error);
+    return NEW_PROFILE;
+  }
+}
+
+export function saveProfile(slot: SaveSlot<Profile>, profile: Profile): void {
+  slot.save(profile).catch((error: unknown) => {
+    console.warn('Profile not saved', error);
   });
 }

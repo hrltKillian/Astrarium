@@ -1,4 +1,4 @@
-import { Container, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite } from 'pixi.js';
 import { PALETTE } from '@/core/tokens';
 import type { Point } from '@/core/vec2';
 import { anchorToFrame } from './art/bake';
@@ -8,8 +8,9 @@ import { createGlow } from './effects';
 import { flicker } from './flicker';
 
 /**
- * The avatar on screen: its baked figure and the flickering light of its staff. Like the
- * Hollow, it is drawn facing left and mirrored to walk right; it bobs a little as it walks.
+ * The avatar on screen: its baked figure and the flickering light of its staff, and a faint
+ * golden ring on the ground where its aura reaches (GDD §4.7). Like the Hollow, it is drawn
+ * facing left and mirrored to walk right; it bobs a little as it walks.
  */
 export interface AvatarView {
   view: Container;
@@ -20,8 +21,15 @@ const GLOW_ALPHA = 0.6;
 const BOB_HEIGHT = 2;
 const BOB_SPEED = 0.012;
 
-export function createAvatarView(visual: AvatarVisual): AvatarView {
+const AURA_ALPHA = 0.28;
+
+/** `auraRadius` is in logical pixels; 0 draws no ring. */
+export function createAvatarView(visual: AvatarVisual, auraRadius = 0): AvatarView {
   const view = new Container();
+  if (auraRadius > 0) {
+    const ring = new Graphics().circle(0, 0, auraRadius);
+    view.addChild(ring.stroke({ width: 1.5, color: PALETTE.gold, alpha: AURA_ALPHA }));
+  }
   const figure = new Container();
   const body = new Sprite(bakeCached(visual, null));
   anchorToFrame(body, visual);
