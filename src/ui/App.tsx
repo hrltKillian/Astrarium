@@ -5,9 +5,12 @@ import { SelectionPanel } from './hud/SelectionPanel';
 import { SpellPanel } from './hud/SpellPanel';
 import { Toast } from './hud/Toast';
 import { TopBar } from './hud/TopBar';
-import type { UiActions } from './store';
+import { MapScreen } from './screens/MapScreen';
+import { RunEndScreen } from './screens/RunEndScreen';
+import { TitleScreen } from './screens/TitleScreen';
+import { flowView, type UiActions } from './store';
 
-export function App({ actions }: { actions: UiActions }) {
+function CombatHud({ actions }: { actions: UiActions }) {
   return (
     <>
       <TopBar actions={actions} />
@@ -20,4 +23,18 @@ export function App({ actions }: { actions: UiActions }) {
       <OutcomeOverlay actions={actions} />
     </>
   );
+}
+
+/** One screen at a time, as the game flow says (GDD §14.8). */
+export function App({ actions }: { actions: UiActions }) {
+  switch (flowView.screen.value) {
+    case 'title':
+      return <TitleScreen actions={actions} />;
+    case 'map':
+      return <MapScreen />;
+    case 'combat':
+      return <CombatHud actions={actions} />;
+    case 'end':
+      return <RunEndScreen actions={actions} />;
+  }
 }

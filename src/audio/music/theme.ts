@@ -1,4 +1,4 @@
-import { createRng, hashString, nextFloat, type Rng } from '@/core/rng';
+import { createRng, hashString, nextFloat, pickFrom as pick, type Rng } from '@/core/rng';
 
 /**
  * Musical theme of an act (GDD §12, §14.11): a dark mode (Phrygian or Aeolian) on a root
@@ -20,12 +20,6 @@ export interface Theme {
   root: number;
   /** Randomness of the melodic layers: seeded, so a theme always sounds alike. */
   rng: Rng;
-}
-
-function pick<T>(rng: Rng, items: readonly T[]): T {
-  const item = items[Math.floor(nextFloat(rng) * items.length)];
-  if (item === undefined) throw new Error('Cannot pick from an empty list');
-  return item;
 }
 
 export function actTheme(seed: string): Theme {

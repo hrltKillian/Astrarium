@@ -386,6 +386,8 @@ export interface CombatSetup {
   readonly affixes: Readonly<Record<string, AffixDef>>;
   /** Relics of the Grimoire, equipped when the combat starts (GDD §8). */
   readonly relics?: readonly RelicDef[];
+  /** Star Core points at the start, when the run brings it wounded (its maximum is in the rules). */
+  readonly coreStart?: number;
   /** Rank of each tower type for this run (★1 when absent), from the Grimoire (GDD §4.4). */
   readonly ranks?: Readonly<Record<string, Rank>>;
   readonly rules: CombatRules;

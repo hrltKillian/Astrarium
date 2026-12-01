@@ -8,7 +8,18 @@ import { sellValue, upgradeCost, upgradeRefusal } from '@/sim/towerProgress';
 import type { World } from '@/sim/world';
 import { summarizeActions, summarizeTower } from '@/sim/summary';
 import { previewTower } from '@/sim/towerStats';
-import { combatView, loopView, type Aim, type BuildOption, type SelectionView } from '@/ui/store';
+import type { RunState } from '@/run/runState';
+import {
+  combatView,
+  flowView,
+  loopView,
+  runView,
+  type Aim,
+  type BuildOption,
+  type OmenView,
+  type Screen,
+  type SelectionView,
+} from '@/ui/store';
 
 /** Publishes the game state to the UI signals (the UI never reads game objects directly). */
 export function publishLoopState(loop: FixedLoop): void {
@@ -101,6 +112,23 @@ function selectionOf(world: World, towerId: number | null): SelectionView | null
 /** The selected tower, or null once it is gone. */
 export function publishSelection(world: World, towerId: number | null): void {
   publishIfChanged(combatView.selection, selectionOf(world, towerId));
+}
+
+export function publishScreen(screen: Screen): void {
+  flowView.screen.value = screen;
+}
+
+export function publishRun(run: RunState): void {
+  runView.coreHp.value = run.coreHp;
+  runView.coreMax.value = run.setup.coreHp;
+  runView.starshards.value = run.starshards;
+  runView.corruption.value = run.corruption;
+  runView.act.value = run.act + 1;
+  runView.outcome.value = run.outcome;
+}
+
+export function publishOmen(omen: OmenView | null): void {
+  publishIfChanged(runView.omen, omen && { ...omen, families: [...omen.families] });
 }
 
 export function publishAim(aim: Aim | null): void {

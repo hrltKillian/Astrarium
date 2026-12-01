@@ -793,7 +793,8 @@ Ces trois principes **priment sur tout le reste**, performance comprise, sauf me
 ```
 src/
   main.ts       # point d'entrée : jetons CSS, jeu, interface, outils de dev
-  app/          # game (câblage, boucle de frame), combatSession (monde + scène d'un combat), combatInput (souris → commandes),
+  app/          # game (câblage, boucle de frame), flow (titre, carte, combat, fin de Nuit), combatSession (monde + scène d'un combat),
+                # combatInput (souris → commandes),
                 # playerHand (ce que tient le joueur : visée ou tour sélectionnée ; amélioration et vente),
                 # settings, loopControls, uiBridge (état → signals) ; plus tard : GameFlow (machine à états)
   core/         # PUR : rng, fixedLoop, tokens, vec2, polyline, intercept (visée anticipée), dispatch (tables de handlers typées), gridPath (A* sur la grille),
@@ -833,6 +834,7 @@ src/
                 # avatarView, projectileView, visuals (id de visuel du contenu → recette ; obélisque provisoire pour une tour
                 # sans recette propre), effects (halo, flammes), flicker ;
                 # plus tard : layers, shaders/, filters/
+    map/        # constellationView (carte de l'acte, étoiles cliquables)
     combat/     # combatScene (assemblage, FxEvent → effets), sanctuaryGround (terrain, chemin, Brèche, Cœur),
                 # entityViews + viewPool (une vue par entité simulée, interpolée), combatFx (éclats, chaînes, ondes), inkTrail,
                 # particles (étincelles et poussière d'étoile : un ParticleContainer, pool fixe en anneau),
@@ -939,6 +941,9 @@ Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
 ### 14.8 Flux de scènes et pont Pixi ↔ Preact
 
 - **Machine à états écrite à la main :** `Boot → Title → Hub → CharacterSelect → Run{ Constellation ⇄ Node(Combat|Elite|Crypt|Merchant|Event|Altar|Boss) → ActTransition } → RunEnd → Hub`. Les sous-états du combat sont `Build`, `Wave`, `Cleared`, `Victory` et `Defeat`.
+  - **Fait en P3** (`app/flow.ts`) : Titre → Nuit (carte-constellation ⇄ combat d'une étoile) → fin de la Nuit → Titre. Le Hub (P8) et le choix du personnage (P4) viendront s'insérer.
+  - Le combat d'une étoile est construit par `run/combatSetup.ts` : le contenu de l'acte réduit au Grimoire (ses tours et leurs rangs, ses sorts, ses reliques), avec le Cœur stellaire tel que la run l'a laissé.
+  - La carte (`render/map/constellationView.ts`) montre les étoiles par type : celles déjà visitées brillent, les atteignables pulsent. Survoler une étoile affiche son présage : type, Maison, influence, familles de Creux.
 - **Une seule racine Preact** (`#ui-root`) par-dessus le canvas, avec `pointer-events` activé seulement sur les panneaux. L'échelle de l'interface suit le letterbox 16:9 via une variable CSS.
 - **Le pont `app/uiBridge.ts` publie l'état du jeu dans des signals Preact** : des valeurs primitives à chaque frame (un signal ne redessine ses lecteurs que si sa valeur change, ce qui rend inutile un échantillonnage à 10–15 Hz), et les refus de commande à chaque tick, sous forme de toast via une clé i18n. L'interface ne lit jamais directement les pools de la simulation. Dans l'autre sens, elle appelle des `UiActions` (appeler la vague, choisir une tour, rejouer), que l'app traduit en commandes.
 

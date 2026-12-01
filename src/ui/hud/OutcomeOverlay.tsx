@@ -17,8 +17,8 @@ export function OutcomeOverlay({ actions }: { actions: UiActions }) {
         <h2 class={styles.outcomeTitle} data-outcome={outcome}>
           {t(TITLES[outcome])}
         </h2>
-        <button type="button" class={styles.button} onClick={actions.retry}>
-          {t('combat.retry')}
+        <button type="button" class={styles.button} onClick={actions.leaveCombat}>
+          {t('combat.continue')}
         </button>
       </div>
     </div>

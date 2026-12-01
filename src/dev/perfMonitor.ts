@@ -9,7 +9,8 @@ import type { World } from '@/sim/world';
  */
 export interface PerfSource {
   frame(): FrameStats;
-  world(): World;
+  /** The combat measured, if one is running. */
+  world(): World | null;
   particles(): number;
 }
 
@@ -28,8 +29,8 @@ export function addPerfMonitor(folder: FolderApi, ticker: Ticker, source: PerfSo
       perf.simMsPerTick += (perTick - perf.simMsPerTick) * SMOOTHING;
     }
     perf.renderMs += (frame.renderMs - perf.renderMs) * SMOOTHING;
-    perf.enemies = world.enemies.length;
-    perf.projectiles = world.projectiles.length;
+    perf.enemies = world?.enemies.length ?? 0;
+    perf.projectiles = world?.projectiles.length ?? 0;
     perf.particles = source.particles();
   };
   ticker.add(sample);

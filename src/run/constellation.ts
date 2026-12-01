@@ -1,4 +1,4 @@
-import { nextFloat, type Rng } from '@/core/rng';
+import { nextFloat, pickFrom as pick, type Rng } from '@/core/rng';
 import { HOUSES, type ActDef, type House, type KindWeight, type NodeKind } from './definitions';
 
 /**
@@ -25,12 +25,6 @@ export interface Star {
 export interface Constellation {
   readonly act: string;
   readonly stars: readonly Star[];
-}
-
-function pick<T>(rng: Rng, items: readonly T[]): T {
-  const item = items[Math.floor(nextFloat(rng) * items.length)];
-  if (item === undefined) throw new Error('Nothing to pick from');
-  return item;
 }
 
 function weighted(rng: Rng, weights: readonly KindWeight[]): NodeKind {

@@ -24,11 +24,11 @@ export function letGo(game: Game): void {
 
 export function upgradeSelected(game: Game, branch?: Branch): void {
   if (game.selected === null) return;
-  game.combat.command({ type: 'upgrade', towerId: game.selected, branch }, game.loop.paused);
+  game.combat?.command({ type: 'upgrade', towerId: game.selected, branch }, game.loop.paused);
 }
 
 export function sellSelected(game: Game): void {
   if (game.selected === null) return;
-  game.combat.command({ type: 'sell', towerId: game.selected }, game.loop.paused);
+  game.combat?.command({ type: 'sell', towerId: game.selected }, game.loop.paused);
   game.selected = null;
 }

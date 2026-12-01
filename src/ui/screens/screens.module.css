@@ -1,0 +1,49 @@
+/* Full-stage screens: title, map overlay, end of the Night (GDD §13). */
+.center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.5em;
+  pointer-events: auto;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-weight: normal;
+  font-size: 4em;
+  letter-spacing: 0.4em;
+  color: var(--palette-gold);
+}
+
+.tagline {
+  letter-spacing: 0.25em;
+  color: var(--palette-silver);
+}
+
+.omen {
+  position: absolute;
+  right: 0;
+  top: var(--hud-top-height);
+  bottom: 0;
+  width: var(--hud-right-width);
+  display: grid;
+  align-content: start;
+  gap: 0.7em;
+  padding: 1.5em;
+  box-sizing: border-box;
+}
+
+.omenTitle {
+  margin: 0;
+  font-weight: normal;
+  font-size: 1.3em;
+  letter-spacing: 0.12em;
+  color: var(--palette-gold);
+}
+
+.muted {
+  opacity: 0.7;
+}
