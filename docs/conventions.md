@@ -25,27 +25,29 @@ Ces règles priment sur toute autre considération technique (GDD §14.0). Une P
 
 ## 2. Garde-fous automatiques (job CI `check`)
 
-| Outil                  | Règle                                                                                                                                  |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| ESLint                 | `max-lines` 300 par fichier, `max-lines-per-function` 50, `complexity` 10, `max-depth` 3, `max-params` 3 (au-delà : un objet)          |
-| ESLint (couches pures) | `core`, `sim`, `run`, `meta`, `content` n'importent ni Pixi, ni Preact, ni `app/render/ui/audio/platform/input`, ni les globals du DOM |
-| ESLint (déterminisme)  | Interdits dans les couches pures : `Math.random`, `Date.now`, `performance`, trigonométrie et `exp/log/pow` natifs                     |
-| jscpd                  | Échec au-delà de 1 % de duplication (blocs de 50 tokens et plus, tests exclus)                                                         |
-| Prettier               | Formatage vérifié                                                                                                                      |
-| TypeScript             | `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`                                                                           |
-| Vitest                 | Tous les tests doivent passer                                                                                                          |
+Le job CI lance `npm run check` (typecheck, lint, jscpd, tests, build). Les seuils vivent dans la configuration, seule source de vérité : on ne les recopie pas ici.
+
+| Outil                  | Ce qui est vérifié                                                                                                     | Configuration      |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| ESLint                 | Taille des fichiers et des fonctions, complexité, profondeur, nombre de paramètres (au-delà : un objet)                | `eslint.config.js` |
+| ESLint (couches pures) | Pas d'import de Pixi, Preact ou des couches de présentation (alias `@/` ou chemin relatif), ni des globals du DOM      | `eslint.config.js` |
+| ESLint (déterminisme)  | Pas de `Math.random`, `Date.now`, `performance`, ni de maths approximées (trigonométrie, `hypot`, `log`, `pow`, `**`…) | `eslint.config.js` |
+| jscpd                  | Duplication de code (tests exclus)                                                                                     | `.jscpd.json`      |
+| Prettier               | Formatage                                                                                                              | `.prettierrc.json` |
+| TypeScript             | `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`                                                           | `tsconfig.json`    |
+| Vitest                 | Tous les tests (`*.test.ts`, à côté du module testé)                                                                   | `vite.config.ts`   |
 
 ## 3. Couches
 
-| Couche                                  | Rôle                                                 | Pure ? |
-| --------------------------------------- | ---------------------------------------------------- | ------ |
-| `core/`                                 | RNG, maths, jetons de design, utilitaires génériques | Oui    |
-| `sim/`                                  | Simulation de combat déterministe                    | Oui    |
-| `run/`, `meta/`                         | Structure de run, progression méta                   | Oui    |
-| `content/`                              | Définitions de contenu (données typées)              | Oui    |
-| `render/`                               | Rendu Pixi, recettes visuelles                       | Non    |
-| `ui/`                                   | Interface Preact                                     | Non    |
-| `audio/`, `input/`, `platform/`, `app/` | Services navigateur et câblage                       | Non    |
+| Couche                                          | Rôle                                                                            | Pure ? |
+| ----------------------------------------------- | ------------------------------------------------------------------------------- | ------ |
+| `core/`                                         | RNG, boucle fixe, jetons de design, géométrie (`vec2`, `polyline`, `intercept`) | Oui    |
+| `sim/`                                          | Simulation de combat déterministe                                               | Oui    |
+| `run/`, `meta/`                                 | Structure de run, progression méta                                              | Oui    |
+| `content/`                                      | Définitions de contenu (données typées)                                         | Oui    |
+| `render/`                                       | Rendu Pixi, recettes visuelles                                                  | Non    |
+| `ui/`                                           | Interface Preact                                                                | Non    |
+| `audio/`, `input/`, `platform/`, `app/`, `dev/` | Services navigateur, câblage, outils de dev                                     | Non    |
 
 Le rendu, l'audio et l'interface **lisent** l'état de la simulation et lui envoient des **commandes** ; ils ne la modifient jamais directement.
 

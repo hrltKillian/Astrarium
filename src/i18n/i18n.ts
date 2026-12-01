@@ -8,15 +8,11 @@ const PLACEHOLDER = /\{(\w+)\}/g;
 const englishNumbers = new Intl.NumberFormat('en');
 
 /** Replaces `{name}` placeholders; numbers are locale-formatted, unknown placeholders are kept. */
-export function formatMessage(
-  template: string,
-  params: MessageParams = {},
-  numbers: Intl.NumberFormat = englishNumbers,
-): string {
+export function formatMessage(template: string, params: MessageParams = {}): string {
   return template.replace(PLACEHOLDER, (placeholder, name: string) => {
     const value = params[name];
     if (value === undefined) return placeholder;
-    return typeof value === 'number' ? numbers.format(value) : value;
+    return typeof value === 'number' ? englishNumbers.format(value) : value;
   });
 }
 

@@ -13,6 +13,15 @@ describe('loadSettings', () => {
     expect(await loadSettings(createSlot())).toEqual(DEFAULT_SETTINGS);
   });
 
+  it('falls back to the defaults when the save cannot be read', async () => {
+    const broken = {
+      load: () => Promise.reject(new Error('newer schema')),
+      save: () => Promise.resolve(),
+      clear: () => Promise.resolve(),
+    };
+    expect(await loadSettings(broken)).toEqual(DEFAULT_SETTINGS);
+  });
+
   it('keeps saved values and fills in missing bindings', async () => {
     const slot = createSlot();
     await slot.save({

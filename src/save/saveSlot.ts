@@ -39,7 +39,9 @@ function isEnvelope(value: unknown): value is SaveEnvelope {
     value !== null &&
     'data' in value &&
     'schemaVersion' in value &&
-    typeof value.schemaVersion === 'number'
+    typeof value.schemaVersion === 'number' &&
+    Number.isInteger(value.schemaVersion) &&
+    value.schemaVersion >= 1
   );
 }
 

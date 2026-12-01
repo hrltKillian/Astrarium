@@ -1,8 +1,9 @@
 import { PALETTE, toCssHex } from '@/core/tokens';
 import { fillPath, glow, sparkle, type EllipseSpec } from './artKit';
-import { closedPath, TAU, type Point } from './geometry';
+import type { Point } from '@/core/vec2';
+import { closedPath, TAU } from './geometry';
 import { createHarmonics, wobble } from './noise';
-import type { Ctx2D } from './visual';
+import type { Ctx2D, VisualRecipe } from './visual';
 
 /**
  * Parts shared by every Hollow creature (DRY): a boiling ink body, the stain that erases
@@ -16,6 +17,11 @@ export interface InkLook {
 
 /** Number of baked animation frames per creature. */
 export const INK_FRAME_COUNT = 8;
+
+/** A creature recipe also tells where projectiles hit it: the body centre, above its ground anchor. */
+export interface CreatureVisual extends VisualRecipe<InkLook> {
+  readonly hitHeight: number;
+}
 const OUTLINE_POINTS = 72;
 
 /** A swelling of the outline around `angle` (head, hunched back…). */

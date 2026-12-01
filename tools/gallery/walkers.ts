@@ -1,21 +1,22 @@
-import type { AnimatedSprite, Container } from 'pixi.js';
-import { PROWLER_HIT_HEIGHT } from '@/render/art/recipes/enemies/prowler';
-import { TILE_SIZE } from '@/render/layout';
-import { pathLength, pointAlong, type Point } from '@/render/polyline';
+import type { Container } from 'pixi.js';
+import { pathLength, pointAlong } from '@/core/polyline';
+import type { Point } from '@/core/vec2';
+import { prowler } from '@/render/art/recipes/enemies/prowler';
+import { createCreatureView, type CreatureView } from '@/render/creatureView';
+import { CREATURE_FOOT, standAt, TILE_SIZE } from '@/render/layout';
 import type { GallerySettings } from './settings';
-import { prowlerSprite } from './sprites';
 
-/** Prowlers walking the path in every direction (they are drawn facing left and mirrored to go right). */
+/** Demo walkers following the path (the real movement comes with the P1 simulation). */
 export interface Walker {
-  sprite: AnimatedSprite;
-  distance: number;
+  creature: CreatureView;
+  travelled: number;
+  /** Current velocity in px per ms, used for lead aiming. */
+  velocity: Point;
 }
 
 /** Lone creatures and tight packs, to compare how the ink trail builds up. */
 const PACK_SIZES = [1, 5, 1, 8, 2] as const;
 const PACK_SPACING = 0.45 * TILE_SIZE;
-/** Creatures stand slightly below the tile centre so they sit on the path. */
-const ENEMY_FOOT = TILE_SIZE * 0.2;
 
 export function spawnWalkers(
   layer: Container,
@@ -25,34 +26,38 @@ export function spawnWalkers(
   const packGap = pathLength(points) / PACK_SIZES.length;
   return PACK_SIZES.flatMap((size, pack) =>
     Array.from({ length: size }, (_, member) => {
-      const sprite = prowlerSprite(settings.seed + ((pack + member) % 3), settings.animate);
-      sprite.scale.set(settings.enemyScale);
-      layer.addChild(sprite);
-      return { sprite, distance: pack * packGap + member * PACK_SPACING };
+      const seed = settings.seed + ((pack + member) % 3);
+      const creature = createCreatureView(prowler, { seed, scale: settings.enemyScale });
+      if (settings.animate) creature.view.play();
+      layer.addChild(creature.view);
+      return {
+        creature,
+        travelled: pack * packGap + member * PACK_SPACING,
+        velocity: { x: 0, y: 0 },
+      };
     }),
   );
 }
 
-export function hitPoint(walker: Walker, settings: GallerySettings): Point {
-  return { x: walker.sprite.x, y: walker.sprite.y - PROWLER_HIT_HEIGHT * settings.enemyScale };
+export function hitPoint(walker: Walker): Point {
+  const { view, hitHeight } = walker.creature;
+  return { x: view.x, y: view.y - hitHeight };
 }
 
-/** Moves every walker along the path; vertical moves keep the last horizontal facing. */
 export function createWalk(
   points: readonly Point[],
   walkers: readonly Walker[],
   settings: GallerySettings,
 ) {
   const total = pathLength(points);
+  const speed = (settings.enemySpeed * TILE_SIZE) / 1000;
   return (deltaMs: number): void => {
-    const advance = (settings.enemySpeed * TILE_SIZE * deltaMs) / 1000;
     for (const walker of walkers) {
-      walker.distance = (walker.distance + advance) % total;
-      const { point, direction } = pointAlong(points, walker.distance);
-      walker.sprite.position.set(point.x, point.y + ENEMY_FOOT);
-      if (direction.x !== 0)
-        walker.sprite.scale.x = (direction.x > 0 ? -1 : 1) * settings.enemyScale;
-      walker.sprite.zIndex = walker.sprite.y;
+      walker.travelled = (walker.travelled + speed * deltaMs) % total;
+      const { point, direction } = pointAlong(points, walker.travelled);
+      standAt(walker.creature.view, { x: point.x, y: point.y + CREATURE_FOOT });
+      walker.creature.face(direction.x);
+      walker.velocity = { x: direction.x * speed, y: direction.y * speed };
     }
   };
 }

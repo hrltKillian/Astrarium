@@ -1,5 +1,5 @@
 import { Container, Graphics, Text, type Ticker } from 'pixi.js';
-import { PALETTE } from '@/core/tokens';
+import { PALETTE, SCHOOL_COLORS, SERIF_FONT } from '@/core/tokens';
 import { penitentLantern } from '@/render/art/recipes/towers/penitentLantern';
 import type { Rank, TowerStage } from '@/render/art/towerFrame';
 import { drawAtlas } from '@/render/atlasBackground';
@@ -10,12 +10,14 @@ import {
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
   MAP_AREA,
+  standAt,
   TILE_SIZE,
   tileCenter,
+  TOWER_FOOT,
 } from '@/render/layout';
 import { createTowerView } from '@/render/towerView';
+import type { Point } from '@/core/vec2';
 import { createInkTrail } from './inkTrail';
-import type { Point } from '@/render/polyline';
 import type { GallerySettings, GalleryView, MountView } from './settings';
 import { createSkirmish, RANGE, type Shooter } from './skirmish';
 import { createWalk, spawnWalkers } from './walkers';
@@ -52,8 +54,6 @@ const TOWERS: readonly { tile: Tile; stage: TowerStage; rank: Rank }[] = [
   { tile: [18, 1], stage: 'level2', rank: 3 },
   { tile: [3, 7], stage: 'branchB', rank: 3 },
 ];
-/** Plinths sit slightly below the tile centre so towers stand on their tile. */
-const TOWER_FOOT = TILE_SIZE * 0.3;
 
 function buildGround(): Container {
   const ground = new Container();
@@ -98,7 +98,7 @@ function drawHud(): Container {
     panels
       .fill({ color: PALETTE.nightDeep, alpha: 0.85 })
       .stroke({ width: 1, color: PALETTE.silver, alpha: 0.25 });
-    const style = { fontFamily: 'Georgia', fontSize: 16, fill: PALETTE.silver };
+    const style = { fontFamily: SERIF_FONT, fontSize: 16, fill: PALETTE.silver };
     const caption = new Text({ text: `HUD ${name}`, style });
     caption.alpha = 0.4;
     caption.position.set(zone.x + 16, zone.y + 16);
@@ -112,9 +112,8 @@ function placeTowers(layer: Container, settings: GallerySettings): Shooter[] {
     const look = { stage: placement.stage, rank: placement.rank, seed: settings.seed };
     const tower = createTowerView(penitentLantern, look);
     const tile = tileCenter(...placement.tile);
-    tower.view.position.set(tile.x, tile.y + TOWER_FOOT);
+    standAt(tower.view, { x: tile.x, y: tile.y + TOWER_FOOT });
     tower.view.scale.set(settings.towerScale);
-    tower.view.zIndex = tower.view.y;
     layer.addChild(tower.view);
     return { tower, tile, cooldownMs: index * 130 };
   });
@@ -136,7 +135,10 @@ export const mountInGame: MountView = (app, settings): GalleryView => {
   walk(0);
   const systems = [walk];
   if (settings.inkTrail) systems.push(createInkTrail(trail, walkers, settings));
-  if (settings.firing) systems.push(createSkirmish(effects, shooters, { walkers, settings }));
+  if (settings.firing) {
+    const color = SCHOOL_COLORS[penitentLantern.school];
+    systems.push(createSkirmish(effects, shooters, { walkers, settings, color }));
+  }
   const tick = (ticker: Ticker): void => {
     for (const shooter of shooters) shooter.tower.update(ticker.lastTime);
     for (const system of systems) system(ticker.deltaMS);

@@ -1,6 +1,6 @@
 import { PALETTE, toCssHex, type SchoolId } from '@/core/tokens';
 import { engrave, ellipsePath, fillPath, rectPath, shadeVolume } from './artKit';
-import type { Point } from './geometry';
+import type { Point } from '@/core/vec2';
 import { createMetal, drawRankHalo, drawRankStars, type Metal } from './towerRank';
 import { defineVisual, type Ctx2D, type VisualFrame, type VisualRecipe } from './visual';
 
@@ -23,8 +23,8 @@ export const TOWER_FRAME: VisualFrame = { width: 96, height: 128, anchorX: 48, a
 /** Height at which every tower body stands. */
 export const PLINTH_TOP = 104;
 
-const PLINTH_X = 48;
-const HALO_CENTER: Point = { x: 48, y: 56 };
+const PLINTH_X = TOWER_FRAME.anchorX;
+const HALO_CENTER: Point = { x: PLINTH_X, y: 56 };
 const HALO_RADIUS = 36;
 const TIER_BY_STAGE: Readonly<Record<TowerStage, number>> = {
   level1: 1,
@@ -46,11 +46,19 @@ interface Slab {
   ry: number;
 }
 
-const SINGLE_SLAB: readonly Slab[] = [{ topY: PLINTH_TOP, height: 10, rx: 24, ry: 6 }];
-const DOUBLE_SLAB: readonly Slab[] = [
-  { topY: 110, height: 4, rx: 30, ry: 6 },
-  { topY: PLINTH_TOP, height: 6, rx: 24, ry: 6 },
-];
+/** Top slab of the plinth (the one the body stands on and the rank stars sit on), by plinth size. */
+const SINGLE_TOP: Slab = { topY: PLINTH_TOP, height: 10, rx: 24, ry: 6 };
+const DOUBLE_TOP: Slab = { ...SINGLE_TOP, height: 6 };
+interface Plinth {
+  slabs: readonly Slab[];
+  top: Slab;
+}
+
+const SINGLE_PLINTH: Plinth = { slabs: [SINGLE_TOP], top: SINGLE_TOP };
+const DOUBLE_PLINTH: Plinth = {
+  slabs: [{ topY: 110, height: 4, rx: 30, ry: 6 }, DOUBLE_TOP],
+  top: DOUBLE_TOP,
+};
 
 function slabFront(slab: Slab): Path2D {
   const front = new Path2D();
@@ -81,25 +89,31 @@ function drawSlab(ctx: Ctx2D, slab: Slab, metal: Metal): void {
 /** Spherical finials at both ends of the top slab (once a branch is chosen). */
 function drawFinials(ctx: Ctx2D, metal: Metal): void {
   for (const side of [-1, 1]) {
-    const finial = ellipsePath({ x: PLINTH_X + side * 24, y: PLINTH_TOP - 1.5, rx: 2.2, ry: 2.2 });
+    const finial = ellipsePath({
+      x: PLINTH_X + side * DOUBLE_TOP.rx,
+      y: PLINTH_TOP - 1.5,
+      rx: 2.2,
+      ry: 2.2,
+    });
     fillPath(ctx, finial, toCssHex(metal.color, 0.9));
     engrave(ctx, finial, { ...metal, width: 0.5 });
   }
 }
 
-function plinthSlabs(tier: number): readonly Slab[] {
-  return tier === 1 ? SINGLE_SLAB : DOUBLE_SLAB;
+/** The plinth grows a second slab from level 2. */
+function plinthFor(tier: number): Plinth {
+  return tier === 1 ? SINGLE_PLINTH : DOUBLE_PLINTH;
 }
 
 function drawPlinth(ctx: Ctx2D, tier: number, metal: Metal): void {
-  for (const slab of plinthSlabs(tier)) drawSlab(ctx, slab, metal);
+  for (const slab of plinthFor(tier).slabs) drawSlab(ctx, slab, metal);
   if (tier >= 4) drawFinials(ctx, metal);
 }
 
 /** Middle of the top slab's front face, where the rank stars sit. */
 function rankStarRow(tier: number): Point {
-  const top = plinthSlabs(tier).at(-1) ?? SINGLE_SLAB[0];
-  return { x: PLINTH_X, y: (top?.topY ?? PLINTH_TOP) + (top?.ry ?? 0) + (top?.height ?? 0) / 2 };
+  const { top } = plinthFor(tier);
+  return { x: PLINTH_X, y: top.topY + top.ry + top.height / 2 };
 }
 
 /**
@@ -139,5 +153,5 @@ export function defineTowerVisual(art: TowerArt): TowerVisual {
       drawRankStars(ctx, decor, rankStarRow(tier));
     },
   });
-  return { ...recipe, draw: recipe.draw.bind(recipe), school: art.school, lights: art.lights };
+  return { ...recipe, school: art.school, lights: art.lights };
 }

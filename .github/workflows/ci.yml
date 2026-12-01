@@ -23,11 +23,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run dup
-      - run: npm run test
-      - run: npm run build
+      # Single source of truth for the checks: the `check` script in package.json.
+      - run: npm run check
       - uses: actions/upload-artifact@v7
         with:
           name: dist

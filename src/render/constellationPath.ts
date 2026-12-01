@@ -1,6 +1,7 @@
 import { Graphics } from 'pixi.js';
 import { PALETTE } from '@/core/tokens';
-import { pathLength, pointAlong, type Point } from './polyline';
+import { pathLength, pointAlong } from '@/core/polyline';
+import type { Point } from '@/core/vec2';
 
 /**
  * The enemy path drawn as a constellation line: a dotted trail of starlight with a bright star

@@ -1,9 +1,6 @@
-export const TAU = Math.PI * 2;
+import type { Point } from '@/core/vec2';
 
-export interface Point {
-  x: number;
-  y: number;
-}
+export const TAU = Math.PI * 2;
 
 /** Point at `radius` and `angle` (radians, canvas orientation: y down) around a centre. */
 export function polar(center: Point, radius: number, angle: number): Point {

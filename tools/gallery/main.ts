@@ -2,7 +2,8 @@ import { Application } from 'pixi.js';
 import { Pane } from 'tweakpane';
 import { PALETTE } from '@/core/tokens';
 import { clearTextureCache } from '@/render/art/textureCache';
-import { renderResolution } from '@/render/createRenderer';
+import { baseRendererOptions } from '@/render/createRenderer';
+import { applyCssTokens } from '@/ui/applyCssTokens';
 import { mountAtelier } from './atelierView';
 import { mountInGame } from './inGameView';
 import {
@@ -44,14 +45,10 @@ function createPane(settings: GallerySettings, onChange: () => void): void {
 }
 
 async function start(): Promise<void> {
+  applyCssTokens(document.documentElement);
   const settings = readSettings(window.location.search);
   const app = new Application();
-  await app.init({
-    background: PALETTE.nightDeep,
-    antialias: true,
-    autoDensity: true,
-    resolution: renderResolution(),
-  });
+  await app.init({ ...baseRendererOptions(), background: PALETTE.nightDeep });
   document.body.appendChild(app.canvas);
   let view: GalleryView | null = null;
   const render = (): void => {

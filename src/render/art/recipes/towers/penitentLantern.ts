@@ -1,17 +1,17 @@
-import { PALETTE, SCHOOL_COLORS, toCssHex } from '@/core/tokens';
+import { PALETTE, toCssHex } from '@/core/tokens';
 import { engrave, ellipsePath, fillPath, glow, rectPath, shadeVolume, sparkle } from '../../artKit';
-import type { Point } from '../../geometry';
+import type { Point } from '@/core/vec2';
 import { drawSunburst } from '../../motifs';
 import { defineTowerVisual, ornamentTier, PLINTH_TOP, type TowerLook } from '../../towerFrame';
 import type { Metal } from '../../towerRank';
 import type { Ctx2D } from '../../visual';
 import { headLights, paintStaffHead } from './penitentLanternHead';
+import { FIRE, LANTERN_SCHOOL, STAFF_FOOT_X, STAFF_TOP } from './penitentLanternShape';
 
 /**
  * Penitent Lantern (Pyre starter, Shooter archetype): a hooded penitent holding a staff
  * whose head carries a fragment of the Drowned Sun.
  */
-const FIRE = SCHOOL_COLORS.pyre;
 const HEM_Y = 103;
 const BODY_LIT = rectPath(28, 20, { width: 17, height: 90 });
 const BODY_SHADOW = rectPath(59, 20, { width: 30, height: 90 });
@@ -113,8 +113,8 @@ function paintHood(ctx: Ctx2D, metal: Metal): void {
 
 function paintStaff(ctx: Ctx2D, metal: Metal): void {
   const staff = new Path2D();
-  staff.moveTo(30.5, PLINTH_TOP);
-  staff.lineTo(34, 23);
+  staff.moveTo(STAFF_FOOT_X, PLINTH_TOP);
+  staff.lineTo(STAFF_TOP.x, STAFF_TOP.y);
   engrave(ctx, staff, { ...metal, width: 1.5 });
 }
 
@@ -142,7 +142,7 @@ function paintArm(ctx: Ctx2D, look: TowerLook, metal: Metal): void {
 
 export const penitentLantern = defineTowerVisual({
   id: 'tower/penitent_lantern',
-  school: 'pyre',
+  school: LANTERN_SCHOOL,
   lights: headLights,
   paintBody(ctx, look, metal) {
     paintRobe(ctx, look, metal);

@@ -1,14 +1,13 @@
 import { PALETTE } from '@/core/tokens';
-import type { Point } from '../../geometry';
+import type { Point } from '@/core/vec2';
 import {
   inkOutline,
   paintDeadStarEyes,
   paintInkBody,
   paintStain,
+  type CreatureVisual,
   type InkBodySpec,
-  type InkLook,
 } from '../../inkCreature';
-import { defineVisual } from '../../visual';
 
 /** Prowler (Walker archetype): the basic Hollow, a low ink beast gliding over the map. */
 const GROUND_Y = 57;
@@ -28,15 +27,13 @@ const EYES: readonly Point[] = [
   { x: 27.5, y: 37 },
 ];
 
-/** Height of the body centre above the ground anchor: where projectiles hit. */
-export const PROWLER_HIT_HEIGHT = GROUND_Y - BODY.center.y;
-
-export const prowler = defineVisual<InkLook>({
+export const prowler: CreatureVisual = {
   id: 'enemy/prowler',
   frame: { width: 80, height: 64, anchorX: 40, anchorY: GROUND_Y },
+  hitHeight: GROUND_Y - BODY.center.y,
   draw(ctx, look) {
     paintStain(ctx, { x: 44, y: 52, rx: 38, ry: 14, color: PALETTE.night });
     paintInkBody(ctx, { outline: inkOutline(BODY, look), center: BODY.center });
     paintDeadStarEyes(ctx, EYES);
   },
-});
+};
