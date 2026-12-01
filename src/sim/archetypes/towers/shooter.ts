@@ -1,6 +1,8 @@
 import { interceptPoint } from '@/core/intercept';
 import type { Point } from '@/core/vec2';
-import type { ProjectileDef, Weapon } from '../../definitions';
+import type { SchoolId } from '@/core/tokens';
+import { scaleDamage } from '../../actions';
+import type { Action, ProjectileDef } from '../../definitions';
 import { firstInRange } from '../../queries';
 import { launchProjectile } from '../../systems/projectiles';
 import type { Enemy, Tower, World } from '../../world';
@@ -20,20 +22,25 @@ function aimPoint(from: Point, target: Enemy, projectile: ProjectileDef): Point 
 export interface Gunner {
   readonly id: number;
   readonly position: Point;
-  readonly weapon: Weapon & { readonly projectile: ProjectileDef };
+  /** Tiles, after modifiers. */
+  readonly range: number;
+  readonly onHit: readonly Action[];
+  readonly projectile: ProjectileDef;
+  /** Schoolless magic (the avatar) shines with starlight. */
+  readonly school?: SchoolId;
 }
 
 /** Fires at the first enemy in range; returns false when there is none. */
 export function fireAt(world: World, gunner: Gunner): boolean {
-  const { weapon, position } = gunner;
-  const target = firstInRange(world, position, weapon.range);
+  const { position, projectile } = gunner;
+  const target = firstInRange(world, position, gunner.range);
   if (!target) return false;
   launchProjectile(world, {
     from: position,
-    to: aimPoint(position, target, weapon.projectile),
-    def: weapon.projectile,
-    school: weapon.school,
-    onHit: weapon.onHit,
+    to: aimPoint(position, target, projectile),
+    def: projectile,
+    school: gunner.school,
+    onHit: gunner.onHit,
     sourceId: gunner.id,
     targetId: target.id,
   });
@@ -42,6 +49,14 @@ export function fireAt(world: World, gunner: Gunner): boolean {
 }
 
 export function shoot(world: World, tower: Tower): boolean {
-  if (tower.def.archetype !== 'shooter') return false;
-  return fireAt(world, { id: tower.id, position: tower.position, weapon: tower.def });
+  const { def, stats } = tower;
+  if (def.archetype !== 'shooter') return false;
+  return fireAt(world, {
+    id: tower.id,
+    position: tower.position,
+    range: stats.range,
+    onHit: scaleDamage(def.onHit, stats.damage),
+    projectile: def.projectile,
+    school: def.school,
+  });
 }

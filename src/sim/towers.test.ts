@@ -3,7 +3,7 @@ import { TICK_RATE } from '@/core/fixedLoop';
 import { defineTower, type ProjectileDef, type TowerDef } from './definitions';
 import { addEnemy } from './spawn';
 import { speedFactor } from './statuses';
-import { DUMMY, QUIET_SETUP, SHOOTER, TEST_SETUP } from './testSetup';
+import { DUMMY, HARP, QUIET_SETUP, SHOOTER, TEST_SETUP } from './testSetup';
 import { createWorld, queueCommand, stepWorld, type World } from './world';
 
 function run(world: World, ticks: number): void {
@@ -152,5 +152,41 @@ describe('statuses and armour', () => {
     build(world, 'shooter', [2, 1]);
     stepWorld(world);
     expect(DUMMY.hp - enemy.hp).toBe(1);
+  });
+});
+
+describe('supports', () => {
+  const setup = {
+    ...QUIET_SETUP,
+    towers: { shooter: SHOOTER, harp: HARP },
+    rules: { ...QUIET_SETUP.rules, startingGlimmer: 1000 },
+  };
+
+  it('lend their modifiers to the attacking towers within their range only', () => {
+    const world = createWorld(setup);
+    build(world, 'harp', [2, 2]);
+    build(world, 'shooter', [2, 3]);
+    build(world, 'shooter', [6, 2]);
+    const [harp, near, far] = world.towers;
+    expect(near?.stats.attackSpeed).toBe(1.25);
+    expect(near?.boostedBy).toEqual([harp?.id]);
+    expect(far?.stats.attackSpeed).toBe(1);
+    expect(harp?.boostedBy).toEqual([]);
+  });
+
+  it('make a quickened tower fire more often', () => {
+    const shots = (withHarp: boolean): number => {
+      const world = createWorld(setup);
+      addEnemy(world, DUMMY, 3);
+      if (withHarp) build(world, 'harp', [2, 1]);
+      build(world, 'shooter', [2, 2]);
+      let count = 0;
+      for (let i = 0; i < 8 * TICK_RATE; i++) {
+        stepWorld(world);
+        count += world.fx.filter((fx) => fx.type === 'shot').length;
+      }
+      return count;
+    };
+    expect(shots(true)).toBeGreaterThan(shots(false));
   });
 });

@@ -25,5 +25,6 @@
   "combat.reject.unknownSpell": "Unknown spell",
   "combat.reject.unreachable": "The Astromancer cannot go there",
   "spell.star_rain.name": "Star Rain",
-  "spell.frost_nova.name": "Frost Nova"
+  "spell.frost_nova.name": "Frost Nova",
+  "tower.wind_harp.name": "Wind Harp"
 }

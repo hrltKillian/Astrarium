@@ -1,3 +1,4 @@
+import type { SchoolId } from '@/core/tokens';
 import type { CreatureVisual } from './art/inkCreature';
 import { astromancer, type AvatarVisual } from './art/recipes/avatars/astromancer';
 import { colossus } from './art/recipes/enemies/colossus';
@@ -12,11 +13,19 @@ function byId<T extends { id: string }>(visuals: readonly T[]): Readonly<Record<
   return Object.fromEntries(visuals.map((visual) => [visual.id, visual]));
 }
 
-export const TOWER_VISUALS = byId<TowerVisual>([
-  penitentLantern,
-  greyboxTower('tower/votive_rod', 'tempest'),
-  greyboxTower('tower/pale_moon_wolf', 'rime'),
-]);
+/** Towers drawn with their own recipe; the others stand as grey boxes until P7. */
+export const TOWER_VISUALS = byId<TowerVisual>([penitentLantern]);
+
+const greyboxes = new Map<string, TowerVisual>();
+
+/** A tower's recipe, or a grey-box obelisk of its school while it has none of its own. */
+export function towerVisual(tower: { visual: string; school: SchoolId }): TowerVisual {
+  const dedicated = TOWER_VISUALS[tower.visual];
+  if (dedicated) return dedicated;
+  const greybox = greyboxes.get(tower.visual) ?? greyboxTower(tower.visual, tower.school);
+  greyboxes.set(tower.visual, greybox);
+  return greybox;
+}
 
 export const CREATURE_VISUALS = byId<CreatureVisual>([prowler, colossus, inkCrow]);
 

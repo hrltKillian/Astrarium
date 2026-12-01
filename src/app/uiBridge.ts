@@ -43,7 +43,8 @@ export function publishCombatSetup(world: World): void {
   combatView.manaMax.value = setup.rules.mana.max;
   combatView.waveCount.value = setup.waves.length;
   const option = ({ id, cost }: { id: string; cost: number }) => ({ id, cost });
-  combatView.buildOptions.value = Object.values(setup.towers).map(option);
+  const towers = Object.values(setup.towers).sort((a, b) => a.cost - b.cost);
+  combatView.buildOptions.value = towers.map(option);
   combatView.spellOptions.value = setup.spells.map(option);
   publishCombat(world);
 }

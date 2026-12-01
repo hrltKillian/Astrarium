@@ -1,0 +1,13 @@
+import type { TowerDef } from '@/sim/definitions';
+
+/**
+ * Content registries (GDD §14.6, §16): every file of a content folder registers itself, so
+ * adding a tower only touches its own file, its visual recipe and its texts.
+ */
+function byId<T extends { id: string }>(modules: Record<string, T>): Readonly<Record<string, T>> {
+  return Object.fromEntries(Object.values(modules).map((def) => [def.id, def]));
+}
+
+export const TOWERS = byId(
+  import.meta.glob<TowerDef>('./towers/*.ts', { eager: true, import: 'default' }),
+);

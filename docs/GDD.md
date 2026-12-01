@@ -190,6 +190,9 @@ L'historique des écarts par rapport à la v1 est au §19.
 - **Niveaux, branches et rangs sont de la donnée :** surcharges de statistiques et effets ajoutés. Exemple : Lancier de Glace, branche B, = l'effet « projectile qui se divise », que l'archétype Tireur sait déjà gérer.
 - **Les ennemis suivent exactement le même modèle** : des archétypes de base, des données et des traits partagés (voir §4.8).
 - **On n'écrit du nouveau code que pour un nouvel archétype ou un nouvel effet réellement nécessaire,** jamais pour une tour en particulier. Ajouter une tour revient à ajouter un fichier de données, une recette visuelle et des clés i18n.
+  - Chaque fichier de `content/towers/` s'inscrit tout seul dans le registre (`content/registry.ts`).
+  - Une tour qui n'a pas encore sa recette s'affiche en obélisque provisoire aux couleurs de son école, jusqu'à P7.
+  - Un Soutien ne tire pas : il prête ses modificateurs aux tours qui attaquent dans son rayon, et des fils de constellation montrent ces liens. Exemple : la Harpe des Vents donne +25 % de cadence.
 
 ### 4.5 Écoles de magie
 
@@ -702,7 +705,8 @@ src/
                 # plus tard : TypedEmitter, Pool, ids
   sim/          # PUR et DÉTERMINISTE : world, grid, definitions (types du contenu), commands, fxEvents, hash,
                 # spawn, queries (ciblage), damage (et mana des kills), actions (damage, applyStatus, zone), statuses (brûlure, ralenti),
-                # cooldown (rythme d'attaque partagé par tours et avatar), headless (combat joué depuis un script de commandes) ;
+                # cooldown (rythme d'attaque partagé par tours et avatar), headless (combat joué depuis un script de commandes),
+                # stats (modificateurs, §14.6), towerStats (stats dérivées des tours, recalculées quand la disposition change) ;
                 # systems/ : waves, movement (archétypes marcheur, volant), leaks, building, towers, projectiles,
                 # avatar (déplacement A*, tir partagé avec le Tireur), spells (mana, temps de recharge, sorts de zone) ;
                 # archetypes/towers/ : shooter, chain, pulse ; à venir en P1-P2 :
@@ -716,14 +720,17 @@ src/
     spatial/    # UniformGrid (le chemin, lui, utilise core/polyline)
   run/          # (P3) RunState, constellationGen, nodes, sanctuary, terrainMods, sigils, corruption, reliquaries+pity, merchant, prophecy, grimoire
   meta/         # (P8) profile, talents, unlocks, storyFlags, codex, circles, daily
-  content/      # PUR, données seules : enemies, towers, avatars, spells, sanctuaries, waves, combat (P1) ; plus tard : towers/ spells/ relics/ statuses/ characters/ events/ dialogues/
+  content/      # PUR, données seules : towers/ (un fichier par tour, inscrit tout seul via registry.ts), enemies, avatars, spells,
+                # sanctuaries, waves, combat ; plus tard : towers/ spells/ relics/ statuses/ characters/ events/ dialogues/
   render/       # createRenderer, layout (1920×1080, cases de 64 px, HUD, placement au sol), atlasBackground, constellationPath,
                 # towerView (corps + lumières), towerHalo (halo de rang animé), creatureView (Creux animés),
-                # avatarView, projectileView, visuals (id de visuel du contenu → recette), effects (halo, flammes), flicker ;
+                # avatarView, projectileView, visuals (id de visuel du contenu → recette ; obélisque provisoire pour une tour
+                # sans recette propre), effects (halo, flammes), flicker ;
                 # plus tard : layers, shaders/, filters/
     combat/     # combatScene (assemblage, FxEvent → effets), sanctuaryGround (terrain, chemin, Brèche, Cœur),
                 # entityViews + viewPool (une vue par entité simulée, interpolée), combatFx (éclats, chaînes, ondes), inkTrail,
-                # particles (étincelles et poussière d'étoile : un ParticleContainer, pool fixe en anneau)
+                # particles (étincelles et poussière d'étoile : un ParticleContainer, pool fixe en anneau),
+                # supportLinks (fils de constellation entre un Soutien et les tours qu'il renforce)
     art/        # artKit (gravure, hachures, shadeVolume, halo, étoiles), visual, bake, textureCache,
                 # towerFrame (socle, lumières), towerRank (métal, halo, étoiles de rang), inkCreature,
                 # motifs, stainedGlass, emblems, voronoi, noise, geometry
@@ -769,10 +776,10 @@ Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
 
 ### 14.6 Effets, modificateurs et hooks (le cœur de la variété)
 
-- **Stats :** un `StatBlock` porte des modificateurs `{ stat, op: add | increased | more | override, value, sourceId }`.
-  - Formule : `(base + Σadd) × (1 + Σincreased) × Π(1 + more)`.
-  - Le résultat est mis en cache et recalculé seulement quand un modificateur change.
-  - Des sélecteurs permettent de viser un ensemble (par exemple `{ kind: 'tower', school: 'pyre' }`).
+- **Stats :** des modificateurs `{ stat, op: add | increased | more | override, value }` (`sim/stats.ts`).
+  - Formule : `(base + Σadd) × (1 + Σincreased) × Π(1 + more)` ; un `override` remplace tout.
+  - Le résultat est mis en cache et recalculé seulement quand un modificateur change : les stats des tours (`range`, `damage`, `attackSpeed`) sont dérivées dans `sim/towerStats.ts` à chaque changement de disposition. Depuis P2, leurs modificateurs viennent des Soutiens à portée ; résonances, niveaux et reliques s'y ajouteront.
+  - La provenance (`sourceId`) et les sélecteurs (par exemple `{ kind: 'tower', school: 'pyre' }`) viendront avec les reliques et l'inspecteur « pourquoi cette stat ».
 - **Statuts :** `defineStatus({ stacking, maxStacks, duration, tickEvery, modifiers, onApply/onTick/onExpire })`.
 - **Réactions :** `defineReaction({ requires: ['burn', 'frozen'], consumes, effect })`. Elles sont indexées par paire de statuts, ce qui donne une recherche en O(1).
 - **TriggerBus :** un bus d'événements synchrone et typé (`enemyKilled`, `damageDealt`, `statusApplied`, `reactionTriggered`, `waveStart`, `towerPlaced`, `layoutChanged`, `nodeEntered`, `reliquaryOpened`…).

@@ -1,4 +1,5 @@
 import { isInsideGrid, tileCenter, tileKey, type Tile } from '../grid';
+import { baseStats, refreshTowerStats } from '../towerStats';
 import type { World } from '../world';
 
 export interface BuildRequest {
@@ -34,7 +35,10 @@ export function buildTower(world: World, request: BuildRequest): void {
     tile: request.tile,
     position: tileCenter(request.tile),
     cooldown: 0,
+    stats: baseStats(def),
+    boostedBy: [],
   };
   world.towers.push(tower);
+  refreshTowerStats(world);
   world.fx.push({ type: 'towerBuilt', towerId: tower.id });
 }

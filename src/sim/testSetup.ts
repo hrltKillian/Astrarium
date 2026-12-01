@@ -43,6 +43,17 @@ export const SHOOTER = defineTower({
   visual: 'test',
 });
 
+/** Support that quickens its neighbours by a quarter. */
+export const HARP = defineTower({
+  id: 'harp',
+  archetype: 'support',
+  school: 'tempest',
+  cost: 10,
+  range: 1.5,
+  buffs: [{ stat: 'attackSpeed', op: 'increased', value: 0.25 }],
+  visual: 'test',
+});
+
 /** Slow, short-sighted avatar: it only fights when a test brings enemies to it. */
 export const AVATAR = defineAvatar({
   id: 'avatar',

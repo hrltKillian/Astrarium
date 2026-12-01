@@ -6,6 +6,7 @@ import type { CombatSetup, EnemyDef, TowerDef } from './definitions';
 import type { FxEvent } from './fxEvents';
 import { pathTileKeys, tileCenter, type Tile } from './grid';
 import type { StatusInstance } from './statuses';
+import type { TowerStats } from './towerStats';
 import { tickStatuses } from './statuses';
 import { createAvatar, sendAvatar, updateAvatar, type Avatar } from './systems/avatar';
 import { buildTower } from './systems/building';
@@ -44,6 +45,10 @@ export interface Tower {
   readonly position: Point;
   /** Ticks before the next attack. */
   cooldown: number;
+  /** Stats after modifiers (GDD §14.6), refreshed when the layout changes. */
+  stats: TowerStats;
+  /** Supports lending this tower their modifiers. */
+  boostedBy: readonly number[];
 }
 
 export type Outcome = 'playing' | 'victory' | 'defeat';
