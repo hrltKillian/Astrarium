@@ -3,7 +3,7 @@ import type { Action, TowerDef, TowerStat } from './definitions';
 import { modified, type Modifier } from './stats';
 import { resonanceModifiers } from './resonances';
 import { ownedTowerModifiers, transformTower } from './owned';
-import { effectiveDef, rankOf, stagesOf } from './towerStages';
+import { effectiveDef, rankOf, stagesOf, type TowerGrowth } from './towerStages';
 import type { Tower, World } from './world';
 
 /**
@@ -69,7 +69,7 @@ function supportsOf(world: World, tower: Tower): Tower[] {
 }
 
 /** Modifiers a tower owes to itself and its school: its stages, its rank, its resonance. */
-function ownModifiers(world: World, tower: Tower): Modifier<TowerStat>[] {
+function ownModifiers(world: World, tower: TowerGrowth): Modifier<TowerStat>[] {
   const stages = stagesOf(world, tower).flatMap((stage) => stage.modifiers ?? []);
   const rank = rankOf(world, tower.base.id);
   const ranked = rank === 1 ? [] : world.setup.rules.progression.ranks[rank];
@@ -82,8 +82,25 @@ function ownModifiers(world: World, tower: Tower): Modifier<TowerStat>[] {
 }
 
 /** The definition a tower fights with: its stages, then what owners change (relics). */
+function definitionOf(world: World, tower: TowerGrowth): TowerDef {
+  return transformTower(world, effectiveDef(tower.base, stagesOf(world, tower)));
+}
+
 function redefine(world: World, tower: Tower): void {
-  tower.def = transformTower(world, effectiveDef(tower.base, stagesOf(world, tower)));
+  tower.def = definitionOf(world, tower);
+}
+
+/** What a tower would be at a stage, away from any support: previews for the tooltips. */
+export interface TowerPreview {
+  def: TowerDef;
+  stats: TowerStats;
+  strike: readonly Action[];
+}
+
+export function previewTower(world: World, growth: TowerGrowth): TowerPreview {
+  const def = definitionOf(world, growth);
+  const stats = statsWith(def, ownModifiers(world, growth));
+  return { def, stats, strike: strikeOf(def, stats) };
 }
 
 function refresh(

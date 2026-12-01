@@ -198,3 +198,65 @@
 .resonance[data-full='true'] {
   text-shadow: 0 0 0.6em currentColor;
 }
+
+.anchor {
+  position: relative;
+  display: flex;
+}
+
+.anchor[data-inline='true'] {
+  display: inline;
+}
+
+.anchor > .button {
+  width: 100%;
+}
+
+.buildBar > .anchor {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 10;
+  width: 18em;
+  padding: 0.8em 1em;
+  display: grid;
+  gap: 0.45em;
+  font-size: 0.85em;
+  text-align: left;
+  letter-spacing: 0.03em;
+  color: var(--palette-silver);
+}
+
+.tooltip[data-side='above'] {
+  bottom: calc(100% + 0.6em);
+  left: 50%;
+  translate: -50% 0;
+}
+
+.tooltip[data-side='left'] {
+  top: 0;
+  right: calc(100% + 0.8em);
+}
+
+.tooltipTitle {
+  color: var(--palette-gold);
+  letter-spacing: 0.1em;
+}
+
+.keyword {
+  color: var(--palette-gold);
+  border-bottom: 1px dotted currentColor;
+  cursor: help;
+}
+
+.facts {
+  display: grid;
+  gap: 0.2em;
+}
+
+.muted {
+  opacity: 0.7;
+}

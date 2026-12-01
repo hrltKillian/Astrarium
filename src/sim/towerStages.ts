@@ -6,8 +6,11 @@ import type { Tower, World } from './world';
  * definition they give it, and the rank of its type. Read-only helpers shared by the stats and
  * the upgrades.
  */
+/** What a tower's growth depends on: its kind, its level and its branch (real or previewed). */
+export type TowerGrowth = Pick<Tower, 'base' | 'level' | 'branch'>;
+
 /** The stages a tower has gone through, in order: shared levels, its own levels, its branch. */
-export function stagesOf(world: World, tower: Tower): TowerStage[] {
+export function stagesOf(world: World, tower: TowerGrowth): TowerStage[] {
   const { levels } = world.setup.rules.progression;
   const own = tower.base.levels;
   const stages: (TowerStage | undefined)[] = [];

@@ -3,7 +3,8 @@ import { runActionsAround } from './actions';
 import type { ResonanceDef, ResonanceTier, TowerStat } from './definitions';
 import type { Modifier } from './stats';
 import { addHook, removeByOwner } from './triggers';
-import type { Tower, World } from './world';
+import type { TowerGrowth } from './towerStages';
+import type { World } from './world';
 
 /**
  * School resonances (GDD §4.5): derived from the layout, recomputed only when it changes
@@ -73,8 +74,8 @@ export function refreshResonances(world: World): void {
 }
 
 /** Modifiers a tower owes to its school's resonance. */
-export function resonanceModifiers(world: World, tower: Tower): Modifier<TowerStat>[] {
+export function resonanceModifiers(world: World, tower: TowerGrowth): Modifier<TowerStat>[] {
   return activeTiers(world)
-    .filter(({ school }) => school === tower.def.school)
+    .filter(({ school }) => school === tower.base.school)
     .flatMap(({ tier }) => tier.towerModifiers ?? []);
 }

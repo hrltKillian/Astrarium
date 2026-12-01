@@ -2,7 +2,8 @@ import type { SchoolId } from '@/core/tokens';
 import type { EnemyStat, TowerDef, TowerStat } from './definitions';
 import type { Modifier } from './stats';
 import { removeByOwner } from './triggers';
-import type { Tower, World } from './world';
+import type { TowerGrowth } from './towerStages';
+import type { World } from './world';
 
 /**
  * Effects hung on the combat by an owner (GDD §14.6): relics now, talents, prophecies and
@@ -34,7 +35,7 @@ export function createOwnedEffects(): OwnedEffects {
   };
 }
 
-export function ownedTowerModifiers(world: World, tower: Tower): Modifier<TowerStat>[] {
+export function ownedTowerModifiers(world: World, tower: TowerGrowth): Modifier<TowerStat>[] {
   return [...world.owned.towerModifiers.values()].flatMap((loan) =>
     loan.school === undefined || loan.school === tower.base.school ? loan.modifiers : [],
   );
