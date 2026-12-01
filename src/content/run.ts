@@ -1,5 +1,6 @@
 import type { RunSetup } from '@/run/definitions';
 import act1 from './acts/act1';
+import { ACT1_COMBAT } from './combat';
 import { EVENTS } from './events';
 import { LOOT } from './loot';
 import { CURSES } from './registry';
@@ -17,6 +18,7 @@ export const RUN_SETUP: RunSetup = {
     curses: [],
   },
   coreHp: 30,
+  glimmer: { start: ACT1_COMBAT.rules.startingGlimmer, reflux: 0.5 },
   loot: LOOT,
   crypt: [
     { id: 'seal', effects: [{ type: 'reliquary', rarity: 'rare' }] },

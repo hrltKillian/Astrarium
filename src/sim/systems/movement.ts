@@ -3,6 +3,7 @@ import { pointAlong } from '@/core/polyline';
 import { distance } from '@/core/vec2';
 import type { EnemyArchetype } from '../definitions';
 import { enemyStat } from '../enemyStats';
+import { corePosition, routeAt } from '../terrain';
 import type { Enemy, World } from '../world';
 
 /** Enemy movement by archetype (GDD §4.8): one behaviour per archetype, shared by every enemy. */
@@ -12,30 +13,27 @@ interface ArchetypeMotion {
   remaining(world: World, enemy: Enemy): number;
 }
 
-function coreOf(world: World, enemy: Enemy) {
-  return world.path.at(-1) ?? enemy.position;
-}
-
 /** Walkers follow the path, a swarm member keeping its sideways offset from it. */
 const walker: ArchetypeMotion = {
   move(world, enemy, speed) {
+    const route = routeAt(world, enemy.route);
     enemy.travelled += speed / TICK_RATE;
-    if (enemy.travelled >= world.pathLength) {
+    if (enemy.travelled >= route.length) {
       enemy.reachedCore = true;
       return;
     }
-    const { point, direction } = pointAlong(world.path, enemy.travelled);
+    const { point, direction } = pointAlong(route.points, enemy.travelled);
     const side = enemy.lateral;
     enemy.position = { x: point.x - direction.y * side, y: point.y + direction.x * side };
     enemy.velocity = { x: direction.x * speed, y: direction.y * speed };
   },
-  remaining: (world, enemy) => world.pathLength - enemy.travelled,
+  remaining: (world, enemy) => routeAt(world, enemy.route).length - enemy.travelled,
 };
 
 /** Flyers ignore the path and head straight for the Star Core. */
 const flyer: ArchetypeMotion = {
   move(world, enemy, speed) {
-    const core = coreOf(world, enemy);
+    const core = corePosition(world);
     const step = speed / TICK_RATE;
     const left = distance(enemy.position, core);
     if (left <= step) {
@@ -52,7 +50,7 @@ const flyer: ArchetypeMotion = {
     };
     enemy.velocity = { x: direction.x * speed, y: direction.y * speed };
   },
-  remaining: (world, enemy) => distance(enemy.position, coreOf(world, enemy)),
+  remaining: (world, enemy) => distance(enemy.position, corePosition(world)),
 };
 
 /** Swarms and bosses walk the path too; what sets them apart is how they come and their phases. */

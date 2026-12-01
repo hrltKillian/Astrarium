@@ -40,7 +40,7 @@ describe('curses', () => {
 
   it('Heavy Toll makes every leak cost one more Star Core point', () => {
     const world = cursed('heavy_toll');
-    addEnemy(world, prowler, world.pathLength - 0.01);
+    addEnemy(world, prowler, world.routes[0].length - 0.01);
     const core = world.coreHp;
     stepWorld(world);
     expect(core - world.coreHp).toBe(prowler.leakDamage + 1);

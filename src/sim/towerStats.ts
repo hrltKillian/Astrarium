@@ -3,7 +3,8 @@ import type { Action, TowerDef, TowerStat } from './definitions';
 import { modified, type Modifier } from './stats';
 import { resonanceModifiers } from './resonances';
 import { ownedTowerModifiers, transformTower } from './owned';
-import { effectiveDef, rankOf, stagesOf, type TowerGrowth } from './towerStages';
+import { isBuildable, terrainTowerModifiers } from './terrain';
+import { effectiveDef, stagesOf, towerRank, type TowerGrowth } from './towerStages';
 import type { Tower, World } from './world';
 
 /**
@@ -64,20 +65,25 @@ function supportsOf(world: World, tower: Tower): Tower[] {
   return world.towers.filter(
     (other) =>
       other.def.archetype === 'support' &&
+      isBuildable(world, other.tile) &&
       distance(other.position, tower.position) <= other.stats.range,
   );
 }
 
-/** Modifiers a tower owes to itself and its school: its stages, its rank, its resonance. */
+/**
+ * Modifiers a tower owes to itself, its school and its tile: its stages, its rank, its
+ * resonance, what owners lend it and the terrain it stands on (GDD §5.2).
+ */
 function ownModifiers(world: World, tower: TowerGrowth): Modifier<TowerStat>[] {
   const stages = stagesOf(world, tower).flatMap((stage) => stage.modifiers ?? []);
-  const rank = rankOf(world, tower.base.id);
+  const rank = towerRank(world, tower);
   const ranked = rank === 1 ? [] : world.setup.rules.progression.ranks[rank];
   return [
     ...stages,
     ...ranked,
     ...resonanceModifiers(world, tower),
     ...ownedTowerModifiers(world, tower),
+    ...(tower.tile ? terrainTowerModifiers(world, tower.tile) : []),
   ];
 }
 

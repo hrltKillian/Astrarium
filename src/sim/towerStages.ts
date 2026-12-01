@@ -1,4 +1,6 @@
 import type { Branch, Progression, Rank, TowerDef, TowerStage } from './definitions';
+import type { Tile } from './grid';
+import { rankBonus } from './terrain';
 import type { Tower, World } from './world';
 
 /**
@@ -6,8 +8,11 @@ import type { Tower, World } from './world';
  * definition they give it, and the rank of its type. Read-only helpers shared by the stats and
  * the upgrades.
  */
-/** What a tower's growth depends on: its kind, its level and its branch (real or previewed). */
-export type TowerGrowth = Pick<Tower, 'base' | 'level' | 'branch'>;
+/**
+ * What a tower's growth depends on: its kind, its level and its branch (real or previewed), and
+ * the tile it stands on once built (the terrain may lend it a rank or modifiers).
+ */
+export type TowerGrowth = Pick<Tower, 'base' | 'level' | 'branch'> & { readonly tile?: Tile };
 
 /** The stages a tower has gone through, in order: shared levels, its own levels, its branch. */
 export function stagesOf(world: World, tower: TowerGrowth): TowerStage[] {
@@ -27,6 +32,12 @@ export function effectiveDef(base: TowerDef, stages: readonly TowerStage[]): Tow
 
 export function rankOf(world: World, towerId: string): Rank {
   return world.ranks.get(towerId) ?? 1;
+}
+
+/** The rank a tower fights at: its type's, raised by the ground it stands on, up to ★3. */
+export function towerRank(world: World, tower: TowerGrowth): Rank {
+  const bonus = tower.tile ? rankBonus(world, tower.tile) : 0;
+  return Math.min(3, rankOf(world, tower.base.id) + bonus) as Rank;
 }
 
 /** The tower at every stage it can reach: level 1, level 3, and each branch (content checks). */

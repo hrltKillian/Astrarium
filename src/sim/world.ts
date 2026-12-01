@@ -1,5 +1,4 @@
 import { dispatch, type Handlers } from '@/core/dispatch';
-import { pathLength } from '@/core/polyline';
 import { forkRng, type Rng } from '@/core/rng';
 import type { SchoolId } from '@/core/tokens';
 import type { Point } from '@/core/vec2';
@@ -14,12 +13,13 @@ import type {
   TraitDef,
 } from './definitions';
 import type { FxEvent } from './fxEvents';
-import { pathTileKeys, tileCenter, type Tile } from './grid';
+import { type Tile } from './grid';
 import type { StatusInstance } from './statuses';
 import type { TowerStats } from './towerStats';
 import { tickStatuses } from './statuses';
 import { createAvatar, sendAvatar, updateAvatar, type Avatar } from './systems/avatar';
-import { buildTower } from './systems/building';
+import { buildTower, placeTowers } from './systems/building';
+import { corePosition, groundOf, hangTerrain, type Ground } from './terrain';
 import { sellTower, upgradeTower } from './towerProgress';
 import { createOwnedEffects, type OwnedEffects } from './owned';
 import { equipRelic } from './relics';
@@ -63,6 +63,8 @@ export interface Enemy {
   immune: boolean;
   /** Sideways offset from the path, in tiles (swarms spread out). */
   readonly lateral: number;
+  /** Index of the route it walks (GDD §5.2: a second breach opens another). */
+  readonly route: number;
   reachedCore: boolean;
   alive: boolean;
 }
@@ -79,7 +81,7 @@ export interface Tower {
   /** Glimmer spent on it, for sales. */
   spent: number;
   /** Waves started when it was built: sold during the same wave, it is fully refunded. */
-  readonly builtWave: number;
+  builtWave: number;
   /** Ticks it stays silenced by a saboteur or an explosion (GDD §4.8). */
   disabled: number;
   readonly tile: Tile;
@@ -99,15 +101,11 @@ export interface Tower {
 
 export type Outcome = 'playing' | 'victory' | 'defeat';
 
-export interface World {
+/** The routes, in tile units from their breach to the Star Core, and the woken terrain. */
+export interface World extends Ground {
   tick: number;
   nextId: number;
   readonly setup: CombatSetup;
-  /** Enemy path in tile units, from the breach to the Star Core. */
-  readonly path: readonly Point[];
-  readonly pathLength: number;
-  /** Tiles covered by the path, where nothing can be built. */
-  readonly pathKeys: ReadonlySet<string>;
   enemies: Enemy[];
   towers: Tower[];
   projectiles: Projectile[];
@@ -143,15 +141,13 @@ export interface World {
 
 /** The avatar starts at the Star Core (GDD §4.7). */
 export function createWorld(setup: CombatSetup, seed = 1): World {
-  const path = setup.sanctuary.path.map(tileCenter);
-  const core = path.at(-1) ?? { x: 0, y: 0 };
+  const ground = groundOf(setup);
+  const core = corePosition(ground);
   const world: World = {
     tick: 0,
     nextId: 2,
     setup,
-    path,
-    pathLength: pathLength(path),
-    pathKeys: pathTileKeys(setup.sanctuary.path),
+    ...ground,
     enemies: [],
     towers: [],
     projectiles: [],
@@ -175,7 +171,9 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     outcome: 'playing',
   };
   hangDeathTraits(world);
+  hangTerrain(world);
   for (const relic of setup.relics ?? []) equipRelic(world, relic);
+  placeTowers(world, setup.placed ?? []);
   return world;
 }
 

@@ -14,6 +14,8 @@ interface ScheduledSpawn {
   enemy: string;
   /** Affixes that make it an elite. */
   affixes?: readonly string[];
+  /** With a second breach open, spawns take turns between the routes (GDD §5.2). */
+  route?: number;
 }
 
 export interface WaveState {
@@ -39,7 +41,10 @@ function startWave(world: World): void {
       affixes: group.affixes,
     })),
   );
-  world.waves.schedule = schedule.sort((a, b) => a.tick - b.tick);
+  const routes = world.routes.length;
+  world.waves.schedule = schedule
+    .sort((a, b) => a.tick - b.tick)
+    .map((entry, index) => ({ ...entry, route: index % routes }));
   world.waves.next += 1;
   world.waves.countdown = secondsToTicks(world.setup.rules.betweenWaves);
   world.fx.push({ type: 'waveStart', wave: world.waves.next });
@@ -51,7 +56,7 @@ function spawnDue(world: World): void {
   while (schedule[0] && schedule[0].tick <= world.tick) {
     const due = schedule.shift();
     const def = due && world.setup.enemies[due.enemy];
-    if (def) spawnGroup(world, def, { affixes: due.affixes });
+    if (def) spawnGroup(world, def, { affixes: due.affixes, route: due.route });
   }
 }
 

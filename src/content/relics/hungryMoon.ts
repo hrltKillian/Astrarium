@@ -1,5 +1,6 @@
 import { defineRelic } from '@/sim/definitions';
 import { count } from '@/sim/owned';
+import { corePosition } from '@/sim/terrain';
 import { addHook } from '@/sim/triggers';
 
 /** Hungry Moon (GDD §8): every 25 Hollow slain, the Star Core mends by one point. */
@@ -16,8 +17,7 @@ export default defineRelic({
       handle: (current) => {
         if (count(current, ID) % KILLS_PER_MEND !== 0) return;
         current.coreHp = Math.min(current.setup.rules.coreHp, current.coreHp + 1);
-        const core = current.path.at(-1) ?? { x: 0, y: 0 };
-        current.fx.push({ type: 'relic', relic: ID, at: core });
+        current.fx.push({ type: 'relic', relic: ID, at: corePosition(current) });
       },
     });
   },

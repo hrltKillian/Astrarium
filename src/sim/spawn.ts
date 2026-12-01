@@ -1,6 +1,7 @@
 import { pointAlong } from '@/core/polyline';
 import { nextFloat } from '@/core/rng';
 import type { EnemyDef, TraitDef } from './definitions';
+import { routeAt } from './terrain';
 import type { Enemy, World } from './world';
 
 /**
@@ -14,6 +15,8 @@ export interface Arrival {
   affixes?: readonly string[];
   /** Sideways offset from the path, in tiles. */
   lateral?: number;
+  /** The route it walks (the main one by default). */
+  route?: number;
 }
 
 function traitsOf(world: World, def: EnemyDef, affixes: readonly string[]): TraitDef[] {
@@ -26,8 +29,9 @@ export function addEnemy(world: World, def: EnemyDef, arrival: Arrival | number 
     travelled = 0,
     affixes = [],
     lateral = 0,
+    route = 0,
   } = typeof arrival === 'number' ? { travelled: arrival } : arrival;
-  const { point } = pointAlong(world.path, travelled);
+  const { point } = pointAlong(routeAt(world, route).points, travelled);
   const traits = traitsOf(world, def, affixes);
   const enemy: Enemy = {
     id: world.nextId++,
@@ -45,6 +49,7 @@ export function addEnemy(world: World, def: EnemyDef, arrival: Arrival | number 
     hidden: false,
     immune: false,
     lateral,
+    route,
     reachedCore: false,
     alive: true,
   };

@@ -42,7 +42,7 @@ describe('relics', () => {
 
   it('Hollow Tooth pays for every leak', () => {
     const world = withRelic('hollow_tooth');
-    addEnemy(world, prowler, world.pathLength - 0.01);
+    addEnemy(world, prowler, world.routes[0].length - 0.01);
     const glimmer = world.glimmer;
     stepWorld(world);
     expect(world.glimmer - glimmer).toBe(10);

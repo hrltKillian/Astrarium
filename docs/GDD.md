@@ -490,6 +490,18 @@ Trois actes, plus un acte secret. Chaque acte a une **carte-constellation** (env
 
    Côté technique, les gabarits déclarent des _emplacements dormants_, et chaque influence active un emplacement compatible.
 
+   **Fait en P3** :
+   - Le gabarit (`content/sanctuaries.ts`) déclare ses emplacements dormants par influence : des cases, ou pour une brèche les coins de son chemin jusqu'au Cœur. `content/influences.ts` dit ce que fait chaque influence, en données (`TerrainEffect`).
+   - En arrivant sur une étoile, la run éveille un emplacement libre de son influence, tiré de la graine et de l'étoile (`run/sanctuary.ts`). Plus d'emplacement libre : rien ne se passe.
+   - Effets en place :
+     - Brèche secondaire : un second chemin ; les apparitions alternent entre les chemins.
+     - Ligne de ley : +20 % de dégâts pour les tours posées dessus.
+     - Autel de pierre : la tour posée dessus combat un rang plus haut (★3 au plus), et l'affiche.
+     - Nébuleuse : −15 % de portée pour les tours dedans, −20 % de vitesse pour les Creux qui la traversent.
+     - Faille d'encre : inconstructible ; une tour déjà posée là est hors service.
+     - Puits d'étoile : +3 Lueur par Creux mort dessus.
+   - La simulation lit le terrain case par case (`sim/terrain.ts`) ; le rendu le grave sur l'atlas (`render/combat/terrainView.ts`). Le présage de l'étoile décrit son influence.
+
 2. **Le chemin trace un sigil.** Chaque étoile porte le glyphe d'une des 4 **Maisons célestes** :
    - Couronne : puissance.
    - Serpent : contrôle.
@@ -512,6 +524,8 @@ Trois actes, plus un acte secret. Chaque acte a une **carte-constellation** (env
 
 - Le sanctuaire est vidé de ses tours. Le **Grimoire** (types de tours possédés, rangs, sorts, reliques) est conservé.
 - **Reflux :** une partie de la Lueur investie pendant l'acte (environ 50 %) devient la Lueur de départ de l'acte suivant.
+
+**Fait en P3** (`run/sanctuary.ts`) : pendant un acte, le sanctuaire garde ses tours (type, case, niveau, branche, Lueur dépensée) et sa Lueur d'un combat à l'autre. Chaque combat est reconstruit à partir de cet état, et son résultat y est réécrit. Les tours conservées ne sont jamais remboursées en totalité. À l'acte suivant : sanctuaire vide, nouveau gabarit, Lueur de départ de la Nuit + 50 % de la Lueur investie dans les tours restantes.
 
 ---
 
