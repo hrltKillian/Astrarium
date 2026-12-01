@@ -7,7 +7,11 @@ import { renderSound } from './synth';
  */
 export interface Voices {
   bake(): Promise<void>;
-  play(output: { context: AudioContext; sfx: AudioNode }, id: SfxId): void;
+  /** `pitch` multiplies the playback rate (2 is an octave up). */
+  play(
+    output: { context: AudioContext; sfx: AudioNode },
+    sound: { id: SfxId; pitch?: number },
+  ): void;
 }
 
 export function createVoices(): Voices {
@@ -26,14 +30,14 @@ export function createVoices(): Voices {
       const rendered = await Promise.all(ids.map((id) => renderSound(SOUNDS[id].spec)));
       buffers = new Map(ids.map((id, index) => [id, rendered[index] as AudioBuffer]));
     },
-    play({ context, sfx }, id) {
+    play({ context, sfx }, { id, pitch = 1 }) {
       const sound = SOUNDS[id];
       const buffer = buffers.get(id);
       if (context.state !== 'running' || !buffer) return;
       if (ringing[sound.category] >= VOICE_LIMITS[sound.category]) return;
       const source = context.createBufferSource();
       source.buffer = buffer;
-      source.playbackRate.value = 1 + (Math.random() * 2 - 1) * sound.variation;
+      source.playbackRate.value = pitch * (1 + (Math.random() * 2 - 1) * sound.variation);
       source.connect(sfx);
       ringing[sound.category] += 1;
       source.onended = () => {

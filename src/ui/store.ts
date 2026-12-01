@@ -203,6 +203,8 @@ export interface UiActions {
   /** Keeps one offer of the reliquary being unsealed. */
   chooseOffer: (index: number) => void;
   rerollReliquary: () => void;
+  /** A seal of the ritual breaks (counted from 1), or past the last, the reliquary opens. */
+  ritualStep: (step: number, seals: number) => void;
   /** Takes a choice of the star being visited. */
   chooseOption: (id: string) => void;
   leaveVisit: () => void;

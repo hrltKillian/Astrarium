@@ -2,13 +2,16 @@ import { distanceToCore } from '@/sim/systems/movement';
 import type { World } from '@/sim/world';
 
 /**
- * Intensity of the combat for the music (GDD §14.11), from 0 (calm) to 1 (on the brink):
- * the enemy pressure (how many, how close to the Star Core) and a jolt when it is hit,
+ * Intensity of the combat for the music (GDD §12, §14.11), from 0 (calm) to 1 (on the brink),
+ * on four levels: calm away from combat, rising between waves, the wave, the boss. The enemy
+ * pressure (how many, how close to the Star Core) and a jolt when it is hit add to the level,
  * smoothed so the music swells and settles instead of jumping.
  */
 const CALM = 0.05;
 const BETWEEN_WAVES = 0.1;
 const DURING_WAVE = 0.25;
+/** With a boss on the field, every layer plays, percussion included. */
+const BOSS = 0.7;
 /** Weighted enemies (one at the Star Core weighs 1) that bring the pressure to its maximum. */
 const FULL_PRESSURE = 12;
 const PRESSURE_SHARE = 0.65;
@@ -29,6 +32,7 @@ export function enemyPressure(world: World): number {
 
 function baseline(world: World): number {
   if (world.outcome !== 'playing') return CALM;
+  if (world.enemies.some((enemy) => enemy.alive && enemy.def.archetype === 'boss')) return BOSS;
   const fighting = world.waves.schedule.length > 0 || world.enemies.length > 0;
   return fighting ? DURING_WAVE : BETWEEN_WAVES;
 }

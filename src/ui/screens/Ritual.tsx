@@ -83,6 +83,9 @@ function OfferCard({ offer, starshards, onChoose }: OfferCardProps) {
 
 export function Ritual({ ritual, actions }: { ritual: RitualView; actions: UiActions }) {
   const [broken, breakAll] = useBrokenSeals(ritual);
+  useEffect(() => {
+    if (broken > 0) actions.ritualStep(broken, ritual.seals);
+  }, [broken, ritual.seals, actions]);
   const revealed = broken > ritual.seals;
   return (
     <div class={`interactive ${choices.overlay}`} onClick={revealed ? undefined : breakAll}>

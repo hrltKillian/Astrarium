@@ -288,7 +288,12 @@ export const SOUNDS = {
     variation: 0,
     spec: { voices: notes([392, 311], 0.15, 0.5) },
   },
-  seal: { category: 'ui', variation: 0, spec: { voices: bell(660, 0.2, 1) } },
+  seal: { category: 'ui', variation: 0, spec: { voices: bell(523, 0.2, 1) } },
+  reveal: {
+    category: 'ui',
+    variation: 0,
+    spec: { voices: [...bell(1047, 0.18, 1.4), ...notes([523, 784, 1047], 0.04, 1.2)] },
+  },
 } as const satisfies Readonly<Record<string, Sound>>;
 
 export type SfxId = keyof typeof SOUNDS;
