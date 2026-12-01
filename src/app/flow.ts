@@ -124,7 +124,11 @@ export function resumeNight(game: Game, run: RunState): void {
 function startCombat(game: Game, run: RunState, star: Star): void {
   clearScreen(game);
   const setup = combatFor(RUN_COMBAT, run, star);
-  game.combat = createCombatSession(setup, game.root);
+  game.combat = createCombatSession(setup, game.root, {
+    listen: (world) => {
+      game.audio.hear(world);
+    },
+  });
   enter(game, { screen: 'combat', run, star });
 }
 

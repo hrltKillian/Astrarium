@@ -1,45 +1,77 @@
+import type { World } from '@/sim/world';
+import { soundsOf } from './fxSounds';
 import type { GenerativeMusic } from './music/generativeMusic';
 import { actTheme } from './music/theme';
-import { SFX, type SfxId } from './sfx';
+import type { SfxId } from './sounds';
+import { createVoices } from './voices';
 
+/**
+ * The game's audio (GDD §12, §14.11): the sounds on one bus, baked when audio unlocks; the
+ * generative music on another, following the combat's intensity.
+ */
 export interface AudioService {
   /** Must be called from a user gesture: browsers keep audio suspended until then. */
   unlock(): void;
   playSfx(id: SfxId): void;
+  /** Plays the sounds of the tick that just ran. */
+  hear(world: World): void;
   /** Combat intensity in [0, 1]; the music follows it once loaded (GDD §14.11). */
   setMusicIntensity(intensity: number): void;
   musicIntensity(): number;
 }
 
+interface Mixer {
+  context: AudioContext;
+  sfx: GainNode;
+  music: GainNode;
+}
+
+const MUSIC_SHARE = 0.8;
+
+function createMixer(volume: number): Mixer {
+  const context = new AudioContext();
+  const master = context.createGain();
+  master.gain.value = volume;
+  master.connect(context.destination);
+  const sfx = context.createGain();
+  const music = context.createGain();
+  music.gain.value = MUSIC_SHARE;
+  sfx.connect(master);
+  music.connect(master);
+  return { context, sfx, music };
+}
+
 /** `musicSeed` names the act whose musical theme plays (one theme per act). */
 export function createAudioService(volume: number, musicSeed: string): AudioService {
-  let context: AudioContext | null = null;
-  let master: GainNode | null = null;
+  let mixer: Mixer | null = null;
   let music: GenerativeMusic | null = null;
+  const voices = createVoices();
   let intensity = 0;
 
-  const startMusic = async (audio: AudioContext, output: AudioNode): Promise<void> => {
+  const start = async ({ context, music: bus }: Mixer): Promise<void> => {
+    await voices.bake();
     const { createGenerativeMusic } = await import('./music/generativeMusic');
-    music = await createGenerativeMusic(audio, output, actTheme(musicSeed));
+    music = await createGenerativeMusic(context, bus, actTheme(musicSeed));
     music.setIntensity(intensity);
+  };
+
+  const playSfx = (id: SfxId): void => {
+    if (mixer) voices.play(mixer, id);
   };
 
   return {
     unlock() {
-      if (!context) {
-        context = new AudioContext();
-        master = context.createGain();
-        master.gain.value = volume;
-        master.connect(context.destination);
-        startMusic(context, master).catch((error: unknown) => {
-          console.warn('Music unavailable', error);
+      if (!mixer) {
+        mixer = createMixer(volume);
+        start(mixer).catch((error: unknown) => {
+          console.warn('Audio partly unavailable', error);
         });
       }
-      if (context.state === 'suspended') void context.resume();
+      if (mixer.context.state === 'suspended') void mixer.context.resume();
     },
-    playSfx(id) {
-      if (context?.state !== 'running' || !master) return;
-      SFX[id](context, master);
+    playSfx,
+    hear(world) {
+      for (const id of soundsOf(world)) playSfx(id);
     },
     setMusicIntensity(next) {
       intensity = next;
