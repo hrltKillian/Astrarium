@@ -163,7 +163,7 @@ Ce document vit dans le dépôt sous `docs/GDD.md`. C'est la référence de conc
 - **Rangs ★1 à ★3** par fusion des doublons tirés des reliquaires. Le rang s'applique au **type de tour pour toute la run**. ★2 améliore les statistiques ; ★3 débloque un passif unique, l'**Éveil**. Le rang se voit sur la tour :
   - ★1 : gravure argent ;
   - ★2 : gravure or, anneau d'or et étoiles de rang plus grandes ;
-  - ★3 : traits, rosace et étoiles **en vitrail**.
+  - ★3 : traits et étoiles **en vitrail**, et derrière la tour l'**emblème de son école en vitrail** (§11). L'emblème s'illumine à chaque tir et, au plus une fois toutes les quelques secondes, s'élève au-dessus de la tour puis redescend (réglages par défaut : `DEFAULT_HALO_MOTION` dans `render/towerHalo.ts`).
 - **Diversité encouragée :** chaque exemplaire supplémentaire d'un même type coûte 10 % de plus (valeur réglable).
 
 **Archétypes de tours (réutilisation, DRY).** Une tour n'est **jamais** une classe ni un fichier de logique dédié. C'est **un archétype de base, plus des données, plus des effets partagés**. Les 17 tours de la démo reposent sur 7 archétypes :
@@ -558,7 +558,7 @@ Tout est généré en code, sans aucun fichier image.
   - le rang :
     - ★1 : gravure argent ;
     - ★2 : gravure or, anneau d'or et étoiles de rang plus grandes, cernées avec un halo ;
-    - ★3 : traits gravés en vitrail (bandes de couleurs joyau à arêtes nettes), rosace et étoiles de rang **pleines en vitrail** ;
+    - ★3 : traits gravés en vitrail (bandes de couleurs joyau à arêtes nettes), étoiles de rang **pleines en vitrail**, et l'**emblème de l'école en vitrail** derrière la tour ;
     - les étoiles de rang, une par rang sur le socle, restent lisibles sans la couleur ;
   - une graine par instance (micro-variations).
 - **Une tour, ce sont deux couches :**
@@ -567,6 +567,21 @@ Tout est généré en code, sans aucun fichier image.
 
   Animer chaque tour image par image coûterait trop de mémoire. Le balancement des lanternes et les braises qui s'élèvent sont **reportés** (P5).
 
+- **Emblèmes d'école (rang ★3).**
+  - Chaque école a un emblème, découpé en vitrail derrière ses tours ★3 :
+
+    | École   | Emblème                                  |
+    | ------- | ---------------------------------------- |
+    | Brasier | flamme                                   |
+    | Givre   | flocon à six branches                    |
+    | Orage   | éclair                                   |
+    | Sang    | goutte                                   |
+    | Vide    | éclipse (anneau sombre bordé de lumière) |
+    | Aube    | soleil levant                            |
+
+  - L'emblème est une **mandorle** plus grande que le personnage : son contour reste visible autour de lui.
+  - Ses verres sont des **nuances de la couleur de l'école**, calculées à partir de cette seule couleur.
+  - Chaque emblème est dessiné avec la **première tour de son école** (la flamme existe déjà).
 - **Le vitrail, réservé aux moments sacrés :** rituel des reliquaires, objets divins, introductions des boss, rosace du hub, transitions entre actes.
 - **Palette** (jetons nommés) :
   - Nuit indigo, Vélin sombre, Or gravé, Argent, Encre (pour les Creux).
@@ -685,11 +700,12 @@ src/
   meta/         # (P8) profile, talents, unlocks, storyFlags, codex, circles, daily
   content/      # (P1+) towers/ enemies/ spells/ relics/ statuses/ reactions/ characters/ events/ waves/ sigils/ dialogues/ registry.ts
   render/       # createRenderer, layout (1920×1080, cases de 64 px, HUD, placement au sol), atlasBackground, constellationPath,
-                # towerView (corps + lumières), creatureView (Creux animés), effects (halo, flammes), flicker,
+                # towerView (corps + lumières), towerHalo (halo de rang animé), creatureView (Creux animés),
+                # effects (halo, flammes), flicker,
                 # placeholderSigil (temporaire, remplacé en P1) ; plus tard : layers, shaders/, filters/
     art/        # artKit (gravure, hachures, shadeVolume, halo, étoiles), visual, bake, textureCache,
                 # towerFrame (socle, lumières), towerRank (métal, halo, étoiles de rang), inkCreature,
-                # motifs, stainedGlass, noise, geometry
+                # motifs, stainedGlass, emblems, voronoi, noise, geometry
       recipes/  # towers/ (penitentLantern, penitentLanternHead, penitentLanternShape), enemies/ (prowler), fx
   ui/           # Preact : App, hud/, store (signals), applyCssTokens, styles/ ; plus tard : screens/, components/, tooltips/
   audio/        # audioService, sfx (recettes) ; plus tard : music/ (moteur génératif), AudioDirector
@@ -829,9 +845,15 @@ Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
 
      Il expose le **point de tir** (première lumière).
 
-   - **Axes de variation :** le niveau ajoute de la densité et des ornements ; la branche change de motif ; le rang passe de l'argent à l'or, puis aux traits, à la rosace et aux étoiles en vitrail.
+   - **Axes de variation :** le niveau ajoute de la densité et des ornements ; la branche change de motif ; le rang passe de l'argent à l'or, puis aux traits, aux étoiles et à l'emblème d'école en vitrail.
    - **Créatures animées :** `INK_FRAME_COUNT` images cuites par graine, assemblées par `render/creatureView.ts` (miroir gauche/droite, hauteur d'impact fournie par la recette) (contour qui bouillonne en boucle parfaite grâce au bruit périodique de `noise.ts`).
-6. **Vitrail :** rosace en pavage polaire (anneaux de cellules couleur joyau, plombs épais, contre-jour), étoiles de vitrail à facettes, traits en bandes joyau à arêtes nettes (`stainedGlassPaint`). Sans dépendance ; un pavage de Voronoï ne sera ajouté que si un vitrail en silhouette le demande (KISS).
+6. **Vitrail :**
+   - **emblèmes d'école** : silhouette (`art/emblems.ts`) découpée en pièces irrégulières par un pavage de Voronoï maison (`art/voronoi.ts`, testé, sans dépendance), verres en nuances de l'école (`mixColor`), plombs, filet d'or et contre-jour ;
+   - étoiles de vitrail à facettes ;
+   - traits en bandes joyau à arêtes nettes (`stainedGlassPaint`).
+
+   Le **halo** (anneau ★2, emblème ★3) est cuit à part du corps (`towerHalo`) et animé par `render/towerHalo.ts`.
+
 7. **API à vérifier dans la doc v8 avant de s'appuyer dessus :** upload d'un `ImageBitmap`, `cacheAsTexture`, gradient radial de `FillGradient`, version minimale du nouveau `ParticleContainer`, et noms exacts des options de pixi-filters.
 
 ### 14.11 Audio
@@ -1018,6 +1040,7 @@ Ces points ne bloquent pas le démarrage :
 - La liste détaillée des Cercles.
 - Les fonctionnalités Steam.
 - Les effets d'Éveil (rang ★3) de chaque tour et de son projectile.
+- Les emblèmes en vitrail des cinq autres écoles (flocon, éclair, goutte, éclipse, soleil levant), avec la première tour de chacune.
 - Le projectile de chaque stade pour les 14 autres tours de la démo (sur le modèle du §4.9).
 - Des vues de face et de dos pour les Creux : écartées pour l'instant (dessin doublé), à reconsidérer si le miroir gauche/droite ne suffit pas.
 
@@ -1031,9 +1054,9 @@ Ces points ne bloquent pas le démarrage :
 | TypeScript              | « TS strict » (dernière version)      | TS 6.0.x, TS 7 bloqué dans Dependabot                                                                                                                                                                                                                                                                                                                       | typescript-eslint ne supporte pas TS 7                           |
 | Preact + Vite           | `@preact/preset-vite`                 | JSX natif via `jsxImportSource`                                                                                                                                                                                                                                                                                                                             | Pas de Babel ni de dépendance de plus (KISS)                     |
 | Cuisson des textures    | Web Worker + atlas `ImageBitmap`      | `OffscreenCanvas` sur le thread principal, `CanvasSource`, cache `bakeCached`                                                                                                                                                                                                                                                                               | Suffisant pour l'instant ; même code portable en Worker (KISS)   |
-| Vitrail                 | Voronoï avec d3-delaunay              | Rosace polaire, étoiles à facettes, traits en bandes joyau                                                                                                                                                                                                                                                                                                  | Sans dépendance (KISS)                                           |
+| Vitrail                 | Voronoï avec d3-delaunay              | Voronoï maison découpé selon l'emblème de l'école, étoiles à facettes, traits en bandes joyau                                                                                                                                                                                                                                                               | Sans dépendance (KISS) ; la forme dit l'école                    |
 | Recettes visuelles      | `parts` animables par pièce           | Corps cuit + `TowerLight` animées (`TowerView`)                                                                                                                                                                                                                                                                                                             | Animation sans multiplier les textures                           |
-| Rangs                   | ★3 : halo de vitrail                  | ★2 : or, anneau, étoiles plus grandes ; ★3 : traits, rosace et étoiles pleines en vitrail ; frise du socle retirée                                                                                                                                                                                                                                          | Retours de direction artistique                                  |
+| Rangs                   | ★3 : halo de vitrail                  | ★2 : or, anneau, étoiles plus grandes ; ★3 : traits et étoiles pleines en vitrail, emblème d'école en vitrail (mandorle) qui s'illumine au tir et s'élève périodiquement ; frise du socle retirée                                                                                                                                                           | Retours de direction artistique                                  |
 | Creux                   | Bords effilochés                      | Corps d'encre simple et yeux ; plus de pattes, piques, fumées ni gueule ; échelle 1×                                                                                                                                                                                                                                                                        | Illisible à la taille du jeu                                     |
 | Effacement de la carte  | `RenderTexture` d'encre               | Tache sous chaque Creux, plus une traînée cumulative en tampons (réglages dans `inkTrail.ts`)                                                                                                                                                                                                                                                               | Validé visuellement ; RenderTexture seulement si la perf l'exige |
 | Chemin                  | Non spécifié (bande dans l'aperçu v1) | Ligne de constellation seule                                                                                                                                                                                                                                                                                                                                | Laisse voir l'effacement par les Creux                           |

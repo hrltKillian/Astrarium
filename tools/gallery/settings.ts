@@ -1,4 +1,5 @@
 import type { Application } from 'pixi.js';
+import { DEFAULT_HALO_MOTION, type HaloMotion } from '@/render/towerHalo';
 
 /** Dev-only gallery: "inGame" shows the art at real size in a mock sanctuary, "atelier" shows every state. */
 export type ViewId = 'inGame' | 'atelier';
@@ -16,6 +17,10 @@ export interface GallerySettings {
   enemyScale: number;
   /** Enemy speed in tiles per second. */
   enemySpeed: number;
+  /** Minimum delay between two rises of a rank-3 emblem, in seconds. */
+  haloRiseEverySec: number;
+  /** Rise height of a rank-3 emblem, in logical pixels. */
+  haloRiseHeight: number;
   zoom: number;
   background: boolean;
 }
@@ -35,6 +40,8 @@ export function readSettings(search: string): GallerySettings {
     towerScale: 1,
     enemyScale: 1,
     enemySpeed: 1.2,
+    haloRiseEverySec: DEFAULT_HALO_MOTION.riseEveryMs / 1000,
+    haloRiseHeight: DEFAULT_HALO_MOTION.riseHeight,
     zoom: Number(params.get('zoom')) || 1.5,
     background: true,
   };
@@ -45,3 +52,7 @@ export interface GalleryView {
 }
 
 export type MountView = (app: Application, settings: GallerySettings) => GalleryView;
+
+export function haloMotion(settings: GallerySettings): HaloMotion {
+  return { riseEveryMs: settings.haloRiseEverySec * 1000, riseHeight: settings.haloRiseHeight };
+}

@@ -18,7 +18,7 @@ import {
 import { createTowerView } from '@/render/towerView';
 import type { Point } from '@/core/vec2';
 import { createInkTrail } from './inkTrail';
-import type { GallerySettings, GalleryView, MountView } from './settings';
+import { haloMotion, type GallerySettings, type GalleryView, type MountView } from './settings';
 import { createSkirmish, RANGE, type Shooter } from './skirmish';
 import { createWalk, spawnWalkers } from './walkers';
 
@@ -110,7 +110,7 @@ function drawHud(): Container {
 function placeTowers(layer: Container, settings: GallerySettings): Shooter[] {
   return TOWERS.map((placement, index) => {
     const look = { stage: placement.stage, rank: placement.rank, seed: settings.seed };
-    const tower = createTowerView(penitentLantern, look);
+    const tower = createTowerView(penitentLantern, look, haloMotion(settings));
     const tile = tileCenter(...placement.tile);
     standAt(tower.view, { x: tile.x, y: tile.y + TOWER_FOOT });
     tower.view.scale.set(settings.towerScale);

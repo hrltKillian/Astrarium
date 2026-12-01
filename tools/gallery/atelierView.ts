@@ -6,13 +6,14 @@ import { RANKS, TOWER_STAGES } from '@/render/art/towerFrame';
 import { drawAtlas } from '@/render/atlasBackground';
 import { createCreatureView } from '@/render/creatureView';
 import { createTowerView, type TowerView } from '@/render/towerView';
-import type { GallerySettings, GalleryView, MountView } from './settings';
+import { haloMotion, type GallerySettings, type GalleryView, type MountView } from './settings';
 
 /** Atelier: every state of the spike tower, then animated creatures, zoomable. */
 const MARGIN = 48;
 const CELL = { width: 112, height: 150 };
 const HEADER = 24;
 const ENEMY_SPACING = 120;
+const PREVIEW_SHOT_MS = 1500;
 
 function label(text: string, position: { x: number; y: number }): Text {
   const view = new Text({
@@ -24,7 +25,7 @@ function label(text: string, position: { x: number; y: number }): Text {
   return view;
 }
 
-function buildTowerGrid(seed: number, towers: TowerView[]): Container {
+function buildTowerGrid(settings: GallerySettings, towers: TowerView[]): Container {
   const grid = new Container();
   TOWER_STAGES.forEach((stage, column) => {
     grid.addChild(label(stage, { x: (column + 0.5) * CELL.width, y: 0 }));
@@ -32,7 +33,8 @@ function buildTowerGrid(seed: number, towers: TowerView[]): Container {
   RANKS.forEach((rank, row) => {
     grid.addChild(label(`★${rank}`, { x: -16, y: HEADER + row * CELL.height + 60 }));
     TOWER_STAGES.forEach((stage, column) => {
-      const tower = createTowerView(penitentLantern, { stage, rank, seed });
+      const look = { stage, rank, seed: settings.seed };
+      const tower = createTowerView(penitentLantern, look, haloMotion(settings));
       tower.view.position.set((column + 0.5) * CELL.width, HEADER + row * CELL.height + 128);
       grid.addChild(tower.view);
       towers.push(tower);
@@ -56,7 +58,7 @@ function buildEnemyRow(settings: GallerySettings): Container {
 export const mountAtelier: MountView = (app, settings): GalleryView => {
   const content = new Container();
   const towers: TowerView[] = [];
-  const grid = buildTowerGrid(settings.seed, towers);
+  const grid = buildTowerGrid(settings, towers);
   const enemies = buildEnemyRow(settings);
   enemies.position.set(0, grid.height + 24);
   content.addChild(grid, enemies);
@@ -71,8 +73,16 @@ export const mountAtelier: MountView = (app, settings): GalleryView => {
   else background.rect(0, 0, size.width, size.height).fill(PALETTE.night);
   app.renderer.resize(size.width, size.height);
   app.stage.addChild(background, content);
+  let sinceShot = 0;
   const tick = (ticker: Ticker): void => {
-    for (const tower of towers) tower.update(ticker.lastTime);
+    // Towers do not fight here: they "fire" on a beat to preview the firing flash and halo.
+    sinceShot += ticker.deltaMS;
+    const fire = sinceShot >= PREVIEW_SHOT_MS;
+    if (fire) sinceShot = 0;
+    for (const tower of towers) {
+      if (fire) tower.fire();
+      tower.update(ticker.lastTime);
+    }
   };
   if (settings.animate) app.ticker.add(tick);
   return {

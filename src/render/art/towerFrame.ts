@@ -1,7 +1,14 @@
 import { PALETTE, toCssHex, type SchoolId } from '@/core/tokens';
 import { engrave, ellipsePath, fillPath, rectPath, shadeVolume } from './artKit';
 import type { Point } from '@/core/vec2';
-import { createMetal, drawRankHalo, drawRankStars, type Metal } from './towerRank';
+import {
+  createMetal,
+  drawRankHalo,
+  drawRankStars,
+  type HaloLayout,
+  type Metal,
+  type RankDecor,
+} from './towerRank';
 import { defineVisual, type Ctx2D, type VisualFrame, type VisualRecipe } from './visual';
 
 /**
@@ -24,8 +31,10 @@ export const TOWER_FRAME: VisualFrame = { width: 96, height: 128, anchorX: 48, a
 export const PLINTH_TOP = 104;
 
 const PLINTH_X = TOWER_FRAME.anchorX;
-const HALO_CENTER: Point = { x: PLINTH_X, y: 56 };
-const HALO_RADIUS = 36;
+const HALO_LAYOUT: HaloLayout = {
+  ring: { center: { x: PLINTH_X, y: 56 }, radius: 36 },
+  emblem: { x: 8, y: 2, width: 80, height: 102 },
+};
 const TIER_BY_STAGE: Readonly<Record<TowerStage, number>> = {
   level1: 1,
   level2: 2,
@@ -147,7 +156,6 @@ export function defineTowerVisual(art: TowerArt): TowerVisual {
       const decor = { rank: look.rank, school: art.school, seed: look.seed };
       const metal = createMetal(ctx, decor, TOWER_FRAME);
       const tier = ornamentTier(look.stage);
-      drawRankHalo(ctx, decor, { center: HALO_CENTER, radius: HALO_RADIUS });
       drawPlinth(ctx, tier, metal);
       art.paintBody(ctx, look, metal);
       drawRankStars(ctx, decor, rankStarRow(tier));
@@ -155,3 +163,15 @@ export function defineTowerVisual(art: TowerArt): TowerVisual {
   });
   return { ...recipe, school: art.school, lights: art.lights };
 }
+
+/**
+ * The rank halo (gold ring, school emblem) is baked apart from the body, with the same frame,
+ * so it can be drawn behind the body and animated (GDD §4.4).
+ */
+export const towerHalo = defineVisual<RankDecor>({
+  id: 'tower/halo',
+  frame: TOWER_FRAME,
+  draw(ctx, decor) {
+    drawRankHalo(ctx, decor, HALO_LAYOUT);
+  },
+});

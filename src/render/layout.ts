@@ -1,5 +1,5 @@
 import type { Container } from 'pixi.js';
-import type { Point } from '@/core/vec2';
+import type { Point, Rect } from '@/core/vec2';
 
 /**
  * Screen layout at the reference resolution (GDD §13, §14.4). Everything is placed in these
@@ -12,13 +12,6 @@ export const LOGICAL_HEIGHT = 1080;
 export const GRID_COLUMNS = 24;
 export const GRID_ROWS = 14;
 export const TILE_SIZE = 64;
-
-export interface Rect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
 
 /** The map leaves room for the HUD: top bar, bottom build bar and right spell panel. */
 export const MAP_AREA: Rect = {

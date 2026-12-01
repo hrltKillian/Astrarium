@@ -45,6 +45,16 @@ const TOKEN_GROUPS: Readonly<Record<string, ColorGroup>> = {
   rarity: RARITY_COLORS,
 };
 
+/** Linear mix of two 0xRRGGBB colours: `amount` 0 gives `from`, 1 gives `to`. */
+export function mixColor(from: number, to: number, amount: number): number {
+  const channel = (shift: number): number => {
+    const start = (from >> shift) & 0xff;
+    const end = (to >> shift) & 0xff;
+    return Math.round(start + (end - start) * amount) << shift;
+  };
+  return channel(16) | channel(8) | channel(0);
+}
+
 /** Converts a 0xRRGGBB number to a CSS hex string, with an optional alpha in [0, 1]. */
 export function toCssHex(color: number, alpha = 1): string {
   const rgb = `#${color.toString(16).padStart(6, '0')}`;

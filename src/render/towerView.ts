@@ -7,6 +7,7 @@ import { bakeCached } from './art/textureCache';
 import type { TowerLight, TowerLook, TowerVisual } from './art/towerFrame';
 import { createGlow, flameTextures } from './effects';
 import { flicker } from './flicker';
+import { createTowerHalo, DEFAULT_HALO_MOTION, type HaloMotion } from './towerHalo';
 
 /**
  * A tower on screen: its baked body plus animated lights (crackling flames, flickering glow,
@@ -67,8 +68,14 @@ function addLight(view: Container, light: TowerLight, context: LightContext): Li
   return { glow, baseScale: glow.scale.x, phase: center.x + center.y };
 }
 
-export function createTowerView(visual: TowerVisual, look: TowerLook): TowerView {
+export function createTowerView(
+  visual: TowerVisual,
+  look: TowerLook,
+  haloMotion: HaloMotion = DEFAULT_HALO_MOTION,
+): TowerView {
   const view = new Container();
+  const halo = createTowerHalo(look, visual.school, haloMotion);
+  view.addChild(halo.view);
   const body = new Sprite(bakeCached(visual, look));
   anchorToFrame(body, visual);
   view.addChild(body);
@@ -86,6 +93,7 @@ export function createTowerView(visual: TowerVisual, look: TowerLook): TowerView
     muzzle: first ? relative(first.center, context.origin) : { x: 0, y: -visual.frame.anchorY / 2 },
     update(timeMs) {
       now = timeMs;
+      halo.update(timeMs);
       const flash = Math.max(0, (flashUntil - timeMs) / FLASH_MS);
       for (const rig of rigs) {
         const intensity = flicker(timeMs, rig.phase + look.seed);
@@ -95,6 +103,7 @@ export function createTowerView(visual: TowerVisual, look: TowerLook): TowerView
     },
     fire() {
       flashUntil = now + FLASH_MS;
+      halo.pulse();
     },
   };
 }
