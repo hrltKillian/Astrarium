@@ -10,7 +10,7 @@ import type { Walker } from './walkers';
  */
 const STAMP_EVERY_MS = 120;
 const HEAL_MS = 4000;
-const STAMP_ALPHA = 0.12;
+const STAMP_ALPHA = 0.18;
 
 export function createInkTrail(
   layer: Container,
