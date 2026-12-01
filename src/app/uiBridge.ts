@@ -8,6 +8,7 @@ import { sellValue, upgradeCost, upgradeRefusal } from '@/sim/towerProgress';
 import type { World } from '@/sim/world';
 import { summarizeActions, summarizeTower } from '@/sim/summary';
 import { previewTower } from '@/sim/towerStats';
+import type { Spoils } from '@/run/rewards';
 import type { RunState } from '@/run/runState';
 import {
   combatView,
@@ -125,6 +126,10 @@ export function publishRun(run: RunState): void {
   runView.corruption.value = run.corruption;
   runView.act.value = run.act + 1;
   runView.outcome.value = run.outcome;
+}
+
+export function publishSpoils(spoils: Spoils | null): void {
+  runView.spoils.value = spoils;
 }
 
 export function publishOmen(omen: OmenView | null): void {

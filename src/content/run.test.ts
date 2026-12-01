@@ -21,4 +21,11 @@ describe('run content', () => {
       for (const family of act.families) expect(ACT1_COMBAT.enemies[family], family).toBeDefined();
     }
   });
+
+  it('gives each act a boss and affixes that exist', () => {
+    for (const act of RUN_SETUP.acts) {
+      expect(ACT1_COMBAT.enemies[act.boss], act.boss).toBeDefined();
+      for (const affix of act.affixes) expect(ACT1_COMBAT.affixes[affix], affix).toBeDefined();
+    }
+  });
 });

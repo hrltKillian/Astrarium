@@ -2,6 +2,7 @@ import { signal } from '@preact/signals';
 import type { GameSpeed } from '@/core/fixedLoop';
 import type { SchoolId } from '@/core/tokens';
 import type { House, NodeKind } from '@/run/definitions';
+import type { Spoils } from '@/run/rewards';
 import type { ActionsSummary, TowerSummary } from '@/sim/summary';
 import type { MessageKey } from '@/i18n/i18n';
 
@@ -107,6 +108,8 @@ export const runView = {
   act: signal(1),
   outcome: signal<'playing' | 'victory' | 'defeat'>('playing'),
   omen: signal<OmenView | null>(null),
+  /** What the last won star gave, shown on the map until the next star. */
+  spoils: signal<Spoils | null>(null),
 };
 
 /** What the UI may ask of the game; the app layer implements it (GDD §14.8). */

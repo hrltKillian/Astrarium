@@ -450,6 +450,15 @@ Un **élite** est un ennemi normal auquel on ajoute des affixes : il n'existe pa
 > - `run/constellation.ts` génère la carte d'un acte à partir de la graine de la run (flux `map:<acte>`). La première rangée ne contient que des combats, l'avant-dernière des étoiles de repos (Autel ou Colporteur), la dernière l'Étoile-mère seule.
 > - Les liens d'une rangée à la suivante ne se croisent jamais. Toute étoile est atteignable, et toute étoile mène au boss (vérifié sur 40 graines).
 > - Chaque étoile porte un glyphe de Maison, une influence et ses familles d'ennemis (présages).
+> - `run/waves.ts` génère les vagues de chaque étoile (graine de la run et identifiant de l'étoile, pour qu'un rechargement voie les mêmes). Chaque vague dépense un budget de menace qui monte avec la vague et la rangée ; un ennemi coûte sa récompense (`pace` de l'acte).
+>   - Un combat compte 5 à 7 vagues.
+>   - Une élite en compte 6 à 8, la dernière avec un groupe d'élites (un ou deux affixes de l'acte).
+>   - Le boss compte 8 vagues, l'Étoile-mère dans la dernière : un Berger d'Encre provisoire (archétype Boss) appelle des troupeaux, puis des essaims, puis accélère et se soigne.
+> - `run/rewards.ts` paie une étoile gagnée (valeurs dans `content/run.ts`, §9) :
+>   - combat : 15 à 25 Éclats et parfois un reliquaire commun ;
+>   - élite : 40 Éclats, +10 de Corruption et un reliquaire rare ;
+>   - boss : 100 Éclats et un reliquaire légendaire.
+>     La carte montre le butin du dernier combat.
 
 Trois actes, plus un acte secret. Chaque acte a une **carte-constellation** (environ 15 étoiles sur 7 rangées) et un **sanctuaire**, choisi au hasard parmi les gabarits de l'acte. Une traversée compte 6 à 8 étoiles.
 
@@ -822,7 +831,8 @@ src/
     traits/     # traits d'ennemis combinables, affixes compris : invisible, phase, split, aura, saboteur, dispel, carrier, spawner, openBreach, inkErase, regen…
     effects/    # stats+modifiers, statuses, reactions, damagePipeline, triggerBus, derived (résonances, liens, auras)
     spatial/    # UniformGrid (le chemin, lui, utilise core/polyline)
-  run/          # PUR (P3) : definitions (actes, Grimoire), constellation (génération de la carte), runState (Nuit, déplacements) ;
+  run/          # PUR (P3) : definitions (actes, Grimoire, récompenses), constellation (génération de la carte), runState (Nuit,
+                # déplacements), combatSetup (combat d'une étoile), waves (vagues d'une étoile), rewards (butin) ;
                 # à venir : nodes, sanctuary, terrainMods, sigils, corruption, reliquaries+pity, merchant, prophecy
   meta/         # (P8) profile, talents, unlocks, storyFlags, codex, circles, daily
   content/      # PUR, données seules : towers/, enemies/ et relics/ (un fichier chacun, inscrit tout seul via registry.ts), affixes,

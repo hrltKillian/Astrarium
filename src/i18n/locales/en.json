@@ -183,5 +183,14 @@
   "enemy.ink_crow.name": "Ink Crow",
   "enemy.ink_swarm.name": "Ink Swarm",
   "enemy.splitter.name": "Splitter",
-  "game.title": "Astrarium"
+  "game.title": "Astrarium",
+  "enemy.ink_shepherd.name": "Ink Shepherd",
+  "map.spoils": "Spoils: {starshards} Starshards",
+  "map.spoilsCorruption": "Corruption +{corruption}",
+  "map.spoilsReliquary": "A {rarity} reliquary",
+  "rarity.common.name": "common",
+  "rarity.rare.name": "rare",
+  "rarity.epic.name": "epic",
+  "rarity.legendary.name": "legendary",
+  "rarity.divine.name": "divine"
 }

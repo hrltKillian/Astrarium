@@ -33,6 +33,26 @@ export interface ActDef {
   readonly influences: readonly string[];
   /** Enemy families a combat may bring, shown as omens (GDD §5.2). */
   readonly families: readonly string[];
+  /** The Mother Star's enemy, met in the last wave of the boss combat. */
+  readonly boss: string;
+  /** Affixes drawn for the elites of the red stars (GDD §4.8). */
+  readonly affixes: readonly string[];
+  /** How hard the waves grow (GDD §4.3), in threat: enemies cost their reward. */
+  readonly pace: { readonly firstWave: number; readonly perWave: number; readonly perRow: number };
+}
+
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'divine';
+
+/** What the stars give (GDD §5.1, §6, §9). */
+export interface Rewards {
+  /** Starshards of a combat star: at least, at most. */
+  readonly combat: readonly [number, number];
+  readonly elite: number;
+  readonly boss: number;
+  /** Corruption a red star adds. */
+  readonly eliteCorruption: number;
+  /** Chance that a combat star also gives a common reliquary; elites and bosses always do. */
+  readonly combatReliquary: number;
 }
 
 /** What the player owns during a run (GDD §2.4): tower types and their ranks, spells, relics. */
@@ -47,6 +67,7 @@ export interface RunSetup {
   /** The Grimoire a Night starts with (the Astromancer's, GDD §7). */
   readonly grimoire: Grimoire;
   readonly coreHp: number;
+  readonly rewards: Rewards;
 }
 
 export function defineAct(def: ActDef): ActDef {

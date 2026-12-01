@@ -16,4 +16,7 @@ export default defineAct({
   restKinds: ['altar', 'merchant'],
   influences: ['secondary_breach', 'ley_line', 'stone_altar', 'nebula', 'ink_rift', 'star_well'],
   families: ['prowler', 'colossus', 'ink_crow', 'ink_swarm', 'splitter'],
+  boss: 'ink_shepherd',
+  affixes: ['armored', 'hasty', 'regenerating', 'ghostly', 'explosive', 'enraged'],
+  pace: { firstWave: 24, perWave: 12, perRow: 10 },
 });
