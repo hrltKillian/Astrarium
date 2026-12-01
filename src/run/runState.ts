@@ -1,6 +1,7 @@
 import { forkRng, type Rng } from '@/core/rng';
 import { generateConstellation, starById, type Constellation, type Star } from './constellation';
-import type { Grimoire, Rarity, RunSetup } from './definitions';
+import type { Grimoire, RunSetup } from './definitions';
+import type { Reliquary } from './reliquaries';
 
 /**
  * A Night (GDD §3, §5): the state of a run, plain data a save can hold. The player crosses
@@ -22,8 +23,8 @@ export interface RunState {
   grimoire: Grimoire;
   /** Reliquaries opened since the last Epic or better (GDD §6: pity). */
   pity: number;
-  /** Reliquaries won and not opened yet (GDD §6). */
-  reliquaries: Rarity[];
+  /** Reliquaries won and not opened yet, their contents drawn when won (GDD §6). */
+  reliquaries: Reliquary[];
   /** The run's random streams, one per concern, so loot never shifts the shop (GDD §14.7). */
   streams: { loot: Rng; shop: Rng; events: Rng };
   outcome: 'playing' | 'victory' | 'defeat';

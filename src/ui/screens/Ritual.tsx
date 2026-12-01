@@ -1,0 +1,112 @@
+import { useEffect, useState } from 'preact/hooks';
+import { contentKey, descriptionKey, nameKey, t } from '@/i18n/i18n';
+import { RARITIES } from '@/run/reliquaries';
+import hud from '../hud/hud.module.css';
+import { RichText } from '../hud/RichText';
+import type { RitualView, UiActions } from '../store';
+import styles from './ritual.module.css';
+
+/**
+ * The unsealing ritual, v1 (GDD §6): the reliquary floats, its seals break one by one and its
+ * glass climbs from rarity to rarity up to its own, then a flash shows the offers. A click
+ * breaks every seal at once.
+ */
+const SEAL_MS = 650;
+
+function useBrokenSeals(ritual: RitualView): [number, () => void] {
+  const [broken, setBroken] = useState(0);
+  useEffect(() => {
+    setBroken(0);
+    const timer = setInterval(() => {
+      setBroken((count) => Math.min(ritual.seals + 1, count + 1));
+    }, SEAL_MS);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [ritual]);
+  return [
+    broken,
+    () => {
+      setBroken(ritual.seals + 1);
+    },
+  ];
+}
+
+function Shrine({ ritual, broken }: { ritual: RitualView; broken: number }) {
+  const reached = RARITIES[Math.max(0, Math.min(broken, ritual.seals) - 1)] ?? 'common';
+  return (
+    <div class={styles.shrine} style={{ color: `var(--rarity-${reached})` }}>
+      <svg viewBox="-60 -80 120 160" class={styles.glass} aria-hidden="true">
+        <path d="M0 -70 L40 -30 L40 50 L-40 50 L-40 -30 Z" />
+        <path d="M0 -70 L0 50 M-40 -30 L40 50 M40 -30 L-40 50" class={styles.lead} />
+      </svg>
+      <div class={styles.seals}>
+        {Array.from({ length: ritual.seals }, (_, index) => (
+          <span key={index} class={styles.seal} data-broken={index < broken} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface OfferCardProps {
+  offer: RitualView['offers'][number];
+  starshards: number;
+  onChoose: () => void;
+}
+
+function OfferCard({ offer, starshards, onChoose }: OfferCardProps) {
+  const note =
+    offer.outcome === 'new'
+      ? t('ritual.new')
+      : offer.outcome === 'rankUp'
+        ? t('ritual.rankUp', { rank: offer.rank })
+        : t('ritual.duplicate', { starshards });
+  return (
+    <button
+      type="button"
+      class={`interactive ${hud.panel} ${styles.card}`}
+      style={{ borderColor: `var(--rarity-${offer.rarity})` }}
+      onClick={onChoose}
+    >
+      <span class={styles.kind}>{t(contentKey(`ritual.kind.${offer.kind}`))}</span>
+      <span class={styles.cardTitle}>{t(nameKey(offer.kind, offer.id))}</span>
+      <span style={{ color: `var(--rarity-${offer.rarity})` }}>
+        {t(contentKey(`rarity.${offer.rarity}.name`))}
+      </span>
+      <RichText text={t(descriptionKey(offer.kind, offer.id))} />
+      <span class={hud.gold}>{note}</span>
+    </button>
+  );
+}
+
+export function Ritual({ ritual, actions }: { ritual: RitualView; actions: UiActions }) {
+  const [broken, breakAll] = useBrokenSeals(ritual);
+  const revealed = broken > ritual.seals;
+  return (
+    <div class={`interactive ${styles.overlay}`} onClick={revealed ? undefined : breakAll}>
+      {revealed ? (
+        <>
+          <span class={styles.hint}>{t('ritual.choose')}</span>
+          <div class={styles.cards}>
+            {ritual.offers.map((offer, index) => (
+              <OfferCard
+                key={offer.id}
+                offer={offer}
+                starshards={ritual.duplicateStarshards}
+                onChoose={() => {
+                  actions.chooseOffer(index);
+                }}
+              />
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <Shrine ritual={ritual} broken={broken} />
+          <span class={styles.hint}>{t('ritual.skip')}</span>
+        </>
+      )}
+    </div>
+  );
+}

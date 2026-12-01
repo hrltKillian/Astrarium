@@ -31,7 +31,7 @@ export function App({ actions }: { actions: UiActions }) {
     case 'title':
       return <TitleScreen actions={actions} />;
     case 'map':
-      return <MapScreen />;
+      return <MapScreen actions={actions} />;
     case 'combat':
       return <CombatHud actions={actions} />;
     case 'end':

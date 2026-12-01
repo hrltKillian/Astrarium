@@ -1,6 +1,7 @@
 import { nextFloat } from '@/core/rng';
 import type { Star } from './constellation';
 import type { Rarity } from './definitions';
+import { grantReliquary } from './reliquaries';
 import type { RunState } from './runState';
 
 /**
@@ -34,5 +35,5 @@ export function spoilsOf(run: RunState, star: Star): Spoils {
 export function claim(run: RunState, spoils: Spoils): void {
   run.starshards += spoils.starshards;
   run.corruption = Math.min(100, run.corruption + spoils.corruption);
-  if (spoils.reliquary) run.reliquaries.push(spoils.reliquary);
+  if (spoils.reliquary) grantReliquary(run, spoils.reliquary);
 }

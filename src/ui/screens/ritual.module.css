@@ -1,0 +1,102 @@
+/* The unsealing ritual (GDD §6, §11: stained glass for sacred moments). */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2em;
+  background: color-mix(in srgb, var(--palette-night-deep) 82%, transparent);
+}
+
+.shrine {
+  display: grid;
+  justify-items: center;
+  gap: 1.5em;
+  animation: float 2.4s ease-in-out infinite;
+  transition: color 300ms;
+}
+
+.glass {
+  width: 9em;
+  fill: currentColor;
+  fill-opacity: 0.35;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 1.2em currentColor);
+}
+
+.lead {
+  fill: none;
+  stroke: var(--palette-night-deep);
+  stroke-width: 2;
+}
+
+.seals {
+  display: flex;
+  gap: 0.8em;
+}
+
+.seal {
+  width: 1.2em;
+  height: 1.2em;
+  border: 2px solid var(--palette-gold);
+  border-radius: 50%;
+  transition:
+    opacity 300ms,
+    transform 300ms;
+}
+
+.seal[data-broken='true'] {
+  opacity: 0.15;
+  transform: scale(1.6) rotate(45deg);
+}
+
+.cards {
+  display: flex;
+  gap: 1.5em;
+  animation: flash 500ms ease-out;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: 0.6em;
+  width: 16em;
+  min-height: 15em;
+  padding: 1.2em;
+  text-align: left;
+  font: inherit;
+  color: var(--palette-silver);
+  border-width: 2px;
+  cursor: pointer;
+}
+
+.card:hover {
+  box-shadow: 0 0 1.5em color-mix(in srgb, var(--palette-gold) 40%, transparent);
+}
+
+.cardTitle {
+  font-size: 1.2em;
+  letter-spacing: 0.08em;
+  color: var(--palette-gold);
+}
+
+.kind,
+.hint {
+  opacity: 0.7;
+  letter-spacing: 0.15em;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-0.8em);
+  }
+}
+
+@keyframes flash {
+  from {
+    opacity: 0;
+    filter: brightness(3);
+  }
+}

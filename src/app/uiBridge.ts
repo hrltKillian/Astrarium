@@ -8,6 +8,7 @@ import { sellValue, upgradeCost, upgradeRefusal } from '@/sim/towerProgress';
 import type { World } from '@/sim/world';
 import { summarizeActions, summarizeTower } from '@/sim/summary';
 import { previewTower } from '@/sim/towerStats';
+import { outcomeOf, sealsOf } from '@/run/reliquaries';
 import type { Spoils } from '@/run/rewards';
 import type { RunState } from '@/run/runState';
 import {
@@ -126,6 +127,27 @@ export function publishRun(run: RunState): void {
   runView.corruption.value = run.corruption;
   runView.act.value = run.act + 1;
   runView.outcome.value = run.outcome;
+  runView.reliquaries.value = run.reliquaries.length;
+}
+
+/** The first waiting reliquary, as the ritual shows it; null closes the ritual. */
+export function publishRitual(run: RunState | null): void {
+  const reliquary = run?.reliquaries[0];
+  if (!run || !reliquary) {
+    runView.ritual.value = null;
+    return;
+  }
+  const offers = reliquary.offers.map((offer) => ({
+    ...offer,
+    outcome: outcomeOf(run, offer),
+    rank: Math.min(3, (run.grimoire.towers[offer.id] ?? 0) + 1),
+  }));
+  runView.ritual.value = {
+    rarity: reliquary.rarity,
+    seals: sealsOf(reliquary.rarity),
+    duplicateStarshards: run.setup.reliquaries.duplicateStarshards,
+    offers,
+  };
 }
 
 export function publishSpoils(spoils: Spoils | null): void {

@@ -1,7 +1,8 @@
 import { signal } from '@preact/signals';
 import type { GameSpeed } from '@/core/fixedLoop';
 import type { SchoolId } from '@/core/tokens';
-import type { House, NodeKind } from '@/run/definitions';
+import type { House, NodeKind, Rarity } from '@/run/definitions';
+import type { Offer, Outcome } from '@/run/reliquaries';
 import type { Spoils } from '@/run/rewards';
 import type { ActionsSummary, TowerSummary } from '@/sim/summary';
 import type { MessageKey } from '@/i18n/i18n';
@@ -110,7 +111,19 @@ export const runView = {
   omen: signal<OmenView | null>(null),
   /** What the last won star gave, shown on the map until the next star. */
   spoils: signal<Spoils | null>(null),
+  /** Reliquaries waiting to be unsealed. */
+  reliquaries: signal(0),
+  /** The reliquary being unsealed (GDD §6: the ritual), with what each offer would do. */
+  ritual: signal<RitualView | null>(null),
 };
+
+export interface RitualView {
+  rarity: Rarity;
+  seals: number;
+  /** What a duplicate that raises nothing gives. */
+  duplicateStarshards: number;
+  offers: readonly (Offer & { outcome: Outcome; rank: number })[];
+}
 
 /** What the UI may ask of the game; the app layer implements it (GDD §14.8). */
 export interface UiActions {
@@ -118,6 +131,10 @@ export interface UiActions {
   /** Leaves a finished combat: back to the map, or to the end of the Night. */
   leaveCombat: () => void;
   backToTitle: () => void;
+  /** Starts the ritual of the first waiting reliquary. */
+  unseal: () => void;
+  /** Keeps one offer of the reliquary being unsealed. */
+  chooseOffer: (index: number) => void;
   callWave: () => void;
   aim: (aim: Aim | null) => void;
   /** Upgrades the selected tower (naming the branch at level 3). */

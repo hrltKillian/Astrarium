@@ -1,0 +1,29 @@
+import type { LootTable } from '@/run/definitions';
+
+/**
+ * What the act 1 reliquaries may hold, and how rare each item is (GDD §6). The starting
+ * towers are common; the others climb with their power.
+ */
+export const LOOT: LootTable = {
+  towers: {
+    penitent_lantern: 'common',
+    frost_vigil: 'common',
+    votive_rod: 'common',
+    pale_moon_wolf: 'rare',
+    wind_harp: 'rare',
+    thunderbird: 'rare',
+    ice_lancer: 'rare',
+    crowned_salamander: 'epic',
+    censer: 'epic',
+    drowned_sun_eye: 'legendary',
+  },
+  spells: { star_rain: 'common', frost_nova: 'rare' },
+  relics: {
+    hollow_tooth: 'common',
+    knell_bell: 'rare',
+    cartographer_eye: 'rare',
+    inverted_hourglass: 'epic',
+    stubborn_embers: 'epic',
+    hungry_moon: 'legendary',
+  },
+};
