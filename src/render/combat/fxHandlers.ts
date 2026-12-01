@@ -71,6 +71,9 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
     fx.pulse(at, 140, PALETTE.inkRim);
     particles.burst({ at, count: 40, color: PALETTE.starlight, speed: 220 });
   },
+  ability: (event, { fx }) => {
+    fx.chain([toScreen(event.from), toScreen(event.to)], PALETTE.gold);
+  },
   // The sigil burns over the whole sanctuary, from the Star Core.
   rite: (_event, { world, fx, particles }) => {
     const at = toScreen(corePosition(world));

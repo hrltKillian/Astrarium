@@ -13,6 +13,8 @@ export interface AimPreview {
   valid: boolean;
   /** Present when aiming at a whole tile, to build. */
   tile?: Tile;
+  /** Present when aiming a line (an ability) from this point to the centre. */
+  from?: Point;
 }
 
 function drawPreview(graphics: Graphics, preview: AimPreview | null): void {
@@ -24,6 +26,11 @@ function drawPreview(graphics: Graphics, preview: AimPreview | null): void {
     const corner = toScreen({ x: preview.tile[0], y: preview.tile[1] });
     graphics.rect(corner.x, corner.y, TILE_SIZE, TILE_SIZE);
     graphics.fill({ color, alpha: 0.15 }).stroke({ width: 1.5, color, alpha: 0.8 });
+  }
+  if (preview.from) {
+    const from = toScreen(preview.from);
+    graphics.moveTo(from.x, from.y).lineTo(center.x, center.y);
+    graphics.stroke({ width: preview.radius * TILE_SIZE * 2, color, alpha: 0.12 });
   }
   graphics.circle(center.x, center.y, preview.radius * TILE_SIZE).fill({ color, alpha: 0.05 });
   graphics.stroke({ width: 1, color, alpha: 0.5 });

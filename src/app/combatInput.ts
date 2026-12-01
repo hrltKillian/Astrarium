@@ -2,6 +2,8 @@ import type { FederatedPointerEvent } from 'pixi.js';
 import type { Point } from '@/core/vec2';
 import { isInsideGrid, tileCenter, type Tile } from '@/sim/grid';
 import { buildRefusal } from '@/sim/systems/building';
+import type { Command } from '@/sim/commands';
+import { abilityRefusal, lineEnd } from '@/sim/systems/ability';
 import { castRefusal } from '@/sim/systems/spells';
 import type { Tower, World } from '@/sim/world';
 import type { AimPreview } from '@/render/combat/aimPreview';
@@ -31,6 +33,11 @@ function tileOf(position: Point): Tile {
 }
 
 function previewOf(world: World, aim: Aim, pointer: Point): AimPreview | null {
+  if (aim.kind === 'ability') {
+    const radius = world.avatar.def.ability?.zone.radius ?? 0;
+    const valid = abilityRefusal(world) === undefined;
+    return { center: lineEnd(world, pointer), radius, valid, from: world.avatar.position };
+  }
   if (aim.kind === 'spell') {
     const spell = world.setup.spells.find((candidate) => candidate.id === aim.id);
     if (!spell) return null;
@@ -55,12 +62,19 @@ function selectedReach(game: Game): AimPreview | null {
   return { center: tower.position, radius: tower.stats.range, valid: true, tile: tower.tile };
 }
 
+function commandOf(aim: Aim, pointer: Point): Command {
+  switch (aim.kind) {
+    case 'build':
+      return { type: 'build', tower: aim.id, tile: tileOf(pointer) };
+    case 'spell':
+      return { type: 'castSpell', spell: aim.id, at: pointer };
+    case 'ability':
+      return { type: 'useAbility', at: pointer };
+  }
+}
+
 function act(game: Game, aim: Aim, pointer: Point): void {
-  const command =
-    aim.kind === 'build'
-      ? { type: 'build' as const, tower: aim.id, tile: tileOf(pointer) }
-      : { type: 'castSpell' as const, spell: aim.id, at: pointer };
-  game.combat?.command(command, game.loop.paused);
+  game.combat?.command(commandOf(aim, pointer), game.loop.paused);
 }
 
 export function listenToCombatPointer(game: Game): CombatInput {

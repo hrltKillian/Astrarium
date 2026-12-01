@@ -1,4 +1,5 @@
 import type { AvatarDef, Rank, RelicDef } from '@/sim/definitions';
+import type { LinkRules } from '@/sim/links';
 import type { SanctuaryDef } from '@/sim/sanctuaryDefinitions';
 
 /**
@@ -171,6 +172,8 @@ export interface CharacterDef {
   readonly id: string;
   readonly avatar: AvatarDef;
   readonly passive?: RelicDef;
+  /** Merid's constellation lines (GDD §7.1). */
+  readonly links?: LinkRules;
   readonly grimoire: Grimoire;
   /** Playable from the start, or once a first Night has ended (GDD §7.2, §10). */
   readonly unlock: 'start' | 'firstNight';
