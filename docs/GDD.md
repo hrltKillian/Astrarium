@@ -254,6 +254,8 @@ Il y a 6 écoles au total, dont 3 dans la démo.
 
 **Tours de la démo** (15 tours, plus 2 tours uniques de personnage). Chacune a une silhouette propre :
 
+> **Fait en P7.1** : les quinze tours et les deux tours uniques existent, chacune en données, avec sa recette et ses textes. Les cinq dernières : Cloche Gelée (impulsion qui gèle), Miroir Boréal (soutien qui prête une chance d'**écho** : un tir doublé, nouvelle statistique `echo`), Faiseur de Comètes (artillerie lointaine qui enflamme), Tambour d'Orage (impulsion qui **étourdit**, nouveau statut), Arc des Tempêtes (tireur d'élite à gros critiques).
+
 - **Brasier :**
   - Lanterne du Pénitent : tir simple et Brûlure ; tour de départ.
   - Salamandre Couronnée : cône de flammes à courte portée.

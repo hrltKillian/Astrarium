@@ -1,3 +1,4 @@
+import { nextFloat } from '@/core/rng';
 import { interceptPoint } from '@/core/intercept';
 import type { Point } from '@/core/vec2';
 import type { SchoolId } from '@/core/tokens';
@@ -27,6 +28,8 @@ export interface Gunner {
   readonly projectile: ProjectileDef;
   /** Schoolless magic (the avatar) shines with starlight. */
   readonly school?: SchoolId;
+  /** Degrees added to every shot of the volley (an echo flies a little aside). */
+  readonly turn?: number;
 }
 
 /** Fires at the first enemy in range; returns false when there is none. */
@@ -38,7 +41,7 @@ export function fireAt(world: World, gunner: Gunner): boolean {
   for (const angle of fanAngles(projectile.volley)) {
     launchProjectile(world, {
       from: position,
-      to: turnAround(position, aim, angle),
+      to: turnAround(position, aim, angle + (gunner.turn ?? 0)),
       def: projectile,
       school: gunner.school,
       onHit: gunner.onHit,
@@ -50,16 +53,26 @@ export function fireAt(world: World, gunner: Gunner): boolean {
   return true;
 }
 
-/** Shooters and artillery fire the same way; a lobbed projectile makes the artillery. */
+const ECHO_TURN = 9;
+
+/**
+ * Shooters and artillery fire the same way; a lobbed projectile makes the artillery. A tower
+ * with an echo (lent by a Boreal Mirror) may fire the same shot again, a little aside.
+ */
 export function shoot(world: World, tower: Tower): boolean {
   const { def, stats } = tower;
   if (def.archetype !== 'shooter' && def.archetype !== 'artillery') return false;
-  return fireAt(world, {
+  const gunner = {
     id: tower.id,
     position: tower.position,
     range: stats.range,
     onHit: tower.strike,
     projectile: def.projectile,
     school: def.school,
-  });
+  };
+  const fired = fireAt(world, gunner);
+  if (fired && stats.echo > 0 && nextFloat(world.rng) < stats.echo) {
+    fireAt(world, { ...gunner, turn: ECHO_TURN });
+  }
+  return fired;
 }
