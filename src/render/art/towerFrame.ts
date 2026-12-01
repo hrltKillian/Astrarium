@@ -32,6 +32,7 @@ export const PLINTH_TOP = 104;
 
 const PLINTH_X = TOWER_FRAME.anchorX;
 const HALO_LAYOUT: HaloLayout = {
+  frame: TOWER_FRAME,
   ring: { center: { x: PLINTH_X, y: 56 }, radius: 36 },
   emblem: { x: 8, y: 2, width: 80, height: 102 },
 };

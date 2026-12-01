@@ -40,6 +40,8 @@ function createPane(settings: GallerySettings, onChange: () => void): void {
   inGame.addBinding(settings, 'enemySpeed', { min: 0.2, max: 4, step: 0.1 });
   inGame.addBinding(settings, 'haloRiseEverySec', { min: 1, max: 20, step: 0.5 });
   inGame.addBinding(settings, 'haloRiseHeight', { min: 0, max: 40, step: 1 });
+  inGame.addBinding(settings, 'haloFloatHeight', { min: 0, max: 6, step: 0.25 });
+  inGame.addBinding(settings, 'haloFloatPeriodSec', { min: 1, max: 8, step: 0.25 });
   const atelier = pane.addFolder({ title: 'Atelier', expanded: false });
   atelier.addBinding(settings, 'zoom', { min: 0.5, max: 4, step: 0.25 });
   atelier.addBinding(settings, 'background');

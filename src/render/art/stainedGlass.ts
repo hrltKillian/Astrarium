@@ -90,6 +90,8 @@ export interface StainedEmblemSpec {
   seed: number;
   colors: readonly number[];
   opacity: number;
+  /** Paint of the outline (e.g. the tower's stained-glass lines). */
+  rim: { color: number; paint?: CanvasGradient };
 }
 
 const EMBLEM_GRID = { columns: 4, rows: 6 } as const;
@@ -112,5 +114,5 @@ export function drawStainedEmblem(ctx: Ctx2D, spec: StainedEmblemSpec): void {
   ctx.lineWidth = 2.4;
   ctx.stroke(shape);
   ctx.restore();
-  engrave(ctx, shape, { color: PALETTE.gold, width: 1.1 });
+  engrave(ctx, shape, { ...spec.rim, width: 1.1 });
 }
