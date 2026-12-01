@@ -3,7 +3,7 @@ import { fillPath, glow, sparkle, type EllipseSpec } from './artKit';
 import type { Point } from '@/core/vec2';
 import { closedPath, TAU } from './geometry';
 import { createHarmonics, wobble } from './noise';
-import type { Ctx2D, VisualRecipe } from './visual';
+import type { Ctx2D, VisualFrame, VisualRecipe } from './visual';
 
 /**
  * Parts shared by every Hollow creature (DRY): a boiling ink body, the stain that erases
@@ -129,4 +129,27 @@ export function paintDeadStarEyes(ctx: Ctx2D, eyes: readonly Point[]): void {
     glow(ctx, { ...eye, radius: 6, color: PALETTE.silver, intensity: 0.25 });
     sparkle(ctx, { ...eye, size: 2.3, color: PALETTE.silver, alpha: 0.9 });
   }
+}
+
+export interface InkCreatureSpec {
+  id: string;
+  frame: VisualFrame;
+  body: InkBodySpec;
+  eyes: readonly Point[];
+  /** Stain on the ground under the creature (far below a flyer, which reads as altitude). */
+  stain: EllipseSpec;
+}
+
+/** Every Hollow is the same recipe with its own shape: a stain, a boiling body and dead-star eyes. */
+export function defineInkCreature(spec: InkCreatureSpec): CreatureVisual {
+  return {
+    id: spec.id,
+    frame: spec.frame,
+    hitHeight: spec.frame.anchorY - spec.body.center.y,
+    draw(ctx, look) {
+      paintStain(ctx, { ...spec.stain, color: PALETTE.night });
+      paintInkBody(ctx, { outline: inkOutline(spec.body, look), center: spec.body.center });
+      paintDeadStarEyes(ctx, spec.eyes);
+    },
+  };
 }

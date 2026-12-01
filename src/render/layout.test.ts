@@ -6,6 +6,7 @@ import {
   LOGICAL_WIDTH,
   MAP_AREA,
   tileCenter,
+  toTile,
 } from './layout';
 
 describe('layout', () => {
@@ -17,6 +18,10 @@ describe('layout', () => {
 
   it('places tile centres on the grid', () => {
     expect(tileCenter(0, 0)).toEqual({ x: MAP_AREA.x + 32, y: MAP_AREA.y + 32 });
+  });
+
+  it('finds the tile under a screen point', () => {
+    expect(toTile(tileCenter(5, 3))).toEqual([5, 3]);
   });
 
   it('fits the stage at scale 1 on a 1080p screen', () => {

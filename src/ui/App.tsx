@@ -1,12 +1,16 @@
-import { t } from '@/i18n/i18n';
-import styles from './App.module.css';
-import { LoopIndicator } from './hud/LoopIndicator';
+import { BuildBar } from './hud/BuildBar';
+import { OutcomeOverlay } from './hud/OutcomeOverlay';
+import { Toast } from './hud/Toast';
+import { TopBar } from './hud/TopBar';
+import type { UiActions } from './store';
 
-export function App() {
+export function App({ actions }: { actions: UiActions }) {
   return (
     <>
-      <h1 class={styles.title}>{t('game.title')}</h1>
-      <LoopIndicator />
+      <TopBar actions={actions} />
+      <BuildBar actions={actions} />
+      <Toast />
+      <OutcomeOverlay actions={actions} />
     </>
   );
 }

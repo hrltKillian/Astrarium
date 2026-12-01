@@ -12,6 +12,8 @@ export const PALETTE = {
   /** Cold violet rim that separates ink creatures from the night background. */
   inkRim: 0x2e2850,
   starlight: 0xfff4d6,
+  /** Danger signals: the Star Core being hit, invalid placements. */
+  alarm: 0xe0433a,
 } as const;
 
 export const SCHOOL_COLORS = {

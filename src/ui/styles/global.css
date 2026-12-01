@@ -22,6 +22,7 @@ body {
   position: relative;
   width: min(100vw, calc(100vh * var(--stage-ratio)));
   aspect-ratio: var(--stage-ratio);
+  container-type: inline-size;
 }
 
 #game,
@@ -33,6 +34,8 @@ body {
 /* The overlay lets clicks through to the canvas, except on interactive panels. */
 #ui-root {
   pointer-events: none;
+  /* The UI scales with the letterboxed stage: 16px at the logical width (GDD §14.8). */
+  font-size: calc(1600cqw / var(--logical-width));
 }
 
 #ui-root .interactive {

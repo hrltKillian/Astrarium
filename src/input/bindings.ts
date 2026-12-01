@@ -1,5 +1,5 @@
 /** Single list of player actions; bindings use physical keys (`KeyboardEvent.code`) so AZERTY and QWERTY both work. */
-export const ACTIONS = ['togglePause', 'speed1', 'speed2', 'speed3'] as const;
+export const ACTIONS = ['togglePause', 'speed1', 'speed2', 'speed3', 'cancel'] as const;
 export type Action = (typeof ACTIONS)[number];
 export type Bindings = Readonly<Record<Action, readonly string[]>>;
 
@@ -8,6 +8,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   speed1: ['Digit1', 'Numpad1'],
   speed2: ['Digit2', 'Numpad2'],
   speed3: ['Digit3', 'Numpad3'],
+  cancel: ['Escape'],
 };
 
 export function resolveAction(bindings: Bindings, code: string): Action | undefined {

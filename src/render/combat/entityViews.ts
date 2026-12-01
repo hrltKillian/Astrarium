@@ -1,0 +1,145 @@
+import type { Container } from 'pixi.js';
+import { SCHOOL_COLORS } from '@/core/tokens';
+import { distance, lerp, type Point } from '@/core/vec2';
+import type { Projectile } from '@/sim/systems/projectiles';
+import type { Enemy, Tower, World } from '@/sim/world';
+import { createCreatureView, type CreatureView } from '../creatureView';
+import { CREATURE_FOOT, standAt, TOWER_FOOT, toScreen } from '../layout';
+import { createProjectileView, orientAlong } from '../projectileView';
+import type { TowerLook } from '../art/towerFrame';
+import type { HaloMotion } from '../towerHalo';
+import { createTowerView, type TowerView } from '../towerView';
+import { CREATURE_VISUALS, TOWER_VISUALS, visualFor } from '../visuals';
+import { createViewPool, type ViewPool } from './viewPool';
+
+/** Views of the simulated towers, creatures and projectiles, interpolated between ticks (GDD §14.4). */
+const VARIANTS = 3;
+/** Tiles over which a projectile's drawing slides from the tower's light onto its real path. */
+const MUZZLE_BLEND = 0.6;
+
+interface Frame {
+  world: World;
+  alpha: number;
+  timeMs: number;
+}
+
+interface ProjectileView {
+  view: Container;
+  origin: Point;
+  muzzle: Point;
+}
+
+export interface EntityViewOptions {
+  haloMotion?: HaloMotion;
+  /** Overrides how towers look (the gallery shows every stage and rank before the simulation has them). */
+  lookOf?: (tower: Tower) => TowerLook;
+}
+
+function defaultLook(tower: Tower): TowerLook {
+  return { stage: 'level1', rank: 1, seed: tower.id % VARIANTS };
+}
+
+function towerPool(
+  layer: Container,
+  options: EntityViewOptions,
+): ViewPool<Tower, TowerView, Frame> {
+  const lookOf = options.lookOf ?? defaultLook;
+  return createViewPool<Tower, TowerView, Frame>({
+    create(tower) {
+      const visual = visualFor(TOWER_VISUALS, tower.def.visual);
+      const view = createTowerView(visual, lookOf(tower), options.haloMotion);
+      const center = toScreen(tower.position);
+      standAt(view.view, { x: center.x, y: center.y + TOWER_FOOT });
+      layer.addChild(view.view);
+      return view;
+    },
+    update: (view, _tower, frame) => {
+      view.update(frame.timeMs);
+    },
+    destroy: (view) => {
+      view.view.destroy({ children: true });
+    },
+  });
+}
+
+function creaturePool(layer: Container): ViewPool<Enemy, CreatureView, Frame> {
+  return createViewPool<Enemy, CreatureView, Frame>({
+    create(enemy) {
+      const seed = 1 + (enemy.id % VARIANTS);
+      const view = createCreatureView(visualFor(CREATURE_VISUALS, enemy.def.visual), {
+        seed,
+        scale: 1,
+      });
+      view.view.play();
+      layer.addChild(view.view);
+      return view;
+    },
+    update(view, enemy, frame) {
+      const at = toScreen(lerp(enemy.previous, enemy.position, frame.alpha));
+      standAt(view.view, { x: at.x, y: at.y + CREATURE_FOOT });
+      view.face(enemy.velocity.x);
+    },
+    destroy: (view) => {
+      view.view.destroy();
+    },
+  });
+}
+
+function projectilePool(layer: Container, muzzleOffset: (towerId: number) => Point) {
+  return createViewPool<Projectile, ProjectileView, Frame>({
+    create(projectile, frame) {
+      const view = createProjectileView(projectile.def.visual, SCHOOL_COLORS[projectile.school]);
+      view.zIndex = Number.MAX_SAFE_INTEGER;
+      layer.addChild(view);
+      const origin = frame.world.towers.find((t) => t.id === projectile.towerId)?.position;
+      return {
+        view,
+        origin: origin ?? projectile.previous,
+        muzzle: muzzleOffset(projectile.towerId),
+      };
+    },
+    update(entry, projectile, frame) {
+      const tile = lerp(projectile.previous, projectile.position, frame.alpha);
+      const blend = Math.max(0, 1 - distance(entry.origin, tile) / MUZZLE_BLEND);
+      const at = toScreen(tile);
+      entry.view.position.set(at.x + entry.muzzle.x * blend, at.y + entry.muzzle.y * blend);
+      orientAlong(entry.view, projectile.direction);
+    },
+    destroy: (entry) => {
+      entry.view.destroy({ children: true });
+    },
+  });
+}
+
+export interface EntityViews {
+  tower(id: number): TowerView | undefined;
+  /** Screen position of a tower's light, where its attacks visually start. */
+  muzzleOf(id: number, tile: Point): Point;
+  sync(world: World, frame: { alpha: number; timeMs: number }): void;
+  feet(): Point[];
+}
+
+export function createEntityViews(layer: Container, options: EntityViewOptions = {}): EntityViews {
+  const towers = towerPool(layer, options);
+  const creatures = creaturePool(layer);
+  const muzzleOffset = (id: number): Point => {
+    const muzzle = towers.get(id)?.muzzle ?? { x: 0, y: 0 };
+    return { x: muzzle.x, y: muzzle.y + TOWER_FOOT };
+  };
+  const projectiles = projectilePool(layer, muzzleOffset);
+  return {
+    tower: (id) => towers.get(id),
+    muzzleOf(id, tile) {
+      const center = toScreen(tile);
+      const offset = muzzleOffset(id);
+      return { x: center.x + offset.x, y: center.y + offset.y };
+    },
+    sync(world, frame) {
+      const context = { world, ...frame };
+      towers.sync(world.towers, context);
+      creatures.sync(world.enemies, context);
+      projectiles.sync(world.projectiles, context);
+    },
+    feet: () => creatures.views().map((c) => ({ x: c.view.x, y: c.view.y })),
+  };
+}

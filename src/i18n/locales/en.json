@@ -1,5 +1,20 @@
 {
-  "game.title": "Astrarium",
   "hud.paused": "Paused",
-  "hud.speed": "Speed ×{speed}"
+  "hud.speed": "Speed ×{speed}",
+  "hud.core": "Star Core {hp}/{max}",
+  "hud.glimmer": "{glimmer} Glimmer",
+  "hud.wave": "Wave {wave}/{total}",
+  "hud.nextWave": "Next wave in {seconds}s",
+  "hud.callWave": "Call the wave",
+  "hud.cost": "{cost} Glimmer",
+  "combat.victory": "The sky holds",
+  "combat.defeat": "The Star Core has fallen",
+  "combat.retry": "Play again",
+  "combat.reject.waveInProgress": "A wave is already under way",
+  "combat.reject.tileBlocked": "You cannot build there",
+  "combat.reject.notEnoughGlimmer": "Not enough Glimmer",
+  "combat.reject.unknownTower": "Unknown tower",
+  "tower.penitent_lantern.name": "Penitent Lantern",
+  "tower.votive_rod.name": "Votive Rod",
+  "tower.pale_moon_wolf.name": "Pale Moon Wolf"
 }

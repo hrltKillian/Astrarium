@@ -1,3 +1,4 @@
+import { dispatch, type Handlers } from '@/core/dispatch';
 import { pathLength } from '@/core/polyline';
 import type { Point } from '@/core/vec2';
 import type { Command } from './commands';
@@ -91,29 +92,27 @@ export function queueCommand(world: World, command: Command): void {
   world.commands.push(command);
 }
 
-/** One handler per command type; each receives its command already narrowed. */
-type CommandHandlers = {
-  readonly [K in Command['type']]: (world: World, command: Extract<Command, { type: K }>) => void;
-};
-
-const COMMAND_HANDLERS: CommandHandlers = {
-  callWave: (world) => {
+const COMMAND_HANDLERS: Handlers<Command, World> = {
+  callWave: (_command, world) => {
     callNextWave(world);
   },
-  build: (world, command) => {
+  build: (command, world) => {
     buildTower(world, command);
   },
 };
 
-function applyCommand(world: World, command: Command): void {
-  // TypeScript cannot correlate a union key with its handler: the table guarantees the match.
-  const handler = COMMAND_HANDLERS[command.type] as (world: World, command: Command) => void;
-  handler(world, command);
+function applyCommands(world: World): void {
+  for (const command of world.commands) dispatch(COMMAND_HANDLERS, command, world);
+  world.commands = [];
 }
 
-function applyCommands(world: World): void {
-  for (const command of world.commands) applyCommand(world, command);
-  world.commands = [];
+/**
+ * Applies the queued commands without advancing time: during the active pause, building and
+ * calling a wave take effect at once (GDD §4.3). Its events replace those of the last tick.
+ */
+export function applyCommandsNow(world: World): void {
+  world.fx = [];
+  if (world.outcome === 'playing') applyCommands(world);
 }
 
 /** Advances the simulation by one tick. Time keeps counting once the combat is over. */

@@ -1,7 +1,8 @@
 import type { Application } from 'pixi.js';
+import type { GameSpeed } from '@/core/fixedLoop';
 import { DEFAULT_HALO_MOTION, type HaloMotion } from '@/render/towerHalo';
 
-/** Dev-only gallery: "inGame" shows the art at real size in a mock sanctuary, "atelier" shows every state. */
+/** Dev-only gallery: "inGame" runs the real combat at real size, "atelier" shows every state. */
 export type ViewId = 'inGame' | 'atelier';
 
 export interface GallerySettings {
@@ -9,14 +10,8 @@ export interface GallerySettings {
   seed: number;
   animate: boolean;
   showHud: boolean;
-  /** Erased patches left behind the Hollow, fading as the map heals. */
-  inkTrail: boolean;
-  firing: boolean;
-  showRange: boolean;
-  towerScale: number;
-  enemyScale: number;
-  /** Enemy speed in tiles per second. */
-  enemySpeed: number;
+  /** Speed of the simulated combat in the in-game view. */
+  speed: GameSpeed;
   /** Minimum delay between two rises of a rank-3 emblem, in seconds. */
   haloRiseEverySec: number;
   /** Rise height of a rank-3 emblem, in logical pixels. */
@@ -37,12 +32,7 @@ export function readSettings(search: string): GallerySettings {
     seed: 1,
     animate: true,
     showHud: true,
-    inkTrail: true,
-    firing: true,
-    showRange: false,
-    towerScale: 1,
-    enemyScale: 1,
-    enemySpeed: 1.2,
+    speed: 1,
     haloRiseEverySec: DEFAULT_HALO_MOTION.riseEveryMs / 1000,
     haloRiseHeight: DEFAULT_HALO_MOTION.riseHeight,
     haloFloatHeight: DEFAULT_HALO_MOTION.floatHeight,

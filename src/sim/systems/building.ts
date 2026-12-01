@@ -1,8 +1,16 @@
 import { isInsideGrid, tileCenter, tileKey, type Tile } from '../grid';
 import type { World } from '../world';
 
-/** Building a tower (GDD §4.4): on a free tile off the path, paid in Glimmer. */
-function refusal(world: World, request: { tower: string; tile: Tile }): string | undefined {
+export interface BuildRequest {
+  tower: string;
+  tile: Tile;
+}
+
+/**
+ * Building a tower (GDD §4.4): on a free tile off the path, paid in Glimmer. Returns the i18n
+ * key of the reason a build is refused, or undefined when it is allowed (also used to preview it).
+ */
+export function buildRefusal(world: World, request: BuildRequest): string | undefined {
   const def = world.setup.towers[request.tower];
   const key = tileKey(request.tile);
   if (!def) return 'combat.reject.unknownTower';
@@ -12,8 +20,8 @@ function refusal(world: World, request: { tower: string; tile: Tile }): string |
   return undefined;
 }
 
-export function buildTower(world: World, request: { tower: string; tile: Tile }): void {
-  const reason = refusal(world, request);
+export function buildTower(world: World, request: BuildRequest): void {
+  const reason = buildRefusal(world, request);
   const def = world.setup.towers[request.tower];
   if (reason !== undefined || !def) {
     world.fx.push({ type: 'commandRejected', reason: reason ?? 'combat.reject.unknownTower' });

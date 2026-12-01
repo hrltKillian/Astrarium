@@ -1,8 +1,0 @@
-.indicator {
-  position: absolute;
-  top: 1.5%;
-  right: 2%;
-  font-size: 1.1rem;
-  letter-spacing: 0.15em;
-  color: var(--palette-silver);
-}

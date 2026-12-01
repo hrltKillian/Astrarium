@@ -12,6 +12,11 @@ export interface Rect {
   height: number;
 }
 
+/** Point between `from` (t = 0) and `to` (t = 1). */
+export function lerp(from: Point, to: Point, t: number): Point {
+  return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+}
+
 /**
  * Euclidean distance. Uses `Math.sqrt`, which is exactly rounded in every engine,
  * unlike `Math.hypot` (determinism, GDD §14.7).
