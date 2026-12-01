@@ -1,7 +1,8 @@
-import { isInsideGrid, tileCenter, tileKey, type Tile } from '../grid';
+import { tileCenter, tileKey, type Tile } from '../grid';
 import { layoutChanged } from '../layout';
+import { isBuildable } from '../terrain';
 import { baseStats } from '../towerStats';
-import type { TowerDef } from '../definitions';
+import type { PlacedTower, TowerDef } from '../definitions';
 import type { Tower, World } from '../world';
 
 export interface BuildRequest {
@@ -23,7 +24,7 @@ export function buildRefusal(world: World, request: BuildRequest): string | unde
   const def = world.setup.towers[request.tower];
   const key = tileKey(request.tile);
   if (!def) return 'combat.reject.unknownTower';
-  if (!isInsideGrid(request.tile) || world.pathKeys.has(key)) return 'combat.reject.tileBlocked';
+  if (!isBuildable(world, request.tile)) return 'combat.reject.tileBlocked';
   if (world.towers.some((tower) => tileKey(tower.tile) === key)) return 'combat.reject.tileBlocked';
   if (world.glimmer < buildCost(world, def)) return 'combat.reject.notEnoughGlimmer';
   return undefined;
@@ -38,17 +39,30 @@ export function buildTower(world: World, request: BuildRequest): void {
   }
   const cost = buildCost(world, def);
   world.glimmer -= cost;
+  const placed = {
+    tower: def.id,
+    tile: request.tile,
+    level: 1,
+    branch: null,
+    spent: cost,
+  } as const;
+  const tower = addTower(world, def, placed);
+  layoutChanged(world);
+  world.fx.push({ type: 'towerBuilt', towerId: tower.id });
+}
+
+function addTower(world: World, def: TowerDef, placed: PlacedTower): Tower {
   const tower: Tower = {
     id: world.nextId++,
     base: def,
     def,
-    level: 1,
-    branch: null,
-    spent: cost,
+    level: placed.level,
+    branch: placed.branch,
+    spent: placed.spent,
     builtWave: world.waves.next,
     disabled: 0,
-    tile: request.tile,
-    position: tileCenter(request.tile),
+    tile: placed.tile,
+    position: tileCenter(placed.tile),
     cooldown: 0,
     stats: baseStats(def),
     strike: [],
@@ -56,6 +70,28 @@ export function buildTower(world: World, request: BuildRequest): void {
     boostedBy: [],
   };
   world.towers.push(tower);
-  layoutChanged(world);
-  world.fx.push({ type: 'towerBuilt', towerId: tower.id });
+  return tower;
+}
+
+/**
+ * The towers the act's earlier combats left on the sanctuary (GDD §5.3), standing before the
+ * first wave. They were paid for then, so they are never refunded in full.
+ */
+export function placeTowers(world: World, placed: readonly PlacedTower[]): void {
+  for (const entry of placed) {
+    const def = world.setup.towers[entry.tower];
+    if (def) addTower(world, def, entry).builtWave = -1;
+  }
+  if (placed.length > 0) layoutChanged(world);
+}
+
+/** The towers standing at the end of a combat, as the sanctuary keeps them. */
+export function placedTowers(world: World): PlacedTower[] {
+  return world.towers.map(({ base, tile, level, branch, spent }) => ({
+    tower: base.id,
+    tile,
+    level,
+    branch,
+    spent,
+  }));
 }

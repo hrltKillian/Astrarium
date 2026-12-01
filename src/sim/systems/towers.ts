@@ -5,6 +5,7 @@ import { pulse } from '../archetypes/towers/pulse';
 import { shoot } from '../archetypes/towers/shooter';
 import { attackWhenReady } from '../cooldown';
 import type { TowerArchetype } from '../definitions';
+import { isBuildable } from '../terrain';
 import type { Tower, World } from '../world';
 
 /**
@@ -28,6 +29,7 @@ export function updateTowers(world: World): void {
       tower.disabled -= 1;
       continue;
     }
+    if (!isBuildable(world, tower.tile)) continue;
     const attack = ATTACKS[tower.def.archetype];
     if (!attack || !('cooldown' in tower.def)) continue;
     const seconds = tower.def.cooldown / tower.stats.attackSpeed;

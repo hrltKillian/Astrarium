@@ -1,7 +1,8 @@
 import { forkRng, type Rng } from '@/core/rng';
 import { generateConstellation, starById, type Constellation, type Star } from './constellation';
-import type { Grimoire, RunSetup } from './definitions';
+import type { ActDef, Grimoire, RunSetup } from './definitions';
 import type { Reliquary } from './reliquaries';
+import { awaken, freshSanctuary, refluxOf, type SanctuaryState } from './sanctuary';
 
 /**
  * A Night (GDD §3, §5): the state of a run, plain data a save can hold. The player crosses
@@ -27,23 +28,30 @@ export interface RunState {
   reliquaries: Reliquary[];
   /** Choices already taken at the current star (the Peddler sells each item once). */
   taken: string[];
+  /** The act's sanctuary: its towers, Glimmer and woken terrain (GDD §5.2, §5.3). */
+  sanctuary: SanctuaryState;
   /** The run's random streams, one per concern, so loot never shifts the shop (GDD §14.7). */
   streams: { loot: Rng; shop: Rng; events: Rng };
   outcome: 'playing' | 'victory' | 'defeat';
 }
 
-function mapOf(setup: RunSetup, seed: number, act: number): Constellation {
+function actOf(setup: RunSetup, act: number): ActDef {
   const def = setup.acts[act];
   if (!def) throw new Error(`No act ${String(act)}`);
+  return def;
+}
+
+function mapOf(def: ActDef, seed: number): Constellation {
   return generateConstellation(def, forkRng(seed, `map:${def.id}`));
 }
 
 export function startRun(setup: RunSetup, seed: number): RunState {
+  const act = actOf(setup, 0);
   return {
     seed,
     setup,
     act: 0,
-    map: mapOf(setup, seed, 0),
+    map: mapOf(act, seed),
     path: [],
     coreHp: setup.coreHp,
     starshards: 0,
@@ -52,6 +60,7 @@ export function startRun(setup: RunSetup, seed: number): RunState {
     pity: 0,
     reliquaries: [],
     taken: [],
+    sanctuary: freshSanctuary(act, seed, setup.glimmer.start),
     streams: {
       loot: forkRng(seed, 'loot'),
       shop: forkRng(seed, 'shop'),
@@ -73,22 +82,30 @@ export function reachableStars(run: RunState): Star[] {
   return here.next.flatMap((id) => starById(run.map, id) ?? []);
 }
 
-/** Moves to a reachable star; returns false and changes nothing otherwise. */
+/** Moves to a reachable star, which wakes its influence; false and nothing changes otherwise. */
 export function travel(run: RunState, starId: string): boolean {
   if (run.outcome !== 'playing') return false;
-  if (!reachableStars(run).some((star) => star.id === starId)) return false;
+  const star = reachableStars(run).find((candidate) => candidate.id === starId);
+  if (!star) return false;
   run.path.push(starId);
   run.taken = [];
+  awaken(run, star);
   return true;
 }
 
-/** After the boss: the next act's constellation, or the end of the Night (GDD §5.3). */
+/**
+ * After the boss: the next act's constellation and an empty sanctuary, with the Reflux of the
+ * Glimmer invested in this one; or the end of the Night (GDD §5.3).
+ */
 export function nextAct(run: RunState): void {
   if (run.act + 1 >= run.setup.acts.length) {
     run.outcome = 'victory';
     return;
   }
+  const glimmer = run.setup.glimmer.start + refluxOf(run);
   run.act += 1;
-  run.map = mapOf(run.setup, run.seed, run.act);
+  const act = actOf(run.setup, run.act);
+  run.map = mapOf(act, run.seed);
   run.path = [];
+  run.sanctuary = freshSanctuary(act, run.seed, glimmer);
 }

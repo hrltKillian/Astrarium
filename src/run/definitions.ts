@@ -1,4 +1,4 @@
-import type { Rank } from '@/sim/definitions';
+import type { Rank, SanctuaryDef } from '@/sim/definitions';
 
 /**
  * Shapes of the run content (GDD §5): acts, their constellations and the Grimoire. Content
@@ -29,8 +29,10 @@ export interface ActDef {
   readonly kinds: readonly KindWeight[];
   /** Kinds offered on the row before the boss. */
   readonly restKinds: readonly NodeKind[];
-  /** Terrain influences the stars may carry (GDD §5.2, P3.6). */
+  /** Terrain influences the stars may carry (GDD §5.2). */
   readonly influences: readonly string[];
+  /** The act's sanctuary templates; one is drawn for the act (GDD §4.1). */
+  readonly sanctuaries: readonly SanctuaryDef[];
   /** Enemy families a combat may bring, shown as omens (GDD §5.2). */
   readonly families: readonly string[];
   /** The Mother Star's enemy, met in the last wave of the boss combat. */
@@ -118,6 +120,8 @@ export interface ReliquaryRules {
 export interface RunSetup {
   readonly acts: readonly ActDef[];
   readonly loot: LootTable;
+  /** Glimmer at the start of the Night, and the share of the act's investment that flows back. */
+  readonly glimmer: { readonly start: number; readonly reflux: number };
   /** The choices of the Crypt and the Altar (GDD §5.1). */
   readonly crypt: readonly Choice[];
   readonly altar: readonly Choice[];

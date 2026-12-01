@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { contentKey, descriptionKey, nameKey } from '@/i18n/i18n';
 import type { Choice, RunEffect } from '@/run/definitions';
+import { isInsideGrid } from '@/sim/grid';
 import { ACT1_COMBAT } from './combat';
+import { INFLUENCES } from './influences';
 import { CURSES, RELICS } from './registry';
 import { RUN_SETUP } from './run';
 
@@ -83,6 +85,38 @@ describe('run content', () => {
     for (const id of RUN_SETUP.curses) {
       expect(CURSES[id], id).toBeDefined();
       expect(() => [nameKey('curse', id), descriptionKey('curse', id)], id).not.toThrow();
+    }
+  });
+
+  it('gives every influence an effect, a text and a dormant slot in each sanctuary', () => {
+    for (const act of RUN_SETUP.acts) {
+      for (const influence of act.influences) {
+        expect(INFLUENCES[influence], influence).toBeDefined();
+        expect(() => [
+          nameKey('influence', influence),
+          descriptionKey('influence', influence),
+        ]).not.toThrow();
+        for (const sanctuary of act.sanctuaries) {
+          expect(
+            sanctuary.dormant?.[influence]?.length,
+            `${sanctuary.id} ${influence}`,
+          ).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('keeps dormant slots on the grid, second breaches ending at the Star Core', () => {
+    const slots = RUN_SETUP.acts
+      .flatMap((act) => act.sanctuaries)
+      .flatMap((sanctuary) =>
+        Object.entries(sanctuary.dormant ?? {}).flatMap(([influence, tiles]) =>
+          tiles.map((slot) => ({ influence, slot, core: sanctuary.path.at(-1) })),
+        ),
+      );
+    for (const { influence, slot, core } of slots) {
+      if (INFLUENCES[influence]?.breach) expect(slot.at(-1), influence).toEqual(core);
+      else expect(slot.every(isInsideGrid), influence).toBe(true);
     }
   });
 });

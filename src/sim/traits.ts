@@ -65,7 +65,7 @@ const BEHAVIOURS: { readonly [K in TraitDef['type']]: Behaviour<K> } = {
       const def = world.setup.enemies[trait.into];
       for (let i = 0; i < trait.count && def; i++) {
         const lateral = enemy.lateral + (i - (trait.count - 1) / 2) * 0.3;
-        spawnGroup(world, def, { travelled: enemy.travelled, lateral });
+        spawnGroup(world, def, { travelled: enemy.travelled, lateral, route: enemy.route });
       }
     },
   },
@@ -83,7 +83,8 @@ const BEHAVIOURS: { readonly [K in TraitDef['type']]: Behaviour<K> } = {
     tick: ({ world, enemy, clock }, trait) => {
       const def = world.setup.enemies[trait.enemy];
       if (!def || !every(clock, trait.every)) return;
-      for (let i = 0; i < trait.count; i++) spawnGroup(world, def, { travelled: enemy.travelled });
+      const arrival = { travelled: enemy.travelled, route: enemy.route };
+      for (let i = 0; i < trait.count; i++) spawnGroup(world, def, arrival);
     },
   },
   explosive: {

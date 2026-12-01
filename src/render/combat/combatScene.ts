@@ -46,7 +46,10 @@ export function createCombatScene(world: World, options: EntityViewOptions = {})
   const zoneLayer = new Container();
   const beams = createBeams();
   view.addChild(
-    buildSanctuaryGround(world.path.map(toScreen)),
+    buildSanctuaryGround(
+      world.routes.map((route) => route.points.map(toScreen)),
+      world.setup.terrain,
+    ),
     trailLayer,
     zoneLayer,
     links.view,

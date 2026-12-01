@@ -21,7 +21,7 @@ export function enemyPressure(world: World): number {
   let weight = 0;
   for (const enemy of world.enemies) {
     if (!enemy.alive) continue;
-    const progress = 1 - distanceToCore(world, enemy) / world.pathLength;
+    const progress = 1 - distanceToCore(world, enemy) / world.routes[0].length;
     weight += 0.3 + 0.7 * Math.min(1, Math.max(0, progress));
   }
   return Math.min(1, weight / FULL_PRESSURE);

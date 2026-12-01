@@ -1,9 +1,12 @@
 import { ACT1_COMBAT } from '@/content/combat';
+import { INFLUENCES } from '@/content/influences';
 import { CURSES, RELICS } from '@/content/registry';
 import { RUN_SETUP } from '@/content/run';
 import type { Star } from '@/run/constellation';
 import { combatFor } from '@/run/combatSetup';
 import { openReliquary } from '@/run/reliquaries';
+import { keepSanctuary } from '@/run/sanctuary';
+import { placedTowers } from '@/sim/systems/building';
 import { claim, spoilsOf } from '@/run/rewards';
 import { isVisit, staysOpen, take } from '@/run/visits';
 import {
@@ -83,7 +86,8 @@ export function beginNight(game: Game): void {
 
 function startCombat(game: Game, run: RunState, star: Star): void {
   clearScreen(game);
-  const setup = combatFor({ base: ACT1_COMBAT, relics: { ...RELICS, ...CURSES } }, run, star);
+  const content = { base: ACT1_COMBAT, relics: { ...RELICS, ...CURSES }, influences: INFLUENCES };
+  const setup = combatFor(content, run, star);
   game.combat = createCombatSession(setup, game.root);
   enter(game, { screen: 'combat', run, star });
 }
@@ -145,6 +149,7 @@ export function leaveCombat(game: Game): void {
   if (flow.screen !== 'combat' || !combat || combat.world.outcome === 'playing') return;
   const { run, star } = flow;
   run.coreHp = combat.world.coreHp;
+  keepSanctuary(run, { towers: placedTowers(combat.world), glimmer: combat.world.glimmer });
   if (combat.world.outcome === 'defeat') run.outcome = 'defeat';
   else win(run, star);
   if (run.outcome === 'playing') showMap(game, run);

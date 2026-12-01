@@ -1,4 +1,4 @@
-import { contentKey, nameKey, t } from '@/i18n/i18n';
+import { contentKey, descriptionKey, nameKey, t } from '@/i18n/i18n';
 import hud from '../hud/hud.module.css';
 import { runView, type UiActions } from '../store';
 import { Ritual } from './Ritual';
@@ -16,7 +16,10 @@ function Omen() {
       <h2 class={styles.omenTitle}>{t(nameKey('star', omen.kind))}</h2>
       {omen.house && <span>{t('map.house', { house: t(nameKey('house', omen.house)) })}</span>}
       {omen.influence && (
-        <span>{t('map.influence', { influence: t(nameKey('influence', omen.influence)) })}</span>
+        <>
+          <span>{t('map.influence', { influence: t(nameKey('influence', omen.influence)) })}</span>
+          <span class={styles.muted}>{t(descriptionKey('influence', omen.influence))}</span>
+        </>
       )}
       {enemies && <span>{t('map.enemies', { enemies })}</span>}
       {!omen.reachable && <span class={styles.muted}>{t('map.outOfReach')}</span>}

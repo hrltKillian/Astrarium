@@ -1,3 +1,4 @@
+import { QUIET_SETUP } from '@/sim/testSetup';
 import { defineAct, type RunSetup } from './definitions';
 
 /** A small act and Night for the run tests: seven rows, a test boss, a gentle pace. */
@@ -12,6 +13,15 @@ export const TEST_ACT = defineAct({
   ],
   restKinds: ['altar', 'merchant'],
   influences: ['ley_line', 'nebula'],
+  sanctuaries: [
+    {
+      ...QUIET_SETUP.sanctuary,
+      dormant: {
+        ley_line: [[[2, 2]], [[3, 3]]],
+        nebula: [[[1, 0]]],
+      },
+    },
+  ],
   families: ['runner', 'glider'],
   boss: 'dummy',
   affixes: ['tough'],
@@ -22,6 +32,7 @@ export const TEST_RUN_SETUP: RunSetup = {
   acts: [TEST_ACT, { ...TEST_ACT, id: 'second' }],
   grimoire: { towers: { shooter: 2 }, spells: [], relics: [], curses: [] },
   coreHp: 20,
+  glimmer: { start: 100, reflux: 0.5 },
   loot: {
     towers: { shooter: 'common', harp: 'rare', mortar: 'epic', ray: 'legendary' },
     spells: { blast: 'common' },

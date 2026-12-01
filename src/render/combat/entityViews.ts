@@ -2,7 +2,8 @@ import { Container } from 'pixi.js';
 import { magicColor } from '@/core/tokens';
 import { distance, lerp, type Point } from '@/core/vec2';
 import { enemyStat } from '@/sim/enemyStats';
-import { rankOf } from '@/sim/towerStages';
+import { outOfService } from '@/sim/terrain';
+import { towerRank } from '@/sim/towerStages';
 import type { Avatar } from '@/sim/systems/avatar';
 import type { Projectile } from '@/sim/systems/projectiles';
 import type { Enemy, Tower, World } from '@/sim/world';
@@ -54,7 +55,7 @@ function lookFromState(tower: Tower, world: World): TowerLook {
   const stage = tower.branch
     ? (`branch${tower.branch}` as const)
     : (`level${tower.level}` as const);
-  return { stage, rank: rankOf(world, tower.base.id), seed: tower.id % VARIANTS };
+  return { stage, rank: towerRank(world, tower), seed: tower.id % VARIANTS };
 }
 
 /** A tower's view is baked for one look: it is built again when its stage or rank changes. */
@@ -90,7 +91,7 @@ function towerPool(
         entry.look = key;
       }
       entry.view.update(frame.timeMs);
-      entry.view.view.alpha = tower.disabled > 0 ? 0.4 : 1;
+      entry.view.view.alpha = outOfService(frame.world, tower) ? 0.4 : 1;
     },
     destroy: (entry) => {
       entry.view.view.destroy({ children: true });

@@ -1,4 +1,5 @@
 import { defineAct } from '@/run/definitions';
+import { act1Trail } from '../sanctuaries';
 
 /** Act 1, the Shepherd (GDD §2.1, §5.1): seven rows, two or three stars wide. */
 export default defineAct({
@@ -15,6 +16,7 @@ export default defineAct({
   ],
   restKinds: ['altar', 'merchant'],
   influences: ['secondary_breach', 'ley_line', 'stone_altar', 'nebula', 'ink_rift', 'star_well'],
+  sanctuaries: [act1Trail],
   families: ['prowler', 'colossus', 'ink_crow', 'ink_swarm', 'splitter'],
   boss: 'ink_shepherd',
   affixes: ['armored', 'hasty', 'regenerating', 'ghostly', 'explosive', 'enraged'],
