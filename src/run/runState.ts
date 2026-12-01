@@ -25,6 +25,8 @@ export interface RunState {
   pity: number;
   /** Reliquaries won and not opened yet, their contents drawn when won (GDD §6). */
   reliquaries: Reliquary[];
+  /** Choices already taken at the current star (the Peddler sells each item once). */
+  taken: string[];
   /** The run's random streams, one per concern, so loot never shifts the shop (GDD §14.7). */
   streams: { loot: Rng; shop: Rng; events: Rng };
   outcome: 'playing' | 'victory' | 'defeat';
@@ -49,6 +51,7 @@ export function startRun(setup: RunSetup, seed: number): RunState {
     grimoire: setup.grimoire,
     pity: 0,
     reliquaries: [],
+    taken: [],
     streams: {
       loot: forkRng(seed, 'loot'),
       shop: forkRng(seed, 'shop'),
@@ -75,6 +78,7 @@ export function travel(run: RunState, starId: string): boolean {
   if (run.outcome !== 'playing') return false;
   if (!reachableStars(run).some((star) => star.id === starId)) return false;
   run.path.push(starId);
+  run.taken = [];
   return true;
 }
 

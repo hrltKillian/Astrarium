@@ -4,6 +4,7 @@ import { RARITIES } from '@/run/reliquaries';
 import hud from '../hud/hud.module.css';
 import { RichText } from '../hud/RichText';
 import type { RitualView, UiActions } from '../store';
+import choices from './choices.module.css';
 import styles from './ritual.module.css';
 
 /**
@@ -65,12 +66,12 @@ function OfferCard({ offer, starshards, onChoose }: OfferCardProps) {
   return (
     <button
       type="button"
-      class={`interactive ${hud.panel} ${styles.card}`}
+      class={`interactive ${hud.panel} ${choices.card}`}
       style={{ borderColor: `var(--rarity-${offer.rarity})` }}
       onClick={onChoose}
     >
-      <span class={styles.kind}>{t(contentKey(`ritual.kind.${offer.kind}`))}</span>
-      <span class={styles.cardTitle}>{t(nameKey(offer.kind, offer.id))}</span>
+      <span class={choices.hint}>{t(contentKey(`ritual.kind.${offer.kind}`))}</span>
+      <span class={choices.cardTitle}>{t(nameKey(offer.kind, offer.id))}</span>
       <span style={{ color: `var(--rarity-${offer.rarity})` }}>
         {t(contentKey(`rarity.${offer.rarity}.name`))}
       </span>
@@ -84,11 +85,11 @@ export function Ritual({ ritual, actions }: { ritual: RitualView; actions: UiAct
   const [broken, breakAll] = useBrokenSeals(ritual);
   const revealed = broken > ritual.seals;
   return (
-    <div class={`interactive ${styles.overlay}`} onClick={revealed ? undefined : breakAll}>
+    <div class={`interactive ${choices.overlay}`} onClick={revealed ? undefined : breakAll}>
       {revealed ? (
         <>
-          <span class={styles.hint}>{t('ritual.choose')}</span>
-          <div class={styles.cards}>
+          <span class={choices.hint}>{t('ritual.choose')}</span>
+          <div class={choices.cards}>
             {ritual.offers.map((offer, index) => (
               <OfferCard
                 key={offer.id}
@@ -104,7 +105,7 @@ export function Ritual({ ritual, actions }: { ritual: RitualView; actions: UiAct
       ) : (
         <>
           <Shrine ritual={ritual} broken={broken} />
-          <span class={styles.hint}>{t('ritual.skip')}</span>
+          <span class={choices.hint}>{t('ritual.skip')}</span>
         </>
       )}
     </div>

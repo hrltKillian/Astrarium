@@ -19,3 +19,8 @@ export const ENEMIES = byId(
 export const RELICS = byId(
   import.meta.glob<RelicDef>('./relics/*.ts', { eager: true, import: 'default' }),
 );
+
+/** Curses are worn like relics (GDD §8), from their own folder. */
+export const CURSES = byId(
+  import.meta.glob<RelicDef>('./curses/*.ts', { eager: true, import: 'default' }),
+);

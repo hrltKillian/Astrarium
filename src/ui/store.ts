@@ -1,7 +1,7 @@
 import { signal } from '@preact/signals';
 import type { GameSpeed } from '@/core/fixedLoop';
 import type { SchoolId } from '@/core/tokens';
-import type { House, NodeKind, Rarity } from '@/run/definitions';
+import type { House, NodeKind, Rarity, RunEffect } from '@/run/definitions';
 import type { Offer, Outcome } from '@/run/reliquaries';
 import type { Spoils } from '@/run/rewards';
 import type { ActionsSummary, TowerSummary } from '@/sim/summary';
@@ -115,7 +115,28 @@ export const runView = {
   reliquaries: signal(0),
   /** The reliquary being unsealed (GDD §6: the ritual), with what each offer would do. */
   ritual: signal<RitualView | null>(null),
+  /** The star being visited, when it is not fought (GDD §5.1). */
+  visit: signal<VisitView | null>(null),
+  /** Curses the Grimoire carries (GDD §8). */
+  curses: signal<readonly string[]>([]),
 };
+
+export interface VisitView {
+  kind: NodeKind;
+  /** The Omen's story, whose texts tell it and name its choices. */
+  event: string | null;
+  choices: readonly ChoiceView[];
+}
+
+export interface ChoiceView {
+  id: string;
+  /** In Starshards; 0 when free. */
+  cost: number;
+  effects: readonly RunEffect[];
+  /** Already taken here (an item the Peddler sold). */
+  taken: boolean;
+  available: boolean;
+}
 
 export interface RitualView {
   rarity: Rarity;
@@ -135,6 +156,9 @@ export interface UiActions {
   unseal: () => void;
   /** Keeps one offer of the reliquary being unsealed. */
   chooseOffer: (index: number) => void;
+  /** Takes a choice of the star being visited. */
+  chooseOption: (id: string) => void;
+  leaveVisit: () => void;
   callWave: () => void;
   aim: (aim: Aim | null) => void;
   /** Upgrades the selected tower (naming the branch at level 3). */

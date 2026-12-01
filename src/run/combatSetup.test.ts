@@ -9,7 +9,7 @@ describe('combat of a star', () => {
   it('keeps only what the Grimoire holds, and the Star Core as the run left it', () => {
     const other = defineTower({ ...SHOOTER, id: 'other' });
     const charm = defineRelic({ id: 'charm', equip: () => undefined });
-    const grimoire = { towers: { shooter: 2 as const }, spells: [], relics: ['charm'] };
+    const grimoire = { towers: { shooter: 2 as const }, spells: [], relics: ['charm'], curses: [] };
     const run = startRun({ ...TEST_RUN_SETUP, grimoire }, 1);
     run.coreHp = 12;
     const base = { ...QUIET_SETUP, towers: { shooter: SHOOTER, other } };

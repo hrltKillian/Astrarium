@@ -60,6 +60,44 @@ export interface Grimoire {
   readonly towers: Readonly<Record<string, Rank>>;
   readonly spells: readonly string[];
   readonly relics: readonly string[];
+  /** Lasting harms (GDD §8), worn in combat like relics; the Peddler lifts them. */
+  readonly curses: readonly string[];
+}
+
+/** What a choice of a star does to the Night (GDD §5.1, §8): shared by every kind of star. */
+export type RunEffect =
+  | { readonly type: 'starshards'; readonly amount: number }
+  | { readonly type: 'corruption'; readonly amount: number }
+  /** Star Core points mended, never above its maximum. */
+  | { readonly type: 'heal'; readonly amount: number }
+  | { readonly type: 'reliquary'; readonly rarity: Rarity }
+  /** A curse the Grimoire does not hold yet. */
+  | { readonly type: 'curse' }
+  /** A rank for a tower of the Grimoire still below ★3. */
+  | { readonly type: 'rankUp' }
+  | { readonly type: 'relic'; readonly id: string }
+  | { readonly type: 'spell'; readonly id: string }
+  /** Lifts this curse, or the oldest one when no id is given. */
+  | { readonly type: 'cleanse'; readonly id?: string };
+
+/** One choice of a star that is not fought; a cost is paid in Starshards. */
+export interface Choice {
+  readonly id: string;
+  readonly cost?: number;
+  readonly effects: readonly RunEffect[];
+}
+
+/** An Omen (GDD §5.1): a small story with choices, drawn for a star. */
+export interface EventDef {
+  readonly id: string;
+  readonly choices: readonly Choice[];
+}
+
+/** The Peddler's prices in Starshards (GDD §5.1, §9): a relic or a spell costs by its rarity. */
+export interface Prices {
+  readonly reliquary: number;
+  readonly item: Readonly<Record<Rarity, number>>;
+  readonly cleanse: number;
 }
 
 /** What reliquaries may hold, and how rare each item is (GDD §6). */
@@ -80,6 +118,13 @@ export interface ReliquaryRules {
 export interface RunSetup {
   readonly acts: readonly ActDef[];
   readonly loot: LootTable;
+  /** The choices of the Crypt and the Altar (GDD §5.1). */
+  readonly crypt: readonly Choice[];
+  readonly altar: readonly Choice[];
+  readonly events: readonly EventDef[];
+  /** Curses a Night may bring upon the Grimoire. */
+  readonly curses: readonly string[];
+  readonly prices: Prices;
   readonly reliquaries: ReliquaryRules;
   /** The Grimoire a Night starts with (the Astromancer's, GDD §7). */
   readonly grimoire: Grimoire;

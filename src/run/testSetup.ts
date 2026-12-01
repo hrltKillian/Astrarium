@@ -20,12 +20,35 @@ export const TEST_ACT = defineAct({
 
 export const TEST_RUN_SETUP: RunSetup = {
   acts: [TEST_ACT, { ...TEST_ACT, id: 'second' }],
-  grimoire: { towers: { shooter: 2 }, spells: [], relics: [] },
+  grimoire: { towers: { shooter: 2 }, spells: [], relics: [], curses: [] },
   coreHp: 20,
   loot: {
     towers: { shooter: 'common', harp: 'rare', mortar: 'epic', ray: 'legendary' },
     spells: { blast: 'common' },
     relics: { charm: 'rare', crown: 'legendary' },
+  },
+  crypt: [
+    { id: 'seal', effects: [{ type: 'reliquary', rarity: 'rare' }] },
+    { id: 'forbidden', effects: [{ type: 'reliquary', rarity: 'epic' }, { type: 'curse' }] },
+  ],
+  altar: [
+    { id: 'mend', effects: [{ type: 'heal', amount: 10 }] },
+    { id: 'meditate', effects: [{ type: 'rankUp' }] },
+  ],
+  events: [
+    {
+      id: 'well',
+      choices: [
+        { id: 'drink', cost: 10, effects: [{ type: 'starshards', amount: 30 }] },
+        { id: 'leave', effects: [] },
+      ],
+    },
+  ],
+  curses: ['hex', 'jinx'],
+  prices: {
+    reliquary: 50,
+    item: { common: 10, rare: 20, epic: 30, legendary: 40, divine: 50 },
+    cleanse: 25,
   },
   reliquaries: { pity: 8, duplicateStarshards: 25 },
   rewards: { combat: [15, 25], elite: 40, boss: 100, eliteCorruption: 10, combatReliquary: 0.35 },

@@ -17,9 +17,11 @@ import type { CombatSession, FrameStats } from './combatSession';
 import {
   beginNight,
   chooseOffer,
+  chooseOption,
   chooseStar,
   hoverStar,
   leaveCombat,
+  leaveVisit,
   showTitle,
   unseal,
   type Flow,
@@ -97,6 +99,12 @@ export function createUiActions(game: Game): UiActions {
     },
     chooseOffer: (index) => {
       chooseOffer(game, index);
+    },
+    chooseOption: (id) => {
+      chooseOption(game, id);
+    },
+    leaveVisit: () => {
+      leaveVisit(game);
     },
     callWave: () => {
       game.combat?.command({ type: 'callWave' }, game.loop.paused);

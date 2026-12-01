@@ -459,6 +459,11 @@ Un **élite** est un ennemi normal auquel on ajoute des affixes : il n'existe pa
 >   - élite : 40 Éclats, +10 de Corruption et un reliquaire rare ;
 >   - boss : 100 Éclats et un reliquaire légendaire.
 >     La carte montre le butin du dernier combat.
+> - Les étoiles qui ne se combattent pas (`run/visits.ts`) proposent des choix, tous décrits par une même liste d'**effets de run** en données (`run/effects.ts` : Éclats, Corruption, soin du Cœur, reliquaire, malédiction, rang de tour, relique, sort, levée de malédiction). Un choix peut coûter des Éclats. On peut toujours repartir sans rien prendre.
+>   - Crypte : reliquaire rare, ou sceau interdit (reliquaire épique, malédiction, +15 de Corruption).
+>   - Autel : soigner 10 PV du Cœur, purifier (−15 de Corruption et la plus ancienne malédiction levée) ou méditer (un rang pour une tour du Grimoire).
+>   - Présage : une histoire tirée pour l'étoile parmi `content/events.ts` (trois provisoires).
+>   - Colporteur : un reliquaire rare (75 Éclats), une relique et un sort absents du Grimoire (prix selon la rareté), et la levée de chaque malédiction. Son étal est tiré de la graine et de l'étoile ; il reste ouvert jusqu'au départ, et chaque article ne se vend qu'une fois.
 
 Trois actes, plus un acte secret. Chaque acte a une **carte-constellation** (environ 15 étoiles sur 7 rangées) et un **sanctuaire**, choisi au hasard parmi les gabarits de l'acte. Une traversée compte 6 à 8 étoiles.
 
@@ -554,7 +559,8 @@ Trois actes, plus un acte secret. Chaque acte a une **carte-constellation** (env
   - ses sceaux se brisent un à un, et son vitrail monte de rareté en rareté jusqu'à la sienne ;
   - un éclat révèle les cartes ;
   - un clic brise tous les sceaux d'un coup.
-- Pas encore là : l'option « Rituel rapide » (P9), les reliquaires maudits (Crypte, P3.5), les fragments divins (P7) et les mini-reliquaires des Porteurs (P7).
+- Le reliquaire maudit est le sceau interdit de la Crypte : rareté +1, malédiction et Corruption, exprimés en effets de run (§5.1).
+- Pas encore là : l'option « Rituel rapide » (P9), les fragments divins (P7) et les mini-reliquaires des Porteurs (P7).
 
 ---
 
@@ -618,6 +624,7 @@ Chaque personnage a un passif, éventuellement une ressource propre, un avatar (
   - Dent de Creux : chaque fuite rapporte de la Lueur.
 - **Consommables :** des fioles à usage unique en combat, souvent lâchées par les Porteurs. Environ 5 dans la démo.
 - **Malédictions :** effets négatifs persistants, retirables chez le Colporteur ou à un Autel.
+  - **Fait en P3** (`content/curses/`, une par fichier) : elles se portent en combat comme des reliques (même `defineRelic`, mêmes points d'extension). Trois pour l'instant : Lentille fêlée (−10 % de portée des tours), Ténèbres agitées (Creux +10 % de vitesse), Lourd tribut (chaque fuite coûte 1 PV de plus). La barre de la run les affiche, avec leur effet au survol.
 
 ---
 

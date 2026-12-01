@@ -8,9 +8,11 @@ import { sellValue, upgradeCost, upgradeRefusal } from '@/sim/towerProgress';
 import type { World } from '@/sim/world';
 import { summarizeActions, summarizeTower } from '@/sim/summary';
 import { previewTower } from '@/sim/towerStats';
+import type { Star } from '@/run/constellation';
 import { outcomeOf, sealsOf } from '@/run/reliquaries';
 import type { Spoils } from '@/run/rewards';
 import type { RunState } from '@/run/runState';
+import { canTake, choicesAt, eventAt } from '@/run/visits';
 import {
   combatView,
   flowView,
@@ -128,6 +130,24 @@ export function publishRun(run: RunState): void {
   runView.act.value = run.act + 1;
   runView.outcome.value = run.outcome;
   runView.reliquaries.value = run.reliquaries.length;
+  publishIfChanged(runView.curses, [...run.grimoire.curses]);
+}
+
+/** The star being visited (GDD §5.1), with what each choice costs and gives; null closes it. */
+export function publishVisit(visit: { run: RunState; star: Star } | null): void {
+  if (!visit) {
+    runView.visit.value = null;
+    return;
+  }
+  const { run, star } = visit;
+  const choices = choicesAt(run, star).map((choice) => ({
+    id: choice.id,
+    cost: choice.cost ?? 0,
+    effects: choice.effects,
+    taken: run.taken.includes(choice.id),
+    available: canTake(run, choice),
+  }));
+  runView.visit.value = { kind: star.kind, event: eventAt(run, star)?.id ?? null, choices };
 }
 
 /** The first waiting reliquary, as the ritual shows it; null closes the ritual. */
