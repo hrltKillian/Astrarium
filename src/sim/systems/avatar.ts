@@ -1,0 +1,77 @@
+import { TICK_RATE } from '@/core/fixedLoop';
+import { findPath, type Walkable } from '@/core/gridPath';
+import { distance, lerp, type Point } from '@/core/vec2';
+import { fireAt } from '../archetypes/towers/shooter';
+import { attackWhenReady } from '../cooldown';
+import type { AvatarDef } from '../definitions';
+import { isInsideGrid, tileCenter, tileKey, type Tile } from '../grid';
+import type { World } from '../world';
+
+/**
+ * The avatar (GDD §4.7): sent with a right click, it walks around the towers (A*) and shoots
+ * the first enemy in range on its own, weakly, with the same code as shooter towers.
+ */
+export interface Avatar {
+  readonly id: number;
+  readonly def: AvatarDef;
+  position: Point;
+  /** Position at the previous tick, for render interpolation. */
+  previous: Point;
+  /** Tiles per second, for the render to face its direction. */
+  velocity: Point;
+  /** Tile centres still to walk through. */
+  route: Point[];
+  cooldown: number;
+}
+
+export function createAvatar(id: number, def: AvatarDef, at: Point): Avatar {
+  return { id, def, position: at, previous: at, velocity: { x: 0, y: 0 }, route: [], cooldown: 0 };
+}
+
+function tileUnder(point: Point): Tile {
+  return [Math.floor(point.x), Math.floor(point.y)];
+}
+
+function walkable(world: World): Walkable {
+  const towers = new Set(world.towers.map((tower) => tileKey(tower.tile)));
+  return (tile) => isInsideGrid(tile) && !towers.has(tileKey(tile));
+}
+
+/** Sends the avatar to a tile; refused when no way leads there. */
+export function sendAvatar(world: World, tile: Tile): void {
+  const path = findPath(tileUnder(world.avatar.position), tile, walkable(world));
+  if (!path) {
+    world.fx.push({ type: 'commandRejected', reason: 'combat.reject.unreachable' });
+    return;
+  }
+  // The tile it stands on is skipped, so it never steps back to that tile's centre.
+  const [, ...ahead] = path;
+  world.avatar.route = (ahead.length > 0 ? ahead : path).map(tileCenter);
+}
+
+function walk(avatar: Avatar): void {
+  let step = avatar.def.speed / TICK_RATE;
+  for (let next = avatar.route[0]; next && step > 0; next = avatar.route[0]) {
+    const gap = distance(avatar.position, next);
+    if (gap > step) {
+      avatar.position = lerp(avatar.position, next, step / gap);
+      return;
+    }
+    avatar.position = next;
+    avatar.route.shift();
+    step -= gap;
+  }
+}
+
+export function updateAvatar(world: World): void {
+  const { avatar } = world;
+  avatar.previous = avatar.position;
+  walk(avatar);
+  avatar.velocity = {
+    x: (avatar.position.x - avatar.previous.x) * TICK_RATE,
+    y: (avatar.position.y - avatar.previous.y) * TICK_RATE,
+  };
+  attackWhenReady(avatar, avatar.def.cooldown, () =>
+    fireAt(world, { id: avatar.id, position: avatar.position, weapon: avatar.def }),
+  );
+}

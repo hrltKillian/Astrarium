@@ -10,9 +10,10 @@ export type FxEvent =
   | { type: 'leak'; enemyId: number; at: Point }
   | { type: 'death'; enemyId: number; at: Point }
   | { type: 'towerBuilt'; towerId: number }
-  | { type: 'shot'; towerId: number }
-  | { type: 'hit'; at: Point; school: SchoolId }
-  | { type: 'fizzle'; at: Point; school: SchoolId }
+  | { type: 'shot'; sourceId: number }
+  | { type: 'hit'; at: Point; school?: SchoolId }
+  | { type: 'fizzle'; at: Point; school?: SchoolId }
   | { type: 'chain'; towerId: number; points: readonly Point[] }
   | { type: 'pulse'; towerId: number; radius: number }
+  | { type: 'spell'; spell: string; at: Point; radius: number; school?: SchoolId }
   | { type: 'commandRejected'; reason: string };

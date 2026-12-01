@@ -1,4 +1,5 @@
-import { Container, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite } from 'pixi.js';
+import { PALETTE } from '@/core/tokens';
 import type { Point } from '@/core/vec2';
 import { anchorToFrame } from './art/bake';
 import { flameFrame } from './art/recipes/fx';
@@ -15,9 +16,22 @@ function ember(color: number): Container {
   return view;
 }
 
+/** A bolt of starlight: a small four-pointed star in its glow. */
+function starBolt(color: number): Container {
+  const view = new Container();
+  const star = new Graphics().star(0, 0, 4, 5, 1.6).fill({ color: PALETTE.starlight });
+  view.addChild(createGlow(8, color), star);
+  return view;
+}
+
 const PROJECTILE_VISUALS: Readonly<Record<string, (color: number) => Container>> = {
   'projectile/ember': ember,
+  'projectile/starBolt': starBolt,
 };
+
+export function hasProjectileVisual(visual: string): boolean {
+  return visual in PROJECTILE_VISUALS;
+}
 
 export function createProjectileView(visual: string, color: number): Container {
   const make = PROJECTILE_VISUALS[visual];

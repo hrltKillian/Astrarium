@@ -6,8 +6,9 @@ import { ACT1_COMBAT } from './combat';
 const towers = Object.values(ACT1_COMBAT.towers);
 
 describe('content', () => {
-  it('names every tower', () => {
+  it('names every tower and spell', () => {
     for (const tower of towers) expect(() => nameKey('tower', tower.id)).not.toThrow();
+    for (const spell of ACT1_COMBAT.spells) expect(() => nameKey('spell', spell.id)).not.toThrow();
   });
 
   it('only spawns enemies that exist', () => {
@@ -16,7 +17,16 @@ describe('content', () => {
   });
 
   it('has a text for every refusal the simulation can give', () => {
-    const reasons = ['waveInProgress', 'tileBlocked', 'notEnoughGlimmer', 'unknownTower'];
+    const reasons = [
+      'waveInProgress',
+      'tileBlocked',
+      'notEnoughGlimmer',
+      'unknownTower',
+      'notEnoughMana',
+      'spellNotReady',
+      'unknownSpell',
+      'unreachable',
+    ];
     for (const reason of reasons) expect(isMessageKey(`combat.reject.${reason}`)).toBe(true);
   });
 });

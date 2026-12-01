@@ -7,10 +7,12 @@ import type { FxEvent } from './fxEvents';
 import { pathTileKeys, tileCenter, type Tile } from './grid';
 import type { StatusInstance } from './statuses';
 import { tickStatuses } from './statuses';
+import { createAvatar, sendAvatar, updateAvatar, type Avatar } from './systems/avatar';
 import { buildTower } from './systems/building';
 import { resolveLeaks } from './systems/leaks';
 import { moveEnemies } from './systems/movement';
 import { updateProjectiles, type Projectile } from './systems/projectiles';
+import { castSpell, updateSpells } from './systems/spells';
 import { updateTowers } from './systems/towers';
 import { callNextWave, createWaveState, updateWaves, type WaveState } from './systems/waves';
 
@@ -58,8 +60,12 @@ export interface World {
   enemies: Enemy[];
   towers: Tower[];
   projectiles: Projectile[];
+  avatar: Avatar;
   coreHp: number;
   glimmer: number;
+  mana: number;
+  /** Ticks before each spell can be cast again, by spell id. */
+  spellCooldowns: Map<string, number>;
   waves: WaveState;
   commands: Command[];
   /** Events of the last tick, for rendering and audio. */
@@ -67,11 +73,13 @@ export interface World {
   outcome: Outcome;
 }
 
+/** The avatar starts at the Star Core (GDD §4.7). */
 export function createWorld(setup: CombatSetup): World {
   const path = setup.sanctuary.path.map(tileCenter);
+  const core = path.at(-1) ?? { x: 0, y: 0 };
   return {
     tick: 0,
-    nextId: 1,
+    nextId: 2,
     setup,
     path,
     pathLength: pathLength(path),
@@ -79,8 +87,11 @@ export function createWorld(setup: CombatSetup): World {
     enemies: [],
     towers: [],
     projectiles: [],
+    avatar: createAvatar(1, setup.avatar, core),
     coreHp: setup.rules.coreHp,
     glimmer: setup.rules.startingGlimmer,
+    mana: setup.rules.mana.start,
+    spellCooldowns: new Map(),
     waves: createWaveState(setup.rules),
     commands: [],
     fx: [],
@@ -99,7 +110,18 @@ const COMMAND_HANDLERS: Handlers<Command, World> = {
   build: (command, world) => {
     buildTower(world, command);
   },
+  moveAvatar: (command, world) => {
+    sendAvatar(world, command.tile);
+  },
+  castSpell: (command, world) => {
+    castSpell(world, command);
+  },
 };
+
+/** Spells cast during the pause take effect on resume (GDD §4.3). */
+function waitsForResume(command: Command): boolean {
+  return command.type === 'castSpell';
+}
 
 function applyCommands(world: World): void {
   for (const command of world.commands) dispatch(COMMAND_HANDLERS, command, world);
@@ -107,12 +129,17 @@ function applyCommands(world: World): void {
 }
 
 /**
- * Applies the queued commands without advancing time: during the active pause, building and
- * calling a wave take effect at once (GDD §4.3). Its events replace those of the last tick.
+ * Applies the queued commands without advancing time: during the active pause, building,
+ * calling a wave or moving the avatar take effect at once, spells wait for the resume
+ * (GDD §4.3). Its events replace those of the last tick.
  */
 export function applyCommandsNow(world: World): void {
   world.fx = [];
-  if (world.outcome === 'playing') applyCommands(world);
+  if (world.outcome !== 'playing') return;
+  const waiting = world.commands.filter(waitsForResume);
+  world.commands = world.commands.filter((command) => !waitsForResume(command));
+  applyCommands(world);
+  world.commands = waiting;
 }
 
 /** Advances the simulation by one tick. Time keeps counting once the combat is over. */
@@ -126,8 +153,10 @@ export function stepWorld(world: World): void {
   moveEnemies(world);
   resolveLeaks(world);
   updateTowers(world);
+  updateAvatar(world);
   updateProjectiles(world);
   tickStatuses(world);
+  updateSpells(world);
   world.enemies = world.enemies.filter((enemy) => enemy.alive);
   world.projectiles = world.projectiles.filter((projectile) => projectile.alive);
 }

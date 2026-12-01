@@ -13,9 +13,10 @@ import type { Enemy, World } from '../world';
 export interface Projectile {
   readonly id: number;
   readonly def: ProjectileDef;
-  readonly school: SchoolId;
+  readonly school?: SchoolId;
   readonly onHit: readonly Action[];
-  readonly towerId: number;
+  /** The tower or avatar that fired it. */
+  readonly sourceId: number;
   readonly targetId: number;
   position: Point;
   previous: Point;
@@ -32,9 +33,9 @@ export interface Launch {
   readonly from: Point;
   readonly to: Point;
   readonly def: ProjectileDef;
-  readonly school: SchoolId;
+  readonly school?: SchoolId;
   readonly onHit: readonly Action[];
-  readonly towerId: number;
+  readonly sourceId: number;
   readonly targetId: number;
 }
 

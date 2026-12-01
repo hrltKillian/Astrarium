@@ -1,7 +1,7 @@
-import { secondsToTicks } from '@/core/fixedLoop';
 import { strikeChain } from '../archetypes/towers/chain';
 import { pulse } from '../archetypes/towers/pulse';
 import { shoot } from '../archetypes/towers/shooter';
+import { attackWhenReady } from '../cooldown';
 import type { TowerArchetype } from '../definitions';
 import type { Tower, World } from '../world';
 
@@ -14,11 +14,6 @@ const ATTACKS: Readonly<Record<TowerArchetype, (world: World, tower: Tower) => b
 
 export function updateTowers(world: World): void {
   for (const tower of world.towers) {
-    if (tower.cooldown > 0) {
-      tower.cooldown -= 1;
-      continue;
-    }
-    if (ATTACKS[tower.def.archetype](world, tower))
-      tower.cooldown = secondsToTicks(tower.def.cooldown);
+    attackWhenReady(tower, tower.def.cooldown, () => ATTACKS[tower.def.archetype](world, tower));
   }
 }

@@ -1,15 +1,17 @@
 import type { Container } from 'pixi.js';
-import { SCHOOL_COLORS } from '@/core/tokens';
+import { magicColor } from '@/core/tokens';
 import { distance, lerp, type Point } from '@/core/vec2';
+import type { Avatar } from '@/sim/systems/avatar';
 import type { Projectile } from '@/sim/systems/projectiles';
 import type { Enemy, Tower, World } from '@/sim/world';
+import { createAvatarView, type AvatarView } from '../avatarView';
 import { createCreatureView, type CreatureView } from '../creatureView';
 import { CREATURE_FOOT, standAt, TOWER_FOOT, toScreen } from '../layout';
 import { createProjectileView, orientAlong } from '../projectileView';
 import type { TowerLook } from '../art/towerFrame';
 import type { HaloMotion } from '../towerHalo';
 import { createTowerView, type TowerView } from '../towerView';
-import { CREATURE_VISUALS, TOWER_VISUALS, visualFor } from '../visuals';
+import { AVATAR_VISUALS, CREATURE_VISUALS, TOWER_VISUALS, visualFor } from '../visuals';
 import { createViewPool, type ViewPool } from './viewPool';
 
 /** Views of the simulated towers, creatures and projectiles, interpolated between ticks (GDD §14.4). */
@@ -75,8 +77,7 @@ function creaturePool(layer: Container): ViewPool<Enemy, CreatureView, Frame> {
       return view;
     },
     update(view, enemy, frame) {
-      const at = toScreen(lerp(enemy.previous, enemy.position, frame.alpha));
-      standAt(view.view, { x: at.x, y: at.y + CREATURE_FOOT });
+      standAt(view.view, groundAt(enemy, frame.alpha));
       view.face(enemy.velocity.x);
     },
     destroy: (view) => {
@@ -85,17 +86,40 @@ function creaturePool(layer: Container): ViewPool<Enemy, CreatureView, Frame> {
   });
 }
 
-function projectilePool(layer: Container, muzzleOffset: (towerId: number) => Point) {
+/** Ground point of a moving entity between its last two ticks. */
+function groundAt(entity: { previous: Point; position: Point }, alpha: number): Point {
+  const at = toScreen(lerp(entity.previous, entity.position, alpha));
+  return { x: at.x, y: at.y + CREATURE_FOOT };
+}
+
+function avatarPool(layer: Container): ViewPool<Avatar, AvatarView, Frame> {
+  return createViewPool<Avatar, AvatarView, Frame>({
+    create(avatar) {
+      const view = createAvatarView(visualFor(AVATAR_VISUALS, avatar.def.visual));
+      layer.addChild(view.view);
+      return view;
+    },
+    update(view, avatar, frame) {
+      standAt(view.view, groundAt(avatar, frame.alpha));
+      view.update(frame.timeMs, avatar.velocity);
+    },
+    destroy: (view) => {
+      view.view.destroy({ children: true });
+    },
+  });
+}
+
+function projectilePool(layer: Container, muzzleOffset: (sourceId: number) => Point) {
   return createViewPool<Projectile, ProjectileView, Frame>({
     create(projectile, frame) {
-      const view = createProjectileView(projectile.def.visual, SCHOOL_COLORS[projectile.school]);
+      const view = createProjectileView(projectile.def.visual, magicColor(projectile.school));
       view.zIndex = Number.MAX_SAFE_INTEGER;
       layer.addChild(view);
-      const origin = frame.world.towers.find((t) => t.id === projectile.towerId)?.position;
+      const origin = frame.world.towers.find((t) => t.id === projectile.sourceId)?.position;
       return {
         view,
         origin: origin ?? projectile.previous,
-        muzzle: muzzleOffset(projectile.towerId),
+        muzzle: muzzleOffset(projectile.sourceId),
       };
     },
     update(entry, projectile, frame) {
@@ -127,6 +151,7 @@ export function createEntityViews(layer: Container, options: EntityViewOptions =
     return { x: muzzle.x, y: muzzle.y + TOWER_FOOT };
   };
   const projectiles = projectilePool(layer, muzzleOffset);
+  const avatars = avatarPool(layer);
   return {
     tower: (id) => towers.get(id),
     muzzleOf(id, tile) {
@@ -139,6 +164,7 @@ export function createEntityViews(layer: Container, options: EntityViewOptions =
       towers.sync(world.towers, context);
       creatures.sync(world.enemies, context);
       projectiles.sync(world.projectiles, context);
+      avatars.sync([world.avatar], context);
     },
     feet: () => creatures.views().map((c) => ({ x: c.view.x, y: c.view.y })),
   };

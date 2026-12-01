@@ -8,10 +8,15 @@ export const loopView = {
   speed: signal<GameSpeed>(1),
 };
 
-export interface BuildOption {
+/** Something the player can choose in the HUD: a tower to build or a spell to cast. */
+export interface Option {
   id: string;
+  /** Glimmer for a tower, mana for a spell. */
   cost: number;
 }
+
+/** What a left click on the map will do (GDD §13). */
+export type Aim = { kind: 'build'; id: string } | { kind: 'spell'; id: string };
 
 export interface Toast {
   key: MessageKey;
@@ -30,15 +35,19 @@ export const combatView = {
   /** Whole seconds before the next wave, or null while a wave is spawning or none is left. */
   countdown: signal<number | null>(null),
   outcome: signal<'playing' | 'victory' | 'defeat'>('playing'),
-  buildOptions: signal<readonly BuildOption[]>([]),
-  /** Tower chosen in the build bar. */
-  selected: signal<string | null>(null),
+  mana: signal(0),
+  manaMax: signal(0),
+  buildOptions: signal<readonly Option[]>([]),
+  spellOptions: signal<readonly Option[]>([]),
+  /** Whole seconds before each spell is ready again, in slot order. */
+  spellCooldowns: signal<readonly number[]>([]),
+  aim: signal<Aim | null>(null),
   toast: signal<Toast | null>(null),
 };
 
 /** What the UI may ask of the game; the app layer implements it (GDD §14.8). */
 export interface UiActions {
   callWave: () => void;
-  select: (towerId: string | null) => void;
+  aim: (aim: Aim | null) => void;
   retry: () => void;
 }

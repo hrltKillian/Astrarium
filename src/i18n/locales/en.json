@@ -16,5 +16,14 @@
   "combat.reject.unknownTower": "Unknown tower",
   "tower.penitent_lantern.name": "Penitent Lantern",
   "tower.votive_rod.name": "Votive Rod",
-  "tower.pale_moon_wolf.name": "Pale Moon Wolf"
+  "tower.pale_moon_wolf.name": "Pale Moon Wolf",
+  "hud.mana": "Mana {mana}/{max}",
+  "hud.manaCost": "{cost} Mana",
+  "hud.cooldown": "{seconds}s",
+  "combat.reject.notEnoughMana": "Not enough mana",
+  "combat.reject.spellNotReady": "That spell is not ready yet",
+  "combat.reject.unknownSpell": "Unknown spell",
+  "combat.reject.unreachable": "The Astromancer cannot go there",
+  "spell.star_rain.name": "Star Rain",
+  "spell.frost_nova.name": "Frost Nova"
 }

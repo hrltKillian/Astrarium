@@ -1,5 +1,7 @@
+import type { Point } from '@/core/vec2';
 import { harm } from './damage';
 import type { Action } from './definitions';
+import { enemiesWithin } from './queries';
 import { addStatus } from './statuses';
 import type { Enemy, World } from './world';
 
@@ -17,6 +19,17 @@ export function runActions(world: World, enemy: Enemy, actions: readonly Action[
         break;
     }
   }
+}
+
+/** Applies actions to every enemy around a point (pulses, area spells); returns how many were hit. */
+export function runActionsAround(
+  world: World,
+  area: { center: Point; radius: number },
+  actions: readonly Action[],
+): number {
+  const targets = enemiesWithin(world, area.center, area.radius);
+  for (const enemy of targets) runActions(world, enemy, actions);
+  return targets.length;
 }
 
 /** Same actions with their damage multiplied (chain falloff, spell power…). */

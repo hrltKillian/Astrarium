@@ -1,4 +1,10 @@
-import { defineEnemy, defineTower, type CombatSetup } from './definitions';
+import {
+  defineAvatar,
+  defineEnemy,
+  defineSpell,
+  defineTower,
+  type CombatSetup,
+} from './definitions';
 
 /** Small, fast combat used by the simulation tests (one-second countdowns, a 4-tile path). */
 const runner = defineEnemy({
@@ -37,6 +43,25 @@ export const SHOOTER = defineTower({
   visual: 'test',
 });
 
+/** Slow, short-sighted avatar: it only fights when a test brings enemies to it. */
+export const AVATAR = defineAvatar({
+  id: 'avatar',
+  speed: 3,
+  range: 1,
+  cooldown: 1,
+  onHit: [{ type: 'damage', amount: 2 }],
+  projectile: SHOOTER.projectile,
+  visual: 'test',
+});
+
+export const BLAST = defineSpell({
+  id: 'blast',
+  cost: 30,
+  cooldown: 2,
+  radius: 1,
+  actions: [{ type: 'damage', amount: 25 }],
+});
+
 export const TEST_SETUP: CombatSetup = {
   sanctuary: {
     id: 'test',
@@ -52,6 +77,8 @@ export const TEST_SETUP: CombatSetup = {
     { groups: [{ enemy: 'runner', count: 2, every: 0.5, delay: 0 }] },
     { groups: [{ enemy: 'glider', count: 1, every: 1, delay: 0 }] },
   ],
+  avatar: AVATAR,
+  spells: [BLAST],
   rules: {
     startingGlimmer: 100,
     coreHp: 20,
@@ -59,6 +86,7 @@ export const TEST_SETUP: CombatSetup = {
     earlyCallPerSecond: 3,
     firstCountdown: 1,
     betweenWaves: 1,
+    mana: { max: 50, start: 40, perSecond: 6, perKill: 5 },
   },
 };
 
