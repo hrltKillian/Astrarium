@@ -19,3 +19,14 @@ export function formatMessage(template: string, params: MessageParams = {}): str
 export function t(key: MessageKey, params?: MessageParams): string {
   return formatMessage(en[key], params);
 }
+
+export function isMessageKey(key: string): key is MessageKey {
+  return key in en;
+}
+
+/** Key of a content item's name, e.g. `tower.penitent_lantern.name` (checked by the content tests). */
+export function nameKey(kind: 'tower', id: string): MessageKey {
+  const key = `${kind}.${id}.name`;
+  if (!isMessageKey(key)) throw new Error(`Missing text for "${key}"`);
+  return key;
+}

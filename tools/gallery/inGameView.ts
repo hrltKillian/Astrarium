@@ -1,81 +1,65 @@
-import { Container, Graphics, Text, type Ticker } from 'pixi.js';
-import { act1Trail } from '@/content/sanctuaries';
-import type { Tile } from '@/sim/grid';
-import { PALETTE, SCHOOL_COLORS, SERIF_FONT } from '@/core/tokens';
-import { penitentLantern } from '@/render/art/recipes/towers/penitentLantern';
-import type { Rank, TowerStage } from '@/render/art/towerFrame';
-import { drawAtlas } from '@/render/atlasBackground';
-import { drawConstellationPath } from '@/render/constellationPath';
-import {
-  fitToScreen,
-  HUD_ZONES,
-  LOGICAL_HEIGHT,
-  LOGICAL_WIDTH,
-  MAP_AREA,
-  standAt,
-  TILE_SIZE,
-  tileCenter,
-  TOWER_FOOT,
-} from '@/render/layout';
-import { createTowerView } from '@/render/towerView';
-import type { Point } from '@/core/vec2';
-import { createInkTrail } from './inkTrail';
+import { Container, Graphics, Text } from 'pixi.js';
+import { createCombatSession, type CombatSession } from '@/app/combatSession';
+import { ACT1_COMBAT } from '@/content/combat';
+import { createFixedLoop } from '@/core/fixedLoop';
+import { PALETTE, SERIF_FONT } from '@/core/tokens';
+import type { Rank, TowerLook, TowerStage } from '@/render/art/towerFrame';
+import type { EntityViewOptions } from '@/render/combat/entityViews';
+import { fitToScreen, HUD_ZONES } from '@/render/layout';
+import type { CombatSetup } from '@/sim/definitions';
+import { tileKey, type Tile } from '@/sim/grid';
 import { haloMotion, type GallerySettings, type GalleryView, type MountView } from './settings';
-import { createSkirmish, RANGE, type Shooter } from './skirmish';
-import { createWalk, spawnWalkers } from './walkers';
 
-/** Mock sanctuary at the real in-game scale, to judge the art in context. */
+/** The real combat at in-game size (GDD §11), with every tower stage and rank on show. */
+interface Showcase {
+  tower: string;
+  tile: Tile;
+  stage: TowerStage;
+  rank: Rank;
+}
 
 /** A row, a column and a 2×2 block test how adjacent towers overlap; singles show other states. */
-const TOWERS: readonly { tile: Tile; stage: TowerStage; rank: Rank }[] = [
-  { tile: [13, 8], stage: 'level1', rank: 1 },
-  { tile: [14, 8], stage: 'level2', rank: 2 },
-  { tile: [15, 8], stage: 'level3', rank: 3 },
-  { tile: [18, 8], stage: 'branchA', rank: 1 },
-  { tile: [18, 9], stage: 'branchB', rank: 2 },
-  { tile: [18, 10], stage: 'level3', rank: 3 },
-  { tile: [7, 6], stage: 'level1', rank: 2 },
-  { tile: [8, 6], stage: 'branchA', rank: 3 },
-  { tile: [7, 7], stage: 'branchB', rank: 1 },
-  { tile: [8, 7], stage: 'level2', rank: 1 },
-  { tile: [18, 1], stage: 'level2', rank: 3 },
-  { tile: [3, 7], stage: 'branchB', rank: 3 },
+const SHOWCASE: readonly Showcase[] = [
+  { tower: 'penitent_lantern', tile: [13, 8], stage: 'level1', rank: 1 },
+  { tower: 'penitent_lantern', tile: [14, 8], stage: 'level2', rank: 2 },
+  { tower: 'penitent_lantern', tile: [15, 8], stage: 'level3', rank: 3 },
+  { tower: 'penitent_lantern', tile: [18, 8], stage: 'branchA', rank: 1 },
+  { tower: 'penitent_lantern', tile: [18, 9], stage: 'branchB', rank: 2 },
+  { tower: 'penitent_lantern', tile: [18, 10], stage: 'level3', rank: 3 },
+  { tower: 'penitent_lantern', tile: [7, 6], stage: 'level1', rank: 2 },
+  { tower: 'penitent_lantern', tile: [8, 6], stage: 'branchA', rank: 3 },
+  { tower: 'penitent_lantern', tile: [7, 7], stage: 'branchB', rank: 1 },
+  { tower: 'penitent_lantern', tile: [8, 7], stage: 'level2', rank: 1 },
+  { tower: 'penitent_lantern', tile: [18, 1], stage: 'level2', rank: 3 },
+  { tower: 'votive_rod', tile: [13, 5], stage: 'level1', rank: 1 },
+  { tower: 'votive_rod', tile: [3, 7], stage: 'level3', rank: 2 },
+  { tower: 'pale_moon_wolf', tile: [20, 10], stage: 'level1', rank: 1 },
+  { tower: 'pale_moon_wolf', tile: [12, 10], stage: 'level2', rank: 3 },
 ];
 
-function buildGround(): Container {
-  const ground = new Container();
-  const atlas = new Graphics();
-  drawAtlas(atlas, { width: MAP_AREA.width, height: MAP_AREA.height, step: TILE_SIZE });
-  atlas.position.set(MAP_AREA.x, MAP_AREA.y);
-  ground.addChild(
-    new Graphics().rect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT).fill(PALETTE.night),
-    atlas,
-  );
-  return ground;
+/** Plenty of everything: the combat plays all its waves, then starts again. */
+const GALLERY_SETUP: CombatSetup = {
+  ...ACT1_COMBAT,
+  rules: { ...ACT1_COMBAT.rules, startingGlimmer: 1e6, coreHp: 1e6, firstCountdown: 1 },
+};
+
+function showcaseLooks(seed: number): (tower: { tile: Tile }) => TowerLook {
+  const byTile = new Map(SHOWCASE.map((entry) => [tileKey(entry.tile), entry]));
+  return (tower) => {
+    const entry = byTile.get(tileKey(tower.tile));
+    return { stage: entry?.stage ?? 'level1', rank: entry?.rank ?? 1, seed };
+  };
 }
 
-function drawMarkers(points: readonly Point[]): Graphics {
-  const markers = new Graphics();
-  const core = points.at(-1) ?? { x: 0, y: 0 };
-  markers.star(core.x, core.y, 8, 26, 10).fill({ color: PALETTE.gold, alpha: 0.9 });
-  markers.circle(core.x, core.y, 34).stroke({ width: 1.5, color: PALETTE.gold, alpha: 0.7 });
-  const breachY = points[0]?.y ?? 0;
-  markers.ellipse(MAP_AREA.x + MAP_AREA.width, breachY, 14, 30).fill(PALETTE.ink);
-  markers.stroke({ width: 3, color: PALETTE.inkRim });
-  return markers;
-}
-
-function drawRanges(): Graphics {
-  const ranges = new Graphics();
-  for (const tower of TOWERS) {
-    const center = tileCenter(...tower.tile);
-    ranges.circle(center.x, center.y, RANGE).fill({ color: PALETTE.gold, alpha: 0.03 });
-    ranges.stroke({ width: 1, color: PALETTE.gold, alpha: 0.35 });
-    ranges.circle(center.x, center.y, 3).fill({ color: PALETTE.gold, alpha: 0.8 });
+function startShowcase(layer: Container, options: EntityViewOptions): CombatSession {
+  const session = createCombatSession(GALLERY_SETUP, layer, options);
+  for (const { tower, tile } of SHOWCASE) {
+    session.command({ type: 'build', tower, tile }, true);
   }
-  return ranges;
+  return session;
 }
 
+/** Where the DOM HUD sits in the game, to judge the map with its frame. */
 function drawHud(): Container {
   const hud = new Container();
   const panels = new Graphics();
@@ -94,47 +78,30 @@ function drawHud(): Container {
   return hud;
 }
 
-function placeTowers(layer: Container, settings: GallerySettings): Shooter[] {
-  return TOWERS.map((placement, index) => {
-    const look = { stage: placement.stage, rank: placement.rank, seed: settings.seed };
-    const tower = createTowerView(penitentLantern, look, haloMotion(settings));
-    const tile = tileCenter(...placement.tile);
-    standAt(tower.view, { x: tile.x, y: tile.y + TOWER_FOOT });
-    tower.view.scale.set(settings.towerScale);
-    layer.addChild(tower.view);
-    return { tower, tile, cooldownMs: index * 130 };
-  });
+function viewOptions(settings: GallerySettings): EntityViewOptions {
+  return { haloMotion: haloMotion(settings), lookOf: showcaseLooks(settings.seed) };
 }
 
 export const mountInGame: MountView = (app, settings): GalleryView => {
-  const points = act1Trail.path.map((tile) => tileCenter(...tile));
-  const world = new Container();
-  const trail = new Container();
-  const entities = new Container({ sortableChildren: true });
-  const effects = new Container();
-  world.addChild(buildGround(), drawConstellationPath(points), trail);
-  if (settings.showRange) world.addChild(drawRanges());
-  world.addChild(drawMarkers(points), entities, effects);
-  if (settings.showHud) world.addChild(drawHud());
-  const shooters = placeTowers(entities, settings);
-  const walkers = spawnWalkers(entities, points, settings);
-  const walk = createWalk(points, walkers, settings);
-  walk(0);
-  const systems = [walk];
-  if (settings.inkTrail) systems.push(createInkTrail(trail, walkers, settings));
-  if (settings.firing) {
-    const color = SCHOOL_COLORS[penitentLantern.school];
-    systems.push(createSkirmish(effects, shooters, { walkers, settings, color }));
-  }
-  const tick = (ticker: Ticker): void => {
-    for (const shooter of shooters) shooter.tower.update(ticker.lastTime);
-    for (const system of systems) system(ticker.deltaMS);
+  const root = new Container();
+  const combatLayer = new Container();
+  root.addChild(combatLayer);
+  if (settings.showHud) root.addChild(drawHud());
+  app.stage.addChild(root);
+  const options = viewOptions(settings);
+  const loop = { ...createFixedLoop(), speed: settings.speed, paused: !settings.animate };
+  let session = startShowcase(combatLayer, options);
+  const tick = (): void => {
+    if (session.world.outcome !== 'playing') {
+      session.destroy();
+      session = startShowcase(combatLayer, options);
+    }
+    session.frame(loop, app.ticker);
   };
-  if (settings.animate) app.ticker.add(tick);
-  app.stage.addChild(world);
+  app.ticker.add(tick);
   const fit = (): void => {
     app.renderer.resize(window.innerWidth, window.innerHeight);
-    fitToScreen(world, app.screen);
+    fitToScreen(root, app.screen);
   };
   fit();
   window.addEventListener('resize', fit);
@@ -142,7 +109,8 @@ export const mountInGame: MountView = (app, settings): GalleryView => {
     destroy() {
       window.removeEventListener('resize', fit);
       app.ticker.remove(tick);
-      world.destroy({ children: true });
+      session.destroy();
+      root.destroy({ children: true });
     },
   };
 };

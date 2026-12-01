@@ -1,0 +1,137 @@
+import { Container, Graphics } from 'pixi.js';
+import { dispatch, type Handlers } from '@/core/dispatch';
+import { PALETTE, SCHOOL_COLORS } from '@/core/tokens';
+import type { FxEvent } from '@/sim/fxEvents';
+import type { Tile } from '@/sim/grid';
+import type { Tower, World } from '@/sim/world';
+import { TILE_SIZE, tileCenter, toScreen } from '../layout';
+import { createCombatFx, type CombatFx } from './combatFx';
+import { createEntityViews, type EntityViewOptions, type EntityViews } from './entityViews';
+import { createInkTrail } from './inkTrail';
+import { buildSanctuaryGround } from './sanctuaryGround';
+
+/**
+ * The combat on screen: it only reads the world and its events (GDD §14.1). Layers, back to
+ * front: ground, ink trail, placement preview, entities (sorted by depth), effects.
+ */
+export interface PlacementPreview {
+  tile: Tile;
+  /** Tiles. */
+  range: number;
+  valid: boolean;
+}
+
+export interface CombatFrame {
+  alpha: number;
+  timeMs: number;
+  /** Game time elapsed this frame (0 while paused). */
+  deltaMs: number;
+}
+
+export interface CombatScene {
+  view: Container;
+  /** Plays the events of the tick that just ran. */
+  handleFx(world: World): void;
+  render(world: World, frame: CombatFrame): void;
+  /** Cheap to call every frame: the preview is only redrawn when it changes. */
+  setPreview(preview: PlacementPreview | null): void;
+}
+
+interface FxContext {
+  world: World;
+  fx: CombatFx;
+  entities: EntityViews;
+}
+
+function towerOf(world: World, id: number): Tower | undefined {
+  return world.towers.find((tower) => tower.id === id);
+}
+
+/** A tower's attack seen from its light: its flash, then the effect drawn from there. */
+function attackFrom(context: FxContext, id: number): Tower | undefined {
+  context.entities.tower(id)?.fire();
+  return towerOf(context.world, id);
+}
+
+const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
+  shot: (event, context) => {
+    attackFrom(context, event.towerId);
+  },
+  hit: (event, { fx }) => {
+    fx.flash(toScreen(event.at), 16, SCHOOL_COLORS[event.school]);
+  },
+  fizzle: (event, { fx }) => {
+    fx.flash(toScreen(event.at), 7, SCHOOL_COLORS[event.school]);
+  },
+  death: (event, { fx }) => {
+    fx.flash(toScreen(event.at), 14, PALETTE.inkRim);
+  },
+  leak: (event, { fx }) => {
+    fx.flash(toScreen(event.at), 40, PALETTE.alarm);
+  },
+  towerBuilt: (event, { world, fx }) => {
+    const tower = towerOf(world, event.towerId);
+    if (tower) fx.flash(toScreen(tower.position), 28, PALETTE.starlight);
+  },
+  chain: (event, context) => {
+    const tower = attackFrom(context, event.towerId);
+    if (!tower) return;
+    const [, ...links] = event.points.map(toScreen);
+    const muzzle = context.entities.muzzleOf(tower.id, tower.position);
+    context.fx.chain([muzzle, ...links], SCHOOL_COLORS[tower.def.school]);
+  },
+  pulse: (event, context) => {
+    const tower = attackFrom(context, event.towerId);
+    if (!tower) return;
+    const radius = event.radius * TILE_SIZE;
+    context.fx.pulse(toScreen(tower.position), radius, SCHOOL_COLORS[tower.def.school]);
+  },
+};
+
+function drawPreview(graphics: Graphics, preview: PlacementPreview | null): void {
+  graphics.clear();
+  if (!preview) return;
+  const center = tileCenter(...preview.tile);
+  const color = preview.valid ? PALETTE.gold : PALETTE.alarm;
+  graphics.rect(center.x - TILE_SIZE / 2, center.y - TILE_SIZE / 2, TILE_SIZE, TILE_SIZE);
+  graphics.fill({ color, alpha: 0.15 }).stroke({ width: 1.5, color, alpha: 0.8 });
+  graphics.circle(center.x, center.y, preview.range * TILE_SIZE).fill({ color, alpha: 0.05 });
+  graphics.stroke({ width: 1, color, alpha: 0.5 });
+}
+
+export function createCombatScene(world: World, options: EntityViewOptions = {}): CombatScene {
+  const view = new Container();
+  const trailLayer = new Container();
+  const preview = new Graphics();
+  const entityLayer = new Container({ sortableChildren: true });
+  const fxLayer = new Container();
+  view.addChild(
+    buildSanctuaryGround(world.path.map(toScreen)),
+    trailLayer,
+    preview,
+    entityLayer,
+    fxLayer,
+  );
+  const entities = createEntityViews(entityLayer, options);
+  const fx = createCombatFx(fxLayer);
+  const trail = createInkTrail(trailLayer);
+  let shownPreview = 'null';
+  return {
+    view,
+    handleFx(current) {
+      for (const event of current.fx)
+        dispatch(FX_HANDLERS, event, { world: current, fx, entities });
+    },
+    render(current, frame) {
+      entities.sync(current, frame);
+      trail.update(frame.deltaMs, entities.feet());
+      fx.update(frame.deltaMs);
+    },
+    setPreview(next) {
+      const key = JSON.stringify(next);
+      if (key === shownPreview) return;
+      shownPreview = key;
+      drawPreview(preview, next);
+    },
+  };
+}

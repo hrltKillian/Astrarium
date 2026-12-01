@@ -1,5 +1,14 @@
 import { PALETTE, toCssHex } from '@/core/tokens';
-import { engrave, ellipsePath, fillPath, glow, rectPath, shadeVolume, sparkle } from '../../artKit';
+import {
+  engrave,
+  ellipsePath,
+  fillPath,
+  glow,
+  rectPath,
+  shadeVolume,
+  sparkle,
+  type VolumeShading,
+} from '../../artKit';
 import type { Point } from '@/core/vec2';
 import { drawSunburst } from '../../motifs';
 import { defineTowerVisual, ornamentTier, PLINTH_TOP, type TowerLook } from '../../towerFrame';
@@ -13,8 +22,14 @@ import { FIRE, LANTERN_SCHOOL, STAFF_FOOT_X, STAFF_TOP } from './penitentLantern
  * whose head carries a fragment of the Drowned Sun.
  */
 const HEM_Y = 103;
-const BODY_LIT = rectPath(28, 20, { width: 17, height: 90 });
-const BODY_SHADOW = rectPath(59, 20, { width: 30, height: 90 });
+/** Lit and shadowed sides of the figure, built at draw time (paths cannot exist outside a canvas context). */
+function bodyShading(metal: Metal): VolumeShading {
+  return {
+    lit: rectPath(28, 20, { width: 17, height: 90 }),
+    shadow: rectPath(59, 20, { width: 30, height: 90 }),
+    metal: metal.color,
+  };
+}
 
 /** Wavy hem from left to right; `lift` raises it (used for the embroidered trim). */
 function appendHem(path: Path2D, lift: number): void {
@@ -72,7 +87,7 @@ function drawMantle(ctx: Ctx2D, metal: Metal): void {
   mantle.lineTo(67, 44);
   mantle.bezierCurveTo(62, 40, 46, 40, 41, 44);
   fillPath(ctx, mantle, toCssHex(PALETTE.vellum));
-  shadeVolume(ctx, mantle, { lit: BODY_LIT, shadow: BODY_SHADOW, metal: metal.color });
+  shadeVolume(ctx, mantle, bodyShading(metal));
   engrave(ctx, mantle, { ...metal, width: 0.8 });
 }
 
@@ -95,7 +110,7 @@ function paintRobe(ctx: Ctx2D, look: TowerLook, metal: Metal): void {
   cloth.addColorStop(0, toCssHex(PALETTE.vellum));
   cloth.addColorStop(1, toCssHex(PALETTE.night));
   fillPath(ctx, robe, cloth);
-  shadeVolume(ctx, robe, { lit: BODY_LIT, shadow: BODY_SHADOW, metal: metal.color });
+  shadeVolume(ctx, robe, bodyShading(metal));
   spillLight(ctx, robe, look);
   engrave(ctx, foldsPath(), { ...metal, width: 0.5, alpha: 0.55 });
   engrave(ctx, robe, { ...metal, width: 1 });
@@ -128,7 +143,7 @@ function paintArm(ctx: Ctx2D, look: TowerLook, metal: Metal): void {
   sleeve.bezierCurveTo(42, 71, 44, 64, 47.5, 57);
   sleeve.closePath();
   fillPath(ctx, sleeve, toCssHex(PALETTE.vellum));
-  shadeVolume(ctx, sleeve, { lit: BODY_LIT, shadow: BODY_SHADOW, metal: metal.color });
+  shadeVolume(ctx, sleeve, bodyShading(metal));
   spillLight(ctx, sleeve, look);
   const fold = new Path2D();
   fold.moveTo(39, 58);

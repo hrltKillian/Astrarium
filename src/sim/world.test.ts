@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TICK_RATE } from '@/core/fixedLoop';
 import { stateHash } from './hash';
 import { TEST_SETUP } from './testSetup';
-import { createWorld, queueCommand, stepWorld, type World } from './world';
+import { applyCommandsNow, createWorld, queueCommand, stepWorld, type World } from './world';
 
 function run(world: World, ticks: number): void {
   for (let i = 0; i < ticks; i++) stepWorld(world);
@@ -65,6 +65,19 @@ describe('enemies', () => {
     runUntil(world, (w) => w.outcome !== 'playing');
     expect(world.outcome).toBe('defeat');
     expect(world.coreHp).toBe(0);
+  });
+});
+
+describe('commands', () => {
+  it('apply at once during the pause, without advancing time', () => {
+    const world = createWorld(TEST_SETUP);
+    queueCommand(world, { type: 'callWave' });
+    applyCommandsNow(world);
+    expect(world.tick).toBe(0);
+    expect(world.waves.next).toBe(1);
+    expect(world.fx).toContainEqual({ type: 'waveStart', wave: 1 });
+    applyCommandsNow(world);
+    expect(world.fx).toEqual([]);
   });
 });
 

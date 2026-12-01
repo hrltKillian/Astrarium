@@ -1,0 +1,130 @@
+/* The HUD's shared look: engraved gold frames on the night, as in the atlas (GDD §11, §13). */
+.panel {
+  background: color-mix(in srgb, var(--palette-night-deep) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--palette-gold) 45%, transparent);
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--palette-night-deep) 90%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--palette-gold) 18%, transparent);
+}
+
+.button {
+  font: inherit;
+  color: var(--palette-silver);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--palette-gold) 55%, transparent);
+  padding: 0.4em 1.1em;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    border-color 120ms,
+    box-shadow 120ms;
+}
+
+.button:hover {
+  border-color: var(--palette-gold);
+  box-shadow: 0 0 0.8em color-mix(in srgb, var(--palette-gold) 35%, transparent);
+}
+
+.button[aria-pressed='true'] {
+  color: var(--palette-starlight);
+  border-color: var(--palette-gold);
+  background: color-mix(in srgb, var(--palette-gold) 18%, transparent);
+}
+
+.topBar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--hud-top-height);
+  display: flex;
+  align-items: center;
+  gap: 2.5em;
+  padding: 0 3em;
+  box-sizing: border-box;
+  font-size: 1.1em;
+  letter-spacing: 0.12em;
+}
+
+.loop {
+  margin-left: auto;
+}
+
+.gold {
+  color: var(--palette-gold);
+}
+
+.buildBar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--hud-bottom-width);
+  height: var(--hud-bottom-height);
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0 3em;
+  box-sizing: border-box;
+}
+
+.buildOption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  min-width: 12em;
+}
+
+.buildOption[data-unaffordable='true'] {
+  opacity: 0.45;
+}
+
+.toast {
+  position: absolute;
+  top: calc(var(--hud-top-height) + 1.5em);
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.6em 1.6em;
+  letter-spacing: 0.1em;
+  border-color: var(--palette-alarm);
+  animation: toast 2.2s ease forwards;
+}
+
+@keyframes toast {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.outcome {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--palette-night-deep) 70%, transparent);
+}
+
+.outcomeCard {
+  display: grid;
+  justify-items: center;
+  gap: 2em;
+  padding: 3em 5em;
+}
+
+.outcomeTitle {
+  margin: 0;
+  font-weight: normal;
+  font-size: 2.6em;
+  letter-spacing: 0.3em;
+  color: var(--palette-gold);
+}
+
+.outcomeTitle[data-outcome='defeat'] {
+  color: var(--palette-alarm);
+}

@@ -15,7 +15,7 @@ export function mountDebugPanel(game: Game): void {
   const stats = { fps: 0, tick: 0 };
   game.app.ticker.add(() => {
     stats.fps = game.app.ticker.FPS;
-    stats.tick = game.world.tick;
+    stats.tick = game.combat.world.tick;
   });
   pane.addBinding(stats, 'fps', { readonly: true, view: 'graph', min: 0, max: 150 });
   pane.addBinding(stats, 'tick', { readonly: true, format: (value: number) => value.toFixed(0) });

@@ -31,13 +31,8 @@ function createPane(settings: GallerySettings, onChange: () => void): void {
   pane.addBinding(settings, 'seed', { min: 1, max: 999, step: 1 });
   pane.addBinding(settings, 'animate');
   const inGame = pane.addFolder({ title: 'En jeu' });
-  inGame.addBinding(settings, 'inkTrail');
-  inGame.addBinding(settings, 'firing');
-  inGame.addBinding(settings, 'showRange');
   inGame.addBinding(settings, 'showHud');
-  inGame.addBinding(settings, 'towerScale', { min: 0.5, max: 1.5, step: 0.05 });
-  inGame.addBinding(settings, 'enemyScale', { min: 0.3, max: 1.2, step: 0.05 });
-  inGame.addBinding(settings, 'enemySpeed', { min: 0.2, max: 4, step: 0.1 });
+  inGame.addBinding(settings, 'speed', { options: { x1: 1, x2: 2, x3: 3 } });
   inGame.addBinding(settings, 'haloRiseEverySec', { min: 1, max: 20, step: 0.5 });
   inGame.addBinding(settings, 'haloRiseHeight', { min: 0, max: 40, step: 1 });
   inGame.addBinding(settings, 'haloFloatHeight', { min: 0, max: 12, step: 0.25 });
