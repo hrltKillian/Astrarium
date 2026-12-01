@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { PALETTE, tokensToCssVars, toCssHex } from './tokens';
+
+describe('toCssHex', () => {
+  it('pads short values to six digits', () => {
+    expect(toCssHex(0x00000f)).toBe('#00000f');
+  });
+
+  it('converts a full colour', () => {
+    expect(toCssHex(PALETTE.gold)).toBe('#d9b26a');
+  });
+});
+
+describe('tokensToCssVars', () => {
+  it('exposes every token group as a CSS custom property', () => {
+    const vars = tokensToCssVars();
+    expect(vars['--palette-night']).toBe('#070a1c');
+    expect(vars['--school-pyre']).toBe('#ff8a3d');
+    expect(vars['--rarity-legendary']).toBe('#f2c14e');
+  });
+
+  it('uses kebab-case names', () => {
+    expect(tokensToCssVars()['--palette-night-deep']).toBe('#03040d');
+  });
+});

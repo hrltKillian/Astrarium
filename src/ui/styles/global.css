@@ -1,0 +1,40 @@
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--palette-night-deep);
+}
+
+body {
+  display: grid;
+  place-items: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--palette-silver);
+}
+
+/* 16:9 letterboxed stage: the canvas and the UI overlay share the same box. */
+#stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+}
+
+#game,
+#ui-root {
+  position: absolute;
+  inset: 0;
+}
+
+/* The overlay lets clicks through to the canvas, except on interactive panels. */
+#ui-root {
+  pointer-events: none;
+}
+
+#ui-root .interactive {
+  pointer-events: auto;
+}
