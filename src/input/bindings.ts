@@ -9,6 +9,8 @@ export const ACTIONS = [
   'spell2',
   'spell3',
   'spell4',
+  'upgrade',
+  'sell',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 export type Bindings = Readonly<Record<Action, readonly string[]>>;
@@ -24,6 +26,8 @@ export const DEFAULT_BINDINGS: Bindings = {
   spell2: ['KeyW'],
   spell3: ['KeyE'],
   spell4: ['KeyR'],
+  upgrade: ['KeyU'],
+  sell: ['KeyS'],
 };
 
 export function resolveAction(bindings: Bindings, code: string): Action | undefined {

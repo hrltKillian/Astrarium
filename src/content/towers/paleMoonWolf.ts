@@ -1,6 +1,9 @@
 import { defineTower } from '@/sim/definitions';
 
-/** Pale Moon Wolf (pulse): a howl around it that wounds a little and slows. */
+/**
+ * Pale Moon Wolf (pulse): a howl around it that wounds a little and slows.
+ * Branch A, Frost Howl: chills twice as hard. Branch B, Pack Howl: wider and fiercer.
+ */
 export default defineTower({
   id: 'pale_moon_wolf',
   archetype: 'pulse',
@@ -12,5 +15,21 @@ export default defineTower({
     { type: 'damage', amount: 3 },
     { type: 'applyStatus', status: 'slow' },
   ],
+  branches: {
+    A: {
+      changes: {
+        onHit: [
+          { type: 'damage', amount: 3 },
+          { type: 'applyStatus', status: 'slow', stacks: 2 },
+        ],
+      },
+    },
+    B: {
+      modifiers: [
+        { stat: 'range', op: 'add', value: 0.6 },
+        { stat: 'damage', op: 'increased', value: 1 },
+      ],
+    },
+  },
   visual: 'tower/pale_moon_wolf',
 });

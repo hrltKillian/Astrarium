@@ -24,6 +24,13 @@ export function isMessageKey(key: string): key is MessageKey {
   return key in en;
 }
 
+/** Key of a tower branch's name, e.g. `tower.penitent_lantern.branchA` (checked by the content tests). */
+export function branchKey(towerId: string, branch: 'A' | 'B'): MessageKey {
+  const key = `tower.${towerId}.branch${branch}`;
+  if (!isMessageKey(key)) throw new Error(`Missing text for "${key}"`);
+  return key;
+}
+
 /** Key of a content item's name, e.g. `tower.penitent_lantern.name` (checked by the content tests). */
 export function nameKey(kind: 'tower' | 'spell', id: string): MessageKey {
   const key = `${kind}.${id}.name`;

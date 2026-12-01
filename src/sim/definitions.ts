@@ -56,6 +56,8 @@ export interface CombatRules {
   /** Seconds before the first wave, then between two waves. */
   readonly firstCountdown: number;
   readonly betweenWaves: number;
+  /** Levels, branches, sales and ranks (GDD §4.3, §4.4). */
+  readonly progression: Progression;
   /** Mana for the spells (GDD §4.2): passive regeneration and a little per kill. */
   readonly mana: {
     readonly max: number;
@@ -141,6 +143,17 @@ export interface ProjectileDef {
   readonly explosion?: number;
   /** Leaves a lasting zone where it hits or lands. */
   readonly zone?: ZoneDef;
+  /** Fired as a fan of several projectiles, `spread` degrees wide. */
+  readonly volley?: { readonly count: number; readonly spread: number };
+  /** Bursts into shards on its first hit; each carries a share of the damage over `reach` tiles. */
+  readonly split?: {
+    readonly count: number;
+    readonly spread: number;
+    readonly share: number;
+    readonly reach: number;
+  };
+  /** Leaps on to another enemy within `range` after a hit, `count` times. */
+  readonly bounce?: { readonly count: number; readonly range: number };
   readonly visual: string;
 }
 
@@ -183,7 +196,52 @@ interface TowerBase {
   readonly cost: number;
   /** Tiles, measured from the tile centre (GDD §4.4); a support's aura radius. */
   readonly range: number;
+  /** What its own levels 2 and 3 add, on top of the shared progression. */
+  readonly levels?: readonly [TowerStage, TowerStage];
+  /** The specialisations offered at level 3 (GDD §4.4: level 4A or 4B). */
+  readonly branches?: Readonly<Record<Branch, TowerStage>>;
   readonly visual: string;
+}
+
+export type Branch = 'A' | 'B';
+export type Rank = 1 | 2 | 3;
+
+/** Fields a stage of a tower may replace: its archetype, its attack, its projectile… */
+export interface TowerChanges {
+  readonly archetype?: TowerArchetype;
+  readonly cooldown?: number;
+  readonly onHit?: readonly Action[];
+  readonly crit?: Crit;
+  readonly projectile?: ProjectileDef;
+  readonly chain?: ChainDef;
+  readonly cone?: ConeDef;
+  readonly beam?: BeamDef;
+  readonly buffs?: readonly Modifier<TowerStat>[];
+}
+
+/** One step of a tower's growth (GDD §4.4): modifiers on its stats and fields it replaces. */
+export interface TowerStage {
+  readonly modifiers?: readonly Modifier<TowerStat>[];
+  readonly changes?: TowerChanges;
+}
+
+/**
+ * How towers grow (GDD §4.3, §4.4, §9), shared by every tower: costs as shares of the tower's
+ * own cost, the stats every level adds, sales, the surcharge on copies, and the ranks.
+ */
+export interface Progression {
+  /** Cost of levels 2 and 3, as shares of the tower's cost. */
+  readonly levelCosts: readonly [number, number];
+  /** What levels 2 and 3 add to every tower, before its own stages. */
+  readonly levels: readonly [TowerStage, TowerStage];
+  /** Cost of a branch, as a share of the tower's cost. */
+  readonly branchCost: number;
+  /** Share of the Glimmer spent that a sale gives back (all of it during the same wave). */
+  readonly refund: number;
+  /** Extra cost of each copy of a tower already on the map, as a share of its cost. */
+  readonly copySurcharge: number;
+  /** What ranks 2 and 3 of a tower type add (its Awakening comes with the content, P7). */
+  readonly ranks: Readonly<Record<2 | 3, readonly Modifier<TowerStat>[]>>;
 }
 
 /** A tower is data on one archetype (GDD §4.4): the archetype decides how it attacks. */
@@ -234,6 +292,8 @@ export interface CombatSetup {
   readonly spells: readonly SpellDef[];
   readonly statuses: Readonly<Record<string, StatusDef>>;
   readonly reactions: readonly ReactionDef[];
+  /** Rank of each tower type for this run (★1 when absent), from the Grimoire (GDD §4.4). */
+  readonly ranks?: Readonly<Record<string, Rank>>;
   readonly rules: CombatRules;
 }
 

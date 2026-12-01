@@ -10,6 +10,8 @@ export type FxEvent =
   | { type: 'leak'; enemyId: number; at: Point }
   | { type: 'death'; enemyId: number; at: Point }
   | { type: 'towerBuilt'; towerId: number }
+  | { type: 'towerUpgraded'; towerId: number }
+  | { type: 'towerSold'; at: Point }
   | { type: 'shot'; sourceId: number }
   | { type: 'hit'; at: Point; school?: SchoolId }
   | { type: 'fizzle'; at: Point; school?: SchoolId }

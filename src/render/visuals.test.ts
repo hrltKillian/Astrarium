@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ACT1_COMBAT } from '@/content/combat';
+import { everyStage } from '@/sim/towerStages';
 import { hasProjectileVisual } from './projectileView';
 import { AVATAR_VISUALS, CREATURE_VISUALS, towerVisual } from './visuals';
 
@@ -16,8 +17,11 @@ describe('visuals', () => {
     expect(AVATAR_VISUALS[ACT1_COMBAT.avatar.visual]).toBeDefined();
   });
 
-  it('draw every projectile the content fires', () => {
-    const shooters = [...Object.values(ACT1_COMBAT.towers), ACT1_COMBAT.avatar];
+  it('draw every projectile the content fires, at every stage', () => {
+    const stages = Object.values(ACT1_COMBAT.towers).flatMap((tower) =>
+      everyStage(tower, ACT1_COMBAT.rules.progression),
+    );
+    const shooters = [...stages, ACT1_COMBAT.avatar];
     for (const shooter of shooters) {
       if ('projectile' in shooter) {
         expect(hasProjectileVisual(shooter.projectile.visual), shooter.id).toBe(true);

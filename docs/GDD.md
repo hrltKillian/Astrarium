@@ -160,7 +160,7 @@ L'historique des écarts par rapport à la v1 est au §19.
 - Combat normal : 5 à 7 vagues. Élite : 6 à 8 vagues avec un ennemi élite. Boss : un long combat en plusieurs phases.
 - Entre deux vagues, un compte à rebours, que l'on peut couper (appel anticipé) contre de la Lueur bonus.
 - **Pause active :** construire, améliorer, vendre, fusionner et viser un sort restent possibles pendant la pause. Les sorts lancés en pause s'appliquent à la reprise. Vitesse x1, x2 ou x3.
-- Vente d'une tour : 70 % remboursés, 100 % si elle a été posée pendant la même pause ou la même vague.
+- Vente d'une tour : 70 % remboursés, 100 % si elle a été posée pendant la même pause ou la même vague (c'est-à-dire tant qu'aucune nouvelle vague n'a commencé depuis qu'elle a été posée).
 
 ### 4.4 Tours
 
@@ -188,6 +188,22 @@ L'historique des écarts par rapport à la v1 est au §19.
 
 - **Effets partagés.** Une seule implémentation par effet : `damage`, `applyStatus`, `createZone`, `chain`, `knockback`, `spawn`, `modifyStats`. Ils sont réutilisés à l'identique par les tours (à l'impact), les sorts, les capacités d'avatar, les ennemis, les reliques et les réactions. Exemples : Nova de givre = effet d'Impulsion lancé à un point ; Pluie d'étoiles = plusieurs impacts d'Artillerie ; l'aura de soin du Chantre = la logique de Soutien, appliquée aux ennemis.
 - **Niveaux, branches et rangs sont de la donnée :** surcharges de statistiques et effets ajoutés. Exemple : Lancier de Glace, branche B, = l'effet « projectile qui se divise », que l'archétype Tireur sait déjà gérer.
+  - **Mise en œuvre (P2)** :
+    - `content/progression.ts` donne la progression commune à toutes les tours : coût des niveaux en part du coût de la tour (×0,8 puis ×1,2), coût d'une branche (×1,8), ce que chaque niveau ajoute, remboursement, surcoût de 10 % par exemplaire et bonus des rangs ★2 et ★3 ;
+    - chaque tour peut ajouter ses propres `levels` et définit ses deux `branches`. Un stade donne des modificateurs et remplace des champs (archétype, attaque, projectile…) ;
+    - `sim/towerStages.ts` calcule la définition effective d'une tour à son stade ; un test vérifie que chaque stade de chaque tour reste une tour valide.
+  - Le rang s'applique au type de tour (`world.ranks`). En attendant les fusions de reliquaires (P3), il se règle dans le panneau de debug. L'Éveil du rang ★3 viendra avec le contenu (P7).
+  - **Branches des dix tours** (noms anglais dans `en.json`) :
+    - Lanterne du Pénitent : A Bûcher sacré (boule de feu en cloche, flaque de feu) / B Ostensoir (lance de lumière perçante, longue portée) ;
+    - Veilleuse de Givre : A Givre (éclats qui ralentissent en zone) / B Frisson (éventail de trois) ;
+    - Lancier de Glace : A Lance du Nord (perce 6, ralentit deux fois) / B Lance éclatée (se divise en trois) ;
+    - Oiseau-Tonnerre : A Nuée d'orage (trois oiseaux) / B Éclair bondissant (rebondit deux fois) ;
+    - Paratonnerre Votif : A Tempête (6 rebonds qui faiblissent moins) / B Paratonnerre béni (1 rebond, critiques fréquents) ;
+    - Loup de Lune Pâle : A Hurlement glacé (ralentit deux fois) / B Hurlement de meute (plus large, plus fort) ;
+    - Harpe des Vents : A Harpe d'orage (+50 % de cadence) / B Harpe lointaine (plus loin, prête aussi de la portée) ;
+    - Salamandre Couronnée : A Souffle large (120°) / B Dard de feu (30°, longue portée, double dégâts) ;
+    - Œil du Soleil Noyé : A Zénith (plafond 7) / B Regard ardent (monte vite et enflamme) ;
+    - Encensoir : A Encens lourd (flaques plus larges et durables) / B Encensoir balancé (plus rapide, explosion plus petite).
 - **Les ennemis suivent exactement le même modèle** : des archétypes de base, des données et des traits partagés (voir §4.8).
 - **On n'écrit du nouveau code que pour un nouvel archétype ou un nouvel effet réellement nécessaire,** jamais pour une tour en particulier. Ajouter une tour revient à ajouter un fichier de données, une recette visuelle et des clés i18n.
   - Chaque fichier de `content/towers/` s'inscrit tout seul dans le registre (`content/registry.ts`).
@@ -368,7 +384,14 @@ Un **élite** est un ennemi normal auquel on ajoute des affixes : il n'existe pa
   - les propriétés **perçant** (chaque ennemi n'est frappé qu'une fois), **explosion** (rayon) et **zone persistante** (`sim/systems/zones.ts`) ;
   - les **critiques** : une chance et un multiplicateur, statistiques de la tour, tirées dans le flux aléatoire du combat (`world.rng`).
 
-  Division, rebond et tir multiple arriveront avec les branches qui les utilisent.
+  - **Division**, **rebond** et **tir multiple** sont arrivés en P2 avec les branches qui les utilisent. Leurs angles passent par `core/trig.ts`.
+  - Les fragments d'une division volent droit et épargnent l'ennemi d'où ils jaillissent.
+  - La Lanterne du Pénitent suit le tableau ci-dessous :
+    - niveau 3 : éclate en étincelles, explosion de 0,4 case ;
+    - A : boule de feu en cloche, qui laisse une flaque ;
+    - B : lance de lumière perçante.
+
+    Les visuels propres à chaque niveau restent pour P5.
 
 - **Le projectile évolue avec la tour :**
   - **Niveaux 1 → 3** : même comportement, visuel plus fort (taille, traînée, gerbe d'étincelles à l'impact).
@@ -719,6 +742,7 @@ Ces trois principes **priment sur tout le reste**, performance comprise, sauf me
 src/
   main.ts       # point d'entrée : jetons CSS, jeu, interface, outils de dev
   app/          # game (câblage, boucle de frame), combatSession (monde + scène d'un combat), combatInput (souris → commandes),
+                # playerHand (ce que tient le joueur : visée ou tour sélectionnée ; amélioration et vente),
                 # settings, loopControls, uiBridge (état → signals) ; plus tard : GameFlow (machine à états)
   core/         # PUR : rng, fixedLoop, tokens, vec2, polyline, intercept (visée anticipée), dispatch (tables de handlers typées), gridPath (A* sur la grille),
                 # trig (cosinus déterministe) ;
@@ -728,7 +752,8 @@ src/
                 # actions (damage, applyStatus, zone), statuses (piles, durée, transformation), reactions (par paire de statuts),
                 # enemyStats (stats des ennemis modifiées par leurs statuts),
                 # cooldown (rythme d'attaque partagé par tours et avatar), headless (combat joué depuis un script de commandes),
-                # stats (modificateurs, §14.6), towerStats (stats dérivées des tours, recalculées quand la disposition change) ;
+                # stats (modificateurs, §14.6), towerStats (stats dérivées des tours, recalculées quand la disposition change),
+                # towerStages (stade et définition effective d'une tour, rang de son type), towerProgress (amélioration, vente, rang) ;
                 # systems/ : waves, movement (archétypes marcheur, volant), leaks, building, towers, projectiles,
                 # avatar (déplacement A*, tir partagé avec le Tireur), spells (mana, temps de recharge, sorts de zone) ;
                 # systems/zones (zones persistantes) ; archetypes/towers/ : shooter (et artillery, qui tire pareil
@@ -760,7 +785,7 @@ src/
                 # motifs, stainedGlass, emblems, voronoi, noise, geometry
       recipes/  # towers/ (penitentLantern, penitentLanternHead, penitentLanternShape ; greyboxTower, provisoire jusqu'en P7),
                 # enemies/ (prowler, colossus, inkCrow), avatars/ (astromancer, provisoire jusqu'en P4), fx
-  ui/           # Preact : App, hud/ (TopBar, BuildBar, SpellPanel, AimButton, Toast, OutcomeOverlay, LoopIndicator), store (signals, UiActions),
+  ui/           # Preact : App, hud/ (TopBar, BuildBar, SpellPanel, SelectionPanel, AimButton, Toast, OutcomeOverlay, LoopIndicator), store (signals, UiActions),
                 # applyCssTokens (jetons et zones du HUD en variables CSS), styles/ ; plus tard : screens/, components/, tooltips/
   audio/        # audioService (contexte, bruitages, musique), sfx (recettes), intensity (directeur d'intensité du combat),
                 # music/ : theme (mode et tonique par acte), layers (mixage selon l'intensité), generativeMusic (Tone.js)

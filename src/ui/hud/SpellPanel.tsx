@@ -22,7 +22,7 @@ export function SpellPanel({ actions }: { actions: UiActions }) {
   const mana = combatView.mana.value;
   const cooldowns = combatView.spellCooldowns.value;
   return (
-    <aside class={`${styles.panel} ${styles.spellPanel}`}>
+    <>
       <ManaGauge />
       {combatView.spellOptions.value.map((option, slot) => {
         const cooldown = cooldowns[slot] ?? 0;
@@ -41,6 +41,6 @@ export function SpellPanel({ actions }: { actions: UiActions }) {
           />
         );
       })}
-    </aside>
+    </>
   );
 }

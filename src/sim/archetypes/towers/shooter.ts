@@ -3,7 +3,7 @@ import type { Point } from '@/core/vec2';
 import type { SchoolId } from '@/core/tokens';
 import type { Action, ProjectileDef } from '../../definitions';
 import { firstInRange } from '../../queries';
-import { launchProjectile } from '../../systems/projectiles';
+import { fanAngles, launchProjectile, turnAround } from '../../systems/projectiles';
 import type { Enemy, Tower, World } from '../../world';
 
 /** Shooter archetype (GDD §4.4): fires one projectile at the first enemy in range. */
@@ -34,15 +34,18 @@ export function fireAt(world: World, gunner: Gunner): boolean {
   const { position, projectile } = gunner;
   const target = firstInRange(world, position, gunner.range);
   if (!target) return false;
-  launchProjectile(world, {
-    from: position,
-    to: aimPoint(position, target, projectile),
-    def: projectile,
-    school: gunner.school,
-    onHit: gunner.onHit,
-    sourceId: gunner.id,
-    targetId: target.id,
-  });
+  const aim = aimPoint(position, target, projectile);
+  for (const angle of fanAngles(projectile.volley)) {
+    launchProjectile(world, {
+      from: position,
+      to: turnAround(position, aim, angle),
+      def: projectile,
+      school: gunner.school,
+      onHit: gunner.onHit,
+      sourceId: gunner.id,
+      targetId: target.id,
+    });
+  }
   world.fx.push({ type: 'shot', sourceId: gunner.id });
   return true;
 }

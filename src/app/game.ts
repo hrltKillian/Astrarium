@@ -14,7 +14,8 @@ import { listenToCombatPointer, type CombatInput } from './combatInput';
 import { createCombatSession, type CombatSession, type FrameStats } from './combatSession';
 import { applyLoopAction } from './loopControls';
 import { loadSettings, SETTINGS_SLOT, type Settings } from './settings';
-import { publishAim, publishCombat, publishLoopState } from './uiBridge';
+import { letGo, sellSelected, setAim, upgradeSelected } from './playerHand';
+import { publishCombat, publishLoopState, publishSelection } from './uiBridge';
 
 export interface Game {
   app: Application;
@@ -27,15 +28,12 @@ export interface Game {
   settingsSlot: SaveSlot<Partial<Settings>>;
   /** What a left click on the map will do. */
   aim: Aim | null;
+  /** The tower chosen on the map. */
+  selected: number | null;
   /** Timings of the last frame, for the performance overlay. */
   frameStats: FrameStats;
   /** Single entry point for key actions, whatever their source (keyboard, debug panel). */
   dispatch: (action: Action) => void;
-}
-
-function setAim(game: Game, aim: Aim | null): void {
-  game.aim = aim;
-  publishAim(aim);
 }
 
 const SPELL_SLOTS: Partial<Record<Action, number>> = { spell1: 0, spell2: 1, spell3: 2, spell4: 3 };
@@ -48,10 +46,19 @@ function aimSpell(game: Game, slot: number): void {
   setAim(game, aimed ? null : { kind: 'spell', id: spell.id });
 }
 
+const HAND_ACTIONS: Partial<Record<Action, (game: Game) => void>> = {
+  cancel: letGo,
+  upgrade: (game) => {
+    upgradeSelected(game);
+  },
+  sell: sellSelected,
+};
+
 function handleAction(game: Game, action: Action): void {
   const slot = SPELL_SLOTS[action];
+  const hand = HAND_ACTIONS[action];
   if (slot !== undefined) aimSpell(game, slot);
-  else if (action === 'cancel') setAim(game, null);
+  else if (hand) hand(game);
   else applyLoopAction(game.loop, action);
   publishLoopState(game.loop);
   game.audio.playSfx('uiChime');
@@ -71,6 +78,12 @@ export function createUiActions(game: Game): UiActions {
     aim: (aim) => {
       setAim(game, aim);
     },
+    upgrade: (branch) => {
+      upgradeSelected(game, branch);
+    },
+    sell: () => {
+      sellSelected(game);
+    },
     retry: () => {
       restart(game);
     },
@@ -85,6 +98,7 @@ function startFrameLoop(game: Game, input: CombatInput): void {
     game.combat.scene.setPreview(input.preview());
     game.frameStats = game.combat.frame(game.loop, ticker);
     publishCombat(game.combat.world);
+    publishSelection(game.combat.world, game.selected);
     game.audio.setMusicIntensity(intensity.update(game.combat.world, ticker.deltaMS));
   });
 }
@@ -105,6 +119,7 @@ export async function startGame(host: HTMLElement): Promise<Game> {
     audio,
     settingsSlot,
     aim: null,
+    selected: null,
     frameStats: { ticks: 0, simMs: 0, renderMs: 0 },
     dispatch: (action) => {
       handleAction(game, action);

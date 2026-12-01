@@ -148,6 +148,20 @@ export const TEST_SETUP: CombatSetup = {
     firstCountdown: 1,
     betweenWaves: 1,
     mana: { max: 50, start: 40, perSecond: 6, perKill: 5 },
+    progression: {
+      levelCosts: [0.5, 1],
+      levels: [
+        { modifiers: [{ stat: 'damage', op: 'increased', value: 1 }] },
+        { modifiers: [{ stat: 'range', op: 'add', value: 1 }] },
+      ],
+      branchCost: 2,
+      refund: 0.5,
+      copySurcharge: 0.2,
+      ranks: {
+        2: [{ stat: 'damage', op: 'increased', value: 0.5 }],
+        3: [{ stat: 'damage', op: 'increased', value: 1 }],
+      },
+    },
   },
 };
 

@@ -3,15 +3,17 @@ import type { Point } from '@/core/vec2';
 import { isInsideGrid, tileCenter, type Tile } from '@/sim/grid';
 import { buildRefusal } from '@/sim/systems/building';
 import { castRefusal } from '@/sim/systems/spells';
-import type { World } from '@/sim/world';
+import type { Tower, World } from '@/sim/world';
 import type { AimPreview } from '@/render/combat/aimPreview';
 import { toSimulation } from '@/render/layout';
 import type { Aim } from '@/ui/store';
 import type { Game } from './game';
+import { selectTower } from './playerHand';
 
 /**
- * Mouse on the sanctuary (GDD §13): left click builds the chosen tower or casts the chosen
- * spell, right click sends the avatar. What a left click would do is previewed under the pointer.
+ * Mouse on the sanctuary (GDD §13): left click builds the chosen tower, casts the chosen spell
+ * or, with nothing in hand, picks the tower under the pointer; right click sends the avatar.
+ * What a left click would do is previewed under the pointer, and a picked tower shows its reach.
  */
 export interface CombatInput {
   preview(): AimPreview | null;
@@ -42,6 +44,17 @@ function previewOf(world: World, aim: Aim, pointer: Point): AimPreview | null {
   return { center: tileCenter(tile), radius: tower.range, valid, tile };
 }
 
+function towerAt(world: World, tile: Tile): Tower | undefined {
+  return world.towers.find((tower) => tower.tile[0] === tile[0] && tower.tile[1] === tile[1]);
+}
+
+/** The chosen tower's reach, shown like a placement preview. */
+function selectedReach(game: Game): AimPreview | null {
+  const tower = game.combat.world.towers.find((candidate) => candidate.id === game.selected);
+  if (!tower) return null;
+  return { center: tower.position, radius: tower.stats.range, valid: true, tile: tower.tile };
+}
+
 function act(game: Game, aim: Aim, pointer: Point): void {
   const command =
     aim.kind === 'build'
@@ -66,7 +79,9 @@ export function listenToCombatPointer(game: Game): CombatInput {
   });
   stage.on('pointertap', (event) => {
     pointer = pointedAt(game, event);
-    if (event.button === 0 && pointer && game.aim) act(game, game.aim, pointer);
+    if (event.button !== 0 || !pointer) return;
+    if (game.aim) act(game, game.aim, pointer);
+    else selectTower(game, towerAt(game.combat.world, tileOf(pointer))?.id ?? null);
   });
   stage.on('rightdown', (event) => {
     pointer = pointedAt(game, event);
@@ -74,6 +89,9 @@ export function listenToCombatPointer(game: Game): CombatInput {
       game.combat.command({ type: 'moveAvatar', tile: tileOf(pointer) }, game.loop.paused);
   });
   return {
-    preview: () => (pointer && game.aim ? previewOf(game.combat.world, game.aim, pointer) : null),
+    preview() {
+      if (pointer && game.aim) return previewOf(game.combat.world, game.aim, pointer);
+      return selectedReach(game);
+    },
   };
 }

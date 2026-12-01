@@ -1,7 +1,9 @@
 import { TICK_RATE } from '@/core/fixedLoop';
 import type { SchoolId } from '@/core/tokens';
+import { rotateDegrees } from '@/core/trig';
 import { distance, segmentContact, unitVector, type Point } from '@/core/vec2';
-import { runActions, runActionsAround } from '../actions';
+import { runActions, runActionsAround, scaleDamage } from '../actions';
+import { nearestTo } from '../queries';
 import type { Action, ProjectileDef } from '../definitions';
 import type { Enemy, World } from '../world';
 import { createZone } from './zones';
@@ -20,7 +22,8 @@ export interface Projectile {
   readonly onHit: readonly Action[];
   /** The tower or avatar that fired it. */
   readonly sourceId: number;
-  readonly targetId: number;
+  /** Followed by homing projectiles; a bounce picks a new one. */
+  targetId: number;
   /** Tiles it may travel in all (the arc of a lobbed projectile is drawn over it). */
   readonly reach: number;
   position: Point;
@@ -30,6 +33,7 @@ export interface Projectile {
   remaining: number;
   /** Enemies already struck: a piercing projectile never strikes one twice. */
   struck: number[];
+  bounces: number;
   alive: boolean;
 }
 
@@ -44,6 +48,21 @@ export interface Launch {
   readonly onHit: readonly Action[];
   readonly sourceId: number;
   readonly targetId: number;
+  /** Enemies it must not strike (the one a shard burst from). */
+  readonly struck?: readonly number[];
+}
+
+/** Angles of a fan of projectiles, centred on the aim (a single one goes straight). */
+export function fanAngles(volley?: { count: number; spread: number }): number[] {
+  if (!volley || volley.count <= 1) return [0];
+  const step = volley.spread / (volley.count - 1);
+  return Array.from({ length: volley.count }, (_, index) => -volley.spread / 2 + index * step);
+}
+
+/** A point turned around an origin by an angle in degrees. */
+export function turnAround(origin: Point, point: Point, degrees: number): Point {
+  const turned = rotateDegrees({ x: point.x - origin.x, y: point.y - origin.y }, degrees);
+  return { x: origin.x + turned.x, y: origin.y + turned.y };
 }
 
 export function launchProjectile(world: World, launch: Launch): void {
@@ -58,7 +77,8 @@ export function launchProjectile(world: World, launch: Launch): void {
     previous: launch.from,
     direction: unitVector(launch.from, launch.to),
     remaining: reach,
-    struck: [],
+    struck: [...(launch.struck ?? [])],
+    bounces: 0,
     alive: true,
   });
 }
@@ -106,13 +126,61 @@ function move(projectile: Projectile): void {
   projectile.remaining -= step;
 }
 
+/** On its first hit, a splitting projectile bursts into shards that fly on in a fan. */
+function splitInto(world: World, projectile: Projectile, hit: Enemy): void {
+  const { def } = projectile;
+  if (!def.split || projectile.struck.length !== 1) return;
+  // Shards fly straight and plain: they never split, bounce or fan out again.
+  const shard: ProjectileDef = {
+    ...def,
+    motion: 'straight',
+    persistence: 0,
+    pierce: 0,
+    split: undefined,
+    volley: undefined,
+    bounce: undefined,
+  };
+  const ahead = {
+    x: projectile.position.x + projectile.direction.x * def.split.reach,
+    y: projectile.position.y + projectile.direction.y * def.split.reach,
+  };
+  for (const angle of fanAngles(def.split)) {
+    launchProjectile(world, {
+      from: projectile.position,
+      to: turnAround(projectile.position, ahead, angle),
+      def: shard,
+      school: projectile.school,
+      onHit: scaleDamage(projectile.onHit, def.split.share),
+      sourceId: projectile.sourceId,
+      targetId: projectile.targetId,
+      struck: [hit.id],
+    });
+  }
+}
+
+/** After a hit, a bouncing projectile leaps on to the nearest enemy it has not struck yet. */
+function bounceOn(world: World, projectile: Projectile): boolean {
+  const bounce = projectile.def.bounce;
+  if (!bounce || projectile.bounces >= bounce.count) return false;
+  const exclude = new Set(world.enemies.filter((enemy) => projectile.struck.includes(enemy.id)));
+  const next = nearestTo(world, { center: projectile.position, range: bounce.range, exclude });
+  if (!next) return false;
+  projectile.bounces += 1;
+  projectile.targetId = next.id;
+  projectile.direction = unitVector(projectile.position, next.position);
+  projectile.remaining = distance(projectile.position, next.position) + next.def.radius;
+  return true;
+}
+
 /** Straight and homing projectiles: the first enemy crossed, then on through if piercing. */
 function collide(world: World, projectile: Projectile): void {
   const hit = firstContact(world, projectile);
   if (hit) {
     projectile.struck.push(hit.id);
     burst(world, projectile, hit);
-    if (projectile.struck.length > (projectile.def.pierce ?? 0)) projectile.alive = false;
+    splitInto(world, projectile, hit);
+    const spent = projectile.struck.length > (projectile.def.pierce ?? 0);
+    if (spent && !bounceOn(world, projectile)) projectile.alive = false;
   } else if (projectile.remaining <= 0) {
     world.fx.push({ type: 'fizzle', at: projectile.position, school: projectile.school });
     projectile.alive = false;

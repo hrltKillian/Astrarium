@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cosDegrees } from './trig';
+import { cosDegrees, rotateDegrees, sinDegrees } from './trig';
 
 /** Reference cosines, written out: native trigonometry is banned in the pure layers. */
 const REFERENCE: readonly [degrees: number, cosine: number][] = [
@@ -24,5 +24,11 @@ describe('cosDegrees', () => {
 
   it('is exact at the right angles', () => {
     expect([0, 90, 180].map(cosDegrees)).toEqual([1, 0, -1]);
+  });
+
+  it('gives the sine and turns vectors', () => {
+    expect(sinDegrees(30)).toBeCloseTo(0.5, 2);
+    const turned = rotateDegrees({ x: 1, y: 0 }, 90);
+    expect([turned.x, turned.y]).toEqual([0, 1]);
   });
 });

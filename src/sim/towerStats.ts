@@ -1,12 +1,13 @@
 import { distance } from '@/core/vec2';
 import type { Action, TowerDef, TowerStat } from './definitions';
 import { modified, type Modifier } from './stats';
+import { rankOf, stagesOf } from './towerStages';
 import type { Tower, World } from './world';
 
 /**
  * Derived tower stats (GDD §14.6): recomputed when the layout changes, never every tick.
- * For now their modifiers come from the supports in range (GDD §4.4); resonances, levels and
- * relics will add theirs here.
+ * Their modifiers come from the tower's stages and rank, and from the supports in range
+ * (GDD §4.4); resonances and relics will add theirs here.
  */
 export type TowerStats = Readonly<Record<TowerStat, number>>;
 
@@ -50,24 +51,45 @@ export function strikeOf(def: TowerDef, stats: TowerStats): readonly Action[] {
   );
 }
 
-/** Supports lend their modifiers to the attacking towers within their range. */
+/** Supports lend their modifiers to the attacking towers within their range (after levels). */
 function supportsOf(world: World, tower: Tower): Tower[] {
   if (tower.def.archetype === 'support') return [];
   return world.towers.filter(
     (other) =>
       other.def.archetype === 'support' &&
-      distance(other.position, tower.position) <= other.def.range,
+      distance(other.position, tower.position) <= other.stats.range,
   );
 }
 
+/** Modifiers a tower owes to itself: its stages, then the rank of its type. */
+function ownModifiers(world: World, tower: Tower): Modifier<TowerStat>[] {
+  const stages = stagesOf(world, tower).flatMap((stage) => stage.modifiers ?? []);
+  const rank = rankOf(world, tower.base.id);
+  const ranked = rank === 1 ? [] : world.setup.rules.progression.ranks[rank];
+  return [...stages, ...ranked];
+}
+
+function refresh(
+  tower: Tower,
+  modifiers: readonly Modifier<TowerStat>[],
+  boostedBy: Tower[],
+): void {
+  tower.stats = statsWith(tower.def, modifiers);
+  tower.strike = strikeOf(tower.def, tower.stats);
+  tower.boostedBy = boostedBy.map((support) => support.id);
+}
+
+/** Supports first, on their own modifiers alone, so their reach is known for the others. */
 export function refreshTowerStats(world: World): void {
-  for (const tower of world.towers) {
+  const isSupport = (tower: Tower): boolean => tower.def.archetype === 'support';
+  for (const support of world.towers.filter(isSupport)) {
+    refresh(support, ownModifiers(world, support), []);
+  }
+  for (const tower of world.towers.filter((candidate) => !isSupport(candidate))) {
     const supports = supportsOf(world, tower);
-    const modifiers = supports.flatMap((support) =>
+    const lent = supports.flatMap((support) =>
       support.def.archetype === 'support' ? support.def.buffs : [],
     );
-    tower.stats = statsWith(tower.def, modifiers);
-    tower.strike = strikeOf(tower.def, tower.stats);
-    tower.boostedBy = supports.map((support) => support.id);
+    refresh(tower, [...ownModifiers(world, tower), ...lent], supports);
   }
 }

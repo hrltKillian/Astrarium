@@ -1,6 +1,9 @@
-import { Pane } from 'tweakpane';
+import { Pane, type FolderApi } from 'tweakpane';
 import type { Game } from '@/app/game';
 import type { Action } from '@/input/bindings';
+import type { Rank } from '@/sim/definitions';
+import { setRank } from '@/sim/towerProgress';
+import { rankOf } from '@/sim/towerStages';
 import { addPerfMonitor } from './perfMonitor';
 
 /** Developer-only panel (loaded with a dynamic import in DEV builds). Labels here are not player-facing. */
@@ -37,4 +40,18 @@ export function mountDebugPanel(game: Game): void {
   pane.addButton({ title: 'Reset settings' }).on('click', () => {
     void game.settingsSlot.clear();
   });
+  addRankControls(pane.addFolder({ title: 'Ranks', expanded: false }), game);
+}
+
+/** Ranks come from fusing reliquary duplicates (P3); until then they are set here. */
+function addRankControls(folder: FolderApi, game: Game): void {
+  const ranks: Record<string, Rank> = {};
+  for (const id of Object.keys(game.combat.world.setup.towers)) {
+    ranks[id] = rankOf(game.combat.world, id);
+    folder
+      .addBinding(ranks, id, { options: { '★1': 1, '★2': 2, '★3': 3 } })
+      .on('change', (event) => {
+        setRank(game.combat.world, id, event.value);
+      });
+  }
 }
