@@ -64,6 +64,6 @@ export function moveEnemies(world: World): void {
   for (const enemy of world.enemies) {
     if (!enemy.alive) continue;
     enemy.previous = enemy.position;
-    MOTIONS[enemy.def.archetype].move(world, enemy, enemyStat(enemy, 'speed'));
+    MOTIONS[enemy.def.archetype].move(world, enemy, enemyStat(world, enemy, 'speed'));
   }
 }

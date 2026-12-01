@@ -120,7 +120,7 @@ describe('chain and pulse', () => {
     const enemy = addEnemy(world, TEST_SETUP.enemies.runner ?? DUMMY, 2);
     build(world, 'shooter', [2, 1]);
     stepWorld(world);
-    expect(enemyStat(enemy, 'speed')).toBeCloseTo(enemy.def.speed * 0.75, 9);
+    expect(enemyStat(world, enemy, 'speed')).toBeCloseTo(enemy.def.speed * 0.75, 9);
   });
 });
 

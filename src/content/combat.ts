@@ -5,6 +5,7 @@ import { act1Trail } from './sanctuaries';
 import { SPELLS } from './spells';
 import { PROGRESSION } from './progression';
 import { REACTIONS } from './reactions';
+import { RESONANCES } from './resonances';
 import { TOWERS } from './registry';
 import { STATUSES } from './statuses';
 import { ACT1_WAVES } from './waves';
@@ -19,6 +20,7 @@ export const ACT1_COMBAT: CombatSetup = {
   spells: SPELLS,
   statuses: STATUSES,
   reactions: REACTIONS,
+  resonances: RESONANCES,
   rules: {
     startingGlimmer: 150,
     coreHp: 30,

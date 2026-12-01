@@ -140,6 +140,7 @@ export const TEST_SETUP: CombatSetup = {
   spells: [BLAST],
   statuses: Object.fromEntries(TEST_STATUSES.map((status) => [status.id, status])),
   reactions: TEST_REACTIONS,
+  resonances: [],
   rules: {
     startingGlimmer: 100,
     coreHp: 20,

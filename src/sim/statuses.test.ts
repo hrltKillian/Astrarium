@@ -27,10 +27,10 @@ describe('statuses', () => {
   it('turn into another once full: the chill becomes ice, which stops and weakens', () => {
     const { world, target } = setting();
     runActions(world, target, [{ type: 'applyStatus', status: 'chill' }]);
-    expect(enemyStat(target, 'speed')).toBeCloseTo(DUMMY.speed * 0.75, 9);
+    expect(enemyStat(world, target, 'speed')).toBeCloseTo(DUMMY.speed * 0.75, 9);
     runActions(world, target, [{ type: 'applyStatus', status: 'chill' }]);
     expect(ids(target)).toEqual(['ice']);
-    expect(enemyStat(target, 'speed')).toBe(0);
+    expect(enemyStat(world, target, 'speed')).toBe(0);
     runActions(world, target, [{ type: 'damage', amount: 10 }]);
     expect(DUMMY.hp - target.hp).toBe(15);
   });

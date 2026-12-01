@@ -2,6 +2,7 @@ import type { Signal } from '@preact/signals';
 import { TICK_RATE, type FixedLoop } from '@/core/fixedLoop';
 import { isMessageKey } from '@/i18n/i18n';
 import type { Branch } from '@/sim/definitions';
+import { nextTier } from '@/sim/resonances';
 import { buildCost } from '@/sim/systems/building';
 import { sellValue, upgradeCost, upgradeRefusal } from '@/sim/towerProgress';
 import type { World } from '@/sim/world';
@@ -44,6 +45,12 @@ export function publishCombat(world: World): void {
   );
   publishIfChanged(combatView.spellCooldowns, cooldowns);
   publishIfChanged(combatView.buildOptions, buildOptions(world));
+  const resonances = [...world.schoolCounts].map(([school, count]) => ({
+    school,
+    count,
+    next: nextTier(count),
+  }));
+  publishIfChanged(combatView.resonances, resonances);
 }
 
 /** Called once per combat: what does not change while it lasts. */

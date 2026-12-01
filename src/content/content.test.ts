@@ -6,6 +6,12 @@ import { ACT1_COMBAT } from './combat';
 const towers = Object.values(ACT1_COMBAT.towers);
 
 describe('content', () => {
+  it('names every school with a resonance', () => {
+    for (const { school } of ACT1_COMBAT.resonances) {
+      expect(() => nameKey('school', school)).not.toThrow();
+    }
+  });
+
   it('names every tower and spell', () => {
     for (const tower of towers) expect(() => nameKey('tower', tower.id)).not.toThrow();
     for (const spell of ACT1_COMBAT.spells) expect(() => nameKey('spell', spell.id)).not.toThrow();
