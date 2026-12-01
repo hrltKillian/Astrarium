@@ -1,10 +1,12 @@
 import { Application } from 'pixi.js';
 import { Pane } from 'tweakpane';
 import { PALETTE } from '@/core/tokens';
+import { clearTextureCache } from '@/render/art/textureCache';
 import { renderResolution } from '@/render/createRenderer';
 import { mountAtelier } from './atelierView';
 import { mountInGame } from './inGameView';
 import {
+  PATH_STYLES,
   readSettings,
   type GallerySettings,
   type GalleryView,
@@ -29,6 +31,11 @@ function createPane(settings: GallerySettings, onChange: () => void): void {
   pane.addBinding(settings, 'seed', { min: 1, max: 999, step: 1 });
   pane.addBinding(settings, 'animate');
   const inGame = pane.addFolder({ title: 'En jeu' });
+  const pathOptions = Object.fromEntries(PATH_STYLES.map((style) => [style, style]));
+  inGame.addBinding(settings, 'pathStyle', { options: pathOptions });
+  inGame.addBinding(settings, 'inkTrail');
+  inGame.addBinding(settings, 'firing');
+  inGame.addBinding(settings, 'showRange');
   inGame.addBinding(settings, 'showHud');
   inGame.addBinding(settings, 'towerScale', { min: 0.5, max: 1.5, step: 0.05 });
   inGame.addBinding(settings, 'enemyScale', { min: 0.3, max: 1.2, step: 0.05 });
@@ -52,6 +59,7 @@ async function start(): Promise<void> {
   let view: GalleryView | null = null;
   const render = (): void => {
     view?.destroy();
+    clearTextureCache();
     view = MOUNTERS[settings.view](app, settings);
   };
   render();

@@ -1,15 +1,46 @@
 import { PALETTE, SCHOOL_COLORS, toCssHex } from '@/core/tokens';
-import { engrave, ellipsePath, fillPath, glow, rectPath, shadeVolume, sparkle } from '../../artKit';
+import { engrave, ellipsePath, fillPath, rectPath, shadeVolume, sparkle } from '../../artKit';
 import { closedPath, type Point } from '../../geometry';
-import { drawEmbers, drawFlame, drawSunburst } from '../../motifs';
-import { ornamentTier, type TowerLook, type TowerStage } from '../../towerFrame';
+import { drawEmbers, drawSunburst } from '../../motifs';
+import { ornamentTier, type TowerLight, type TowerLook, type TowerStage } from '../../towerFrame';
 import type { Ctx2D } from '../../visual';
 
-/** The staff head changes with the upgrade path: lantern (levels 1-3), Sacred Pyre (A) or Monstrance (B). */
+/**
+ * The staff head changes with the upgrade path: lantern (levels 1-3), Sacred Pyre (A) or Monstrance (B).
+ * Flames and glows are not painted here: they are animated lights (see `headLights`).
+ */
 const FIRE = SCHOOL_COLORS.pyre;
 const STAFF_TOP = { x: 34, y: 23 };
 const LANTERN_X = 22;
 const LANTERN_TOP = 25;
+const MONSTRANCE_CENTER = { x: STAFF_TOP.x, y: 16 };
+const PYRE_FLAMES: readonly NonNullable<TowerLight['flame']>[] = [
+  { base: { x: STAFF_TOP.x, y: STAFF_TOP.y + 1 }, height: 23 },
+  { base: { x: STAFF_TOP.x - 4.5, y: STAFF_TOP.y }, height: 13, lean: -2.5 },
+  { base: { x: STAFF_TOP.x + 4.5, y: STAFF_TOP.y }, height: 15, lean: 2.5 },
+];
+
+interface LanternGeometry {
+  scale: number;
+  bodyTop: number;
+  bodyBottom: number;
+  flameBase: Point;
+  flameHeight: number;
+}
+
+/** Single source for the lantern's proportions, used to paint the cage and to place its flame. */
+function lanternGeometry(stage: TowerStage): LanternGeometry {
+  const scale = 0.85 + 0.15 * ornamentTier(stage);
+  const bodyTop = LANTERN_TOP + 3 * scale;
+  const bodyBottom = bodyTop + 12 * scale;
+  return {
+    scale,
+    bodyTop,
+    bodyBottom,
+    flameBase: { x: LANTERN_X, y: bodyBottom - 1.5 * scale },
+    flameHeight: 8.5 * scale,
+  };
+}
 
 function drawHook(ctx: Ctx2D, metal: number): void {
   const hook = new Path2D();
@@ -19,10 +50,9 @@ function drawHook(ctx: Ctx2D, metal: number): void {
   engrave(ctx, hook, { color: metal, width: 1.1 });
 }
 
-function drawLanternCage(ctx: Ctx2D, scale: number, metal: number): number {
+function drawLanternCage(ctx: Ctx2D, lantern: LanternGeometry, metal: number): void {
+  const { scale, bodyTop, bodyBottom } = lantern;
   const x = LANTERN_X;
-  const bodyTop = LANTERN_TOP + 3 * scale;
-  const bodyBottom = bodyTop + 12 * scale;
   const cap = closedPath([
     { x: x - 5 * scale, y: bodyTop },
     { x, y: LANTERN_TOP },
@@ -41,13 +71,6 @@ function drawLanternCage(ctx: Ctx2D, scale: number, metal: number): number {
     { x: x - 3.5 * scale, y: bodyBottom + 2.5 * scale },
   ]);
   fillPath(ctx, glass, toCssHex(FIRE, 0.18));
-  drawFlame(ctx, {
-    x,
-    baseY: bodyBottom - 1.5 * scale,
-    width: 2.6 * scale,
-    height: 8.5 * scale,
-    color: FIRE,
-  });
   const bars = new Path2D();
   for (const offset of [-1.6, 1.6]) {
     bars.moveTo(x + offset * scale, bodyTop);
@@ -55,17 +78,14 @@ function drawLanternCage(ctx: Ctx2D, scale: number, metal: number): number {
   }
   for (const part of [cap, base]) fillPath(ctx, part, toCssHex(PALETTE.vellum));
   for (const part of [glass, cap, base, bars]) engrave(ctx, part, { color: metal, width: 0.7 });
-  return bodyTop + 6 * scale;
 }
 
 function drawHangingLantern(ctx: Ctx2D, look: TowerLook, metal: number): void {
-  const tier = ornamentTier(look.stage);
-  const scale = 0.85 + 0.15 * tier;
+  const lantern = lanternGeometry(look.stage);
   drawHook(ctx, metal);
-  const heartY = drawLanternCage(ctx, scale, metal);
-  glow(ctx, { x: LANTERN_X, y: heartY, radius: 12 + 5 * tier, color: FIRE, intensity: 0.5 });
-  if (tier >= 3) {
-    const center = { x: LANTERN_X, y: heartY };
+  drawLanternCage(ctx, lantern, metal);
+  if (ornamentTier(look.stage) >= 3) {
+    const center = { x: LANTERN_X, y: lantern.bodyTop + 6 * lantern.scale };
     drawEmbers(ctx, { center, radius: 16, count: 6, seed: look.seed, color: FIRE });
   }
 }
@@ -73,9 +93,6 @@ function drawHangingLantern(ctx: Ctx2D, look: TowerLook, metal: number): void {
 /** Branch A: a brazier crown whose fire spreads burns (area of effect). */
 function drawPyreCrown(ctx: Ctx2D, look: TowerLook, metal: number): void {
   const { x, y } = STAFF_TOP;
-  drawFlame(ctx, { x: x - 4.5, baseY: y, width: 3.2, height: 13, color: FIRE, lean: -2.5 });
-  drawFlame(ctx, { x: x + 4.5, baseY: y, width: 3.2, height: 15, color: FIRE, lean: 2.5 });
-  drawFlame(ctx, { x, baseY: y + 1, width: 5, height: 23, color: FIRE });
   const bowl = new Path2D();
   bowl.ellipse(x, y, 9, 5.5, 0, 0, Math.PI);
   bowl.closePath();
@@ -98,8 +115,7 @@ function drawPyreCrown(ctx: Ctx2D, look: TowerLook, metal: number): void {
 
 /** Branch B: a monstrance that focuses the fragment into a far-reaching beam. */
 function drawMonstrance(ctx: Ctx2D, metal: number): void {
-  const center = { x: STAFF_TOP.x, y: 16 };
-  glow(ctx, { ...center, radius: 34, color: PALETTE.starlight, intensity: 0.3 });
+  const center = MONSTRANCE_CENTER;
   drawSunburst(ctx, { center, inner: 6.5, outer: 17, rays: 16, color: metal });
   const disc = ellipsePath({ ...center, rx: 5.5, ry: 5.5 });
   const light = ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, 5.5);
@@ -112,7 +128,6 @@ function drawMonstrance(ctx: Ctx2D, metal: number): void {
     engrave(ctx, part, { color: metal, width: 0.9 });
   }
   sparkle(ctx, { ...center, size: 3.2, color: PALETTE.starlight });
-  glow(ctx, { ...center, radius: 14, color: FIRE, intensity: 0.55 });
 }
 
 type HeadKind = 'lantern' | 'pyreCrown' | 'monstrance';
@@ -123,15 +138,22 @@ function headKind(stage: TowerStage): HeadKind {
   return 'lantern';
 }
 
-/** Where the fragment's light comes from, so the body can be lit by it. */
-const HEAD_LIGHT: Readonly<Record<HeadKind, Point>> = {
-  lantern: { x: LANTERN_X, y: 35 },
-  pyreCrown: { x: STAFF_TOP.x, y: 12 },
-  monstrance: { x: STAFF_TOP.x, y: 16 },
+function flameLight(flame: NonNullable<TowerLight['flame']>, glowRadius: number): TowerLight {
+  return { center: { x: flame.base.x, y: flame.base.y - flame.height * 0.4 }, glowRadius, flame };
+}
+
+const LIGHTS_BY_KIND: Readonly<Record<HeadKind, (look: TowerLook) => readonly TowerLight[]>> = {
+  lantern: (look) => {
+    const lantern = lanternGeometry(look.stage);
+    const flame = { base: lantern.flameBase, height: lantern.flameHeight };
+    return [flameLight(flame, 12 + 5 * ornamentTier(look.stage))];
+  },
+  pyreCrown: () => PYRE_FLAMES.map((flame, index) => flameLight(flame, index === 0 ? 30 : 10)),
+  monstrance: () => [{ center: MONSTRANCE_CENTER, glowRadius: 34 }],
 };
 
-export function headLight(stage: TowerStage): Point {
-  return HEAD_LIGHT[headKind(stage)];
+export function headLights(look: TowerLook): readonly TowerLight[] {
+  return LIGHTS_BY_KIND[headKind(look.stage)](look);
 }
 
 export function paintStaffHead(ctx: Ctx2D, look: TowerLook, metal: number): void {
