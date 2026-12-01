@@ -1058,6 +1058,8 @@ Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
 
    Si le nombre de tampons coûte trop cher, on passera à une `RenderTexture` d'encre persistante, lue par un filtre (à mesurer avec la scène de stress).
 
+   **Fait en P5.1** (`render/combat/lightLayer.ts`, pixi-filters) : les rayons, étincelles, éclats et anneaux forment la couche lumineuse, seule à recevoir le bloom, à demi-résolution sur une zone fixe. Réglage doux (seuil haut, faible intensité) pour rester une lueur d'étoile, jamais un néon. Les flammes et halos des tours gardent leur lueur pré-cuite.
+
 4. **Couches de rendu**, dans l'ordre :
    1. fond
    2. terrain gravé
