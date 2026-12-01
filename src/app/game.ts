@@ -1,6 +1,7 @@
 import { Container, type Application } from 'pixi.js';
 import { createFixedLoop, type FixedLoop } from '@/core/fixedLoop';
 import { createAudioService, unlockOnFirstGesture, type AudioService } from '@/audio/audioService';
+import { createIntensityDirector } from '@/audio/intensity';
 import { ACT1_COMBAT } from '@/content/combat';
 import type { Action } from '@/input/bindings';
 import { listenToActions } from '@/input/keyboard';
@@ -77,12 +78,14 @@ export function createUiActions(game: Game): UiActions {
 }
 
 function startFrameLoop(game: Game, input: CombatInput): void {
+  const intensity = createIntensityDirector();
   game.app.stage.addChild(game.root);
   game.app.ticker.add((ticker) => {
     fitToScreen(game.root, game.app.screen);
     game.combat.scene.setPreview(input.preview());
     game.frameStats = game.combat.frame(game.loop, ticker);
     publishCombat(game.combat.world);
+    game.audio.setMusicIntensity(intensity.update(game.combat.world, ticker.deltaMS));
   });
 }
 
@@ -92,7 +95,7 @@ export async function startGame(host: HTMLElement): Promise<Game> {
     SETTINGS_SLOT,
   );
   const settings = await loadSettings(settingsSlot);
-  const audio = createAudioService(settings.masterVolume);
+  const audio = createAudioService(settings.masterVolume, ACT1_COMBAT.sanctuary.id);
   const root = new Container();
   const game: Game = {
     app: await createRenderer(host),

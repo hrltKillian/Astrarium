@@ -21,7 +21,8 @@
   "dependencies": {
     "@preact/signals": "^2.11.4",
     "pixi.js": "^8.23.0",
-    "preact": "^11.2.0"
+    "preact": "^11.2.0",
+    "tone": "^15.1.22"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
