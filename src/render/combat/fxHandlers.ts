@@ -1,6 +1,7 @@
 import { dispatch, type Handlers } from '@/core/dispatch';
 import { magicColor, PALETTE, SCHOOL_COLORS } from '@/core/tokens';
 import type { FxEvent } from '@/sim/fxEvents';
+import { corePosition } from '@/sim/terrain';
 import type { Tower, World } from '@/sim/world';
 import { TILE_SIZE, toScreen } from '../layout';
 import type { CombatFx } from './combatFx';
@@ -69,6 +70,13 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
     fx.flash(at, 90, PALETTE.starlight);
     fx.pulse(at, 140, PALETTE.inkRim);
     particles.burst({ at, count: 40, color: PALETTE.starlight, speed: 220 });
+  },
+  // The sigil burns over the whole sanctuary, from the Star Core.
+  rite: (_event, { world, fx, particles }) => {
+    const at = toScreen(corePosition(world));
+    fx.flash(at, 220, PALETTE.gold);
+    fx.pulse(at, 900, PALETTE.gold);
+    particles.burst({ at, count: 60, color: PALETTE.starlight, speed: 420 });
   },
   relic: (event, { fx, particles }) => {
     const at = toScreen(event.at);

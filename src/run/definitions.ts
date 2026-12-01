@@ -1,4 +1,5 @@
-import type { Rank, SanctuaryDef } from '@/sim/definitions';
+import type { Rank } from '@/sim/definitions';
+import type { SanctuaryDef } from '@/sim/sanctuaryDefinitions';
 
 /**
  * Shapes of the run content (GDD §5): acts, their constellations and the Grimoire. Content
@@ -39,6 +40,8 @@ export interface ActDef {
   readonly boss: string;
   /** Affixes drawn for the elites of the red stars (GDD §4.8). */
   readonly affixes: readonly string[];
+  /** Black stars hidden in the act, shown from a Corruption tier on (GDD §5.1). */
+  readonly blackStars: number;
   /** How hard the waves grow (GDD §4.3), in threat: enemies cost their reward. */
   readonly pace: { readonly firstWave: number; readonly perWave: number; readonly perRow: number };
 }
@@ -51,6 +54,7 @@ export interface Rewards {
   readonly combat: readonly [number, number];
   readonly elite: number;
   readonly boss: number;
+  readonly blackStar: number;
   /** Corruption a red star adds. */
   readonly eliteCorruption: number;
   /** Chance that a combat star also gives a common reliquary; elites and bosses always do. */
@@ -95,6 +99,26 @@ export interface EventDef {
   readonly choices: readonly Choice[];
 }
 
+/**
+ * A tier of Corruption (GDD §5.2): from its threshold on, its effects add to the tiers below.
+ * Chances are between 0 and 1.
+ */
+export interface CorruptionTier {
+  readonly at: number;
+  /** Extra hit points of every enemy, as a share. */
+  readonly enemyHp?: number;
+  /** Chance that a reliquary rises one rarity. */
+  readonly reliquaryRise?: number;
+  /** Plain combats bring affixed enemies too. */
+  readonly affixedCombats?: boolean;
+  /** The act's black stars show and can be reached. */
+  readonly blackStars?: boolean;
+  /** Chance that a combat's last wave brings an Eclipse: an enemy with two affixes. */
+  readonly eclipse?: number;
+  /** A rising reliquary may reach the divine. */
+  readonly divine?: boolean;
+}
+
 /** The Peddler's prices in Starshards (GDD §5.1, §9): a relic or a spell costs by its rarity. */
 export interface Prices {
   readonly reliquary: number;
@@ -128,6 +152,9 @@ export interface RunSetup {
   readonly events: readonly EventDef[];
   /** Curses a Night may bring upon the Grimoire. */
   readonly curses: readonly string[];
+  readonly corruption: readonly CorruptionTier[];
+  /** Rows ahead whose omens can be read; farther ones are fogged (GDD §5.2). */
+  readonly omenRange: number;
   readonly prices: Prices;
   readonly reliquaries: ReliquaryRules;
   /** The Grimoire a Night starts with (the Astromancer's, GDD §7). */

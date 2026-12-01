@@ -27,6 +27,8 @@ export interface MapState {
   map: Constellation;
   path: readonly string[];
   reachable: readonly string[];
+  /** 0 to 1: the Corruption's ink creeping in from the atlas edges (GDD §5.2). */
+  darkness: number;
 }
 
 export interface ConstellationView {
@@ -38,6 +40,26 @@ export interface ConstellationView {
 export interface MapHandlers {
   onChoose: (starId: string) => void;
   onHover: (starId: string | null) => void;
+}
+
+const INK_BANDS = 10;
+const INK_BAND_WIDTH = 14;
+
+/** Ink thickening toward the edges of the atlas, darker with each Corruption tier. */
+function drawInkEdges(darkness: number): Graphics {
+  const ink = new Graphics();
+  for (let band = 0; band < INK_BANDS; band++) {
+    const inset = band * INK_BAND_WIDTH + INK_BAND_WIDTH / 2;
+    const alpha = darkness * 0.7 * (1 - band / INK_BANDS);
+    ink.rect(
+      MAP_AREA.x + inset,
+      MAP_AREA.y + inset,
+      MAP_AREA.width - inset * 2,
+      MAP_AREA.height - inset * 2,
+    );
+    ink.stroke({ width: INK_BAND_WIDTH, color: PALETTE.ink, alpha });
+  }
+  return ink;
 }
 
 function placeOf(map: Constellation, star: Star): Point {
@@ -115,6 +137,7 @@ export function createConstellationView(handlers: MapHandlers): ConstellationVie
         layer.addChild(node);
         if (state.reachable.includes(star.id)) pulsing.push(node);
       }
+      if (state.darkness > 0) layer.addChild(drawInkEdges(state.darkness));
     },
     update(timeMs) {
       const scale = 1 + 0.12 * Math.sin(timeMs * 0.004);

@@ -1,5 +1,5 @@
 import { forkRng, pickFrom } from '@/core/rng';
-import type { PlacedTower, SanctuaryDef, Terrain, TerrainEffect } from '@/sim/definitions';
+import type { PlacedTower, SanctuaryDef, Terrain, TerrainEffect } from '@/sim/sanctuaryDefinitions';
 import type { Star } from './constellation';
 import type { ActDef } from './definitions';
 import type { RunState } from './runState';

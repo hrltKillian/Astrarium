@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { runActions } from './actions';
-import type { PlacedTower, Terrain } from './definitions';
+import type { PlacedTower, Terrain } from './sanctuaryDefinitions';
 import { enemyStat } from './enemyStats';
 import { addEnemy } from './spawn';
 import { placedTowers } from './systems/building';

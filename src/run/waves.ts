@@ -13,7 +13,12 @@ export interface WaveSpec {
   star: Star;
   enemies: Readonly<Record<string, EnemyDef>>;
   rng: Rng;
+  /** What the Corruption adds (GDD §5.2): affixes in plain combats, the chance of an Eclipse. */
+  dark?: { affixedCombats: boolean; eclipse: number };
 }
+
+/** A black star fights as if it stood this many rows further. */
+const BLACK_STAR_ROWS = 2;
 
 const BOSS_WAVES = 8;
 
@@ -48,9 +53,13 @@ function familiesOf(spec: WaveSpec): readonly string[] {
   return spec.star.families.length > 0 ? spec.star.families : spec.act.families;
 }
 
+function rowOf(star: Star): number {
+  return star.row + (star.kind === 'blackStar' ? BLACK_STAR_ROWS : 0);
+}
+
 function regularWave(spec: WaveSpec, wave: number): WaveDef {
   const { pace } = spec.act;
-  const threat = pace.firstWave + pace.perWave * wave + pace.perRow * spec.star.row;
+  const threat = pace.firstWave + pace.perWave * wave + pace.perRow * rowOf(spec.star);
   const families = familiesOf(spec);
   const shares = families.length > 1 ? [0.6, 0.4] : [1];
   const groups = shares.flatMap((share, index) => {
@@ -60,19 +69,42 @@ function regularWave(spec: WaveSpec, wave: number): WaveDef {
   return { groups };
 }
 
-/** A red star's last wave brings elites: its own enemies with one or two affixes. */
+function affixesOf(spec: WaveSpec, count: number): string[] {
+  return Array.from({ length: count }, () => pickFrom(spec.rng, spec.act.affixes));
+}
+
+/** A red or black star's last wave brings elites: its own enemies with one or two affixes. */
 function withElites(spec: WaveSpec, wave: WaveDef): WaveDef {
-  const family = pickFrom(spec.rng, familiesOf(spec));
-  const affixes = [pickFrom(spec.rng, spec.act.affixes)];
-  if (spec.star.row >= 4) affixes.push(pickFrom(spec.rng, spec.act.affixes));
+  const row = rowOf(spec.star);
   const elites = {
-    enemy: family,
-    count: 1 + Math.floor(spec.star.row / 3),
+    enemy: pickFrom(spec.rng, familiesOf(spec)),
+    count: 1 + Math.floor(row / 3),
     every: 3,
     delay: 2,
-    affixes,
+    affixes: affixesOf(spec, row >= 4 ? 2 : 1),
   };
   return { groups: [...wave.groups, elites] };
+}
+
+/**
+ * The Corruption's touch: from the third wave on, a plain combat's first group carries an
+ * affix; and the last wave may bring an Eclipse, an enemy with two affixes (GDD §5.2).
+ */
+function darkened(spec: WaveSpec, waves: WaveDef[]): WaveDef[] {
+  const { dark } = spec;
+  if (!dark) return waves;
+  const touched = waves.map((wave, index) => {
+    const [first, ...rest] = wave.groups;
+    if (!dark.affixedCombats || spec.star.kind !== 'combat' || index < 2 || !first) return wave;
+    return { groups: [{ ...first, affixes: affixesOf(spec, 1) }, ...rest] };
+  });
+  const last = touched.at(-1);
+  if (!last || spec.star.kind === 'boss' || nextFloat(spec.rng) >= dark.eclipse) return touched;
+  const eclipse = { enemy: pickFrom(spec.rng, familiesOf(spec)), count: 1, every: 1, delay: 6 };
+  touched[touched.length - 1] = {
+    groups: [...last.groups, { ...eclipse, affixes: affixesOf(spec, 2) }],
+  };
+  return touched;
 }
 
 export function generateWaves(spec: WaveSpec): WaveDef[] {
@@ -87,5 +119,5 @@ export function generateWaves(spec: WaveSpec): WaveDef[] {
   } else if (kind !== 'combat') {
     waves[count - 1] = withElites(spec, last);
   }
-  return waves;
+  return darkened(spec, waves);
 }

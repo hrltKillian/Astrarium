@@ -16,24 +16,29 @@ const star = (kind: Star['kind']): Star => ({
 });
 
 describe('spoils', () => {
-  it('pay a combat 15 to 25 Starshards, and sometimes a common reliquary', () => {
+  it('pay a combat 10 to 20 Starshards, and sometimes a common reliquary', () => {
     const run = startRun(TEST_RUN_SETUP, 4);
     for (let i = 0; i < 30; i++) {
       const spoils = spoilsOf(run, star('combat'));
-      expect(spoils.starshards).toBeGreaterThanOrEqual(15);
-      expect(spoils.starshards).toBeLessThanOrEqual(25);
+      expect(spoils.starshards).toBeGreaterThanOrEqual(10);
+      expect(spoils.starshards).toBeLessThanOrEqual(20);
       expect([null, 'common']).toContain(spoils.reliquary);
     }
   });
 
-  it('give a red star Starshards, Corruption and a rare reliquary; the boss a legendary one', () => {
+  it('give a red star Starshards, Corruption and a rare reliquary; the boss and a black star a legendary one', () => {
     const run = startRun(TEST_RUN_SETUP, 4);
     claim(run, spoilsOf(run, star('elite')));
     const rarities = run.reliquaries.map((reliquary) => reliquary.rarity);
-    expect([run.starshards, run.corruption, rarities]).toEqual([40, 10, ['rare']]);
+    expect([run.starshards, run.corruption, rarities]).toEqual([30, 5, ['rare']]);
     expect(spoilsOf(run, star('boss'))).toEqual({
-      starshards: 100,
+      starshards: 80,
       corruption: 0,
+      reliquary: 'legendary',
+    });
+    expect(spoilsOf(run, star('blackStar'))).toEqual({
+      starshards: 90,
+      corruption: 5,
       reliquary: 'legendary',
     });
   });

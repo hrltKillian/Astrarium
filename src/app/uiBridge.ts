@@ -9,7 +9,9 @@ import type { World } from '@/sim/world';
 import { summarizeActions, summarizeTower } from '@/sim/summary';
 import { previewTower } from '@/sim/towerStats';
 import type { Star } from '@/run/constellation';
+import { corruptionTier } from '@/run/corruption';
 import { outcomeOf, sealsOf } from '@/run/reliquaries';
+import { sigilOf } from '@/run/sigil';
 import type { Spoils } from '@/run/rewards';
 import type { RunState } from '@/run/runState';
 import { canTake, choicesAt, eventAt } from '@/run/visits';
@@ -72,6 +74,25 @@ export function publishCombat(world: World): void {
     next: nextTier(count),
   }));
   publishIfChanged(combatView.resonances, resonances);
+  publishRite(world);
+}
+
+function publishRite(world: World): void {
+  const rite = world.setup.rite;
+  const actions = rite?.actions ?? [];
+  const sum = (values: number[]): number => values.reduce((total, value) => total + value, 0);
+  const view = rite && {
+    id: rite.id,
+    power: rite.power,
+    ready: world.riteReady,
+    damage: sum(actions.map((action) => (action.type === 'damage' ? action.amount : 0))),
+    stacks: sum(
+      actions.map((action) => (action.type === 'applyStatus' ? (action.stacks ?? 1) : 0)),
+    ),
+    glimmer: rite.glimmer ?? 0,
+    mana: rite.mana ?? 0,
+  };
+  publishIfChanged(combatView.rite, view ?? null);
 }
 
 /** Called once per combat: what does not change while it lasts. */
@@ -131,6 +152,12 @@ export function publishRun(run: RunState): void {
   runView.outcome.value = run.outcome;
   runView.reliquaries.value = run.reliquaries.length;
   publishIfChanged(runView.curses, [...run.grimoire.curses]);
+  publishIfChanged(runView.sigil, sigilOf(run));
+  runView.corruptionTier.value = corruptionTier(run);
+  publishIfChanged(
+    runView.corruptionTiers,
+    run.setup.corruption.map((tier) => tier.at),
+  );
 }
 
 /** The star being visited (GDD §5.1), with what each choice costs and gives; null closes it. */

@@ -5,8 +5,9 @@ import { grantReliquary } from './reliquaries';
 import type { RunState } from './runState';
 
 /**
- * What a won star gives (GDD §5.1, §6, §9): Starshards, Corruption for a red star, and a
- * reliquary, always after an elite or the boss, sometimes after a combat.
+ * What a won star gives (GDD §5.1, §6, §9): Starshards, Corruption for a red or black star, and
+ * a reliquary, always after an elite, a black star or the boss, sometimes after a combat. The
+ * black star's divine reward is a legendary reliquary until the divine fragments come (P7).
  */
 export interface Spoils {
   starshards: number;
@@ -20,8 +21,13 @@ export function spoilsOf(run: RunState, star: Star): Spoils {
   switch (star.kind) {
     case 'boss':
       return { starshards: rewards.boss, corruption: 0, reliquary: 'legendary' };
-    case 'elite':
     case 'blackStar':
+      return {
+        starshards: rewards.blackStar,
+        corruption: rewards.eliteCorruption,
+        reliquary: 'legendary',
+      };
+    case 'elite':
       return { starshards: rewards.elite, corruption: rewards.eliteCorruption, reliquary: 'rare' };
     default: {
       const [least, most] = rewards.combat;

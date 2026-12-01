@@ -1,6 +1,7 @@
 import { Pane, type FolderApi } from 'tweakpane';
 import type { Game } from '@/app/game';
 import type { Action } from '@/input/bindings';
+import { redrawMap } from '@/app/flow';
 import { publishRun } from '@/app/uiBridge';
 import { RELICS, TOWERS } from '@/content/registry';
 import { grantReliquary } from '@/run/reliquaries';
@@ -47,6 +48,12 @@ export function mountDebugPanel(game: Game): void {
     if (game.flow.screen === 'title') return;
     grantReliquary(game.flow.run, 'rare');
     publishRun(game.flow.run);
+  });
+  pane.addButton({ title: 'Corruption +25' }).on('click', () => {
+    if (game.flow.screen === 'title') return;
+    game.flow.run.corruption = Math.min(100, game.flow.run.corruption + 25);
+    publishRun(game.flow.run);
+    redrawMap(game);
   });
   addRankControls(pane.addFolder({ title: 'Ranks', expanded: false }), game);
   addRelicControls(pane.addFolder({ title: 'Relics', expanded: false }), game);

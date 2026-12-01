@@ -39,10 +39,11 @@ describe('constellations', () => {
     }
   });
 
-  it('never cross their links, and hold about fifteen stars', () => {
+  it('never cross their links, and hold about fifteen stars and a black star', () => {
     for (const map of maps) {
-      expect(map.stars.length).toBeGreaterThanOrEqual(12);
-      expect(map.stars.length).toBeLessThanOrEqual(19);
+      expect(map.stars.length).toBeGreaterThanOrEqual(13);
+      expect(map.stars.length).toBeLessThanOrEqual(20);
+      expect(map.stars.filter((star) => star.kind === 'blackStar')).toHaveLength(1);
       for (const star of map.stars) {
         const targets = star.next.map((id) => starById(map, id)?.x ?? 0);
         const later = map.stars.filter((other) => other.row === star.row && other.x > star.x);

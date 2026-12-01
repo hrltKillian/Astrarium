@@ -11,4 +11,5 @@ export type Command =
   | { type: 'sell'; towerId: number }
   | { type: 'moveAvatar'; tile: Tile }
   /** `at` is in tile units. */
-  | { type: 'castSpell'; spell: string; at: Point };
+  | { type: 'castSpell'; spell: string; at: Point }
+  | { type: 'invokeRite' };

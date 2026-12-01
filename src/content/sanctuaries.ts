@@ -1,4 +1,4 @@
-import type { SanctuaryDef } from '@/sim/definitions';
+import type { SanctuaryDef } from '@/sim/sanctuaryDefinitions';
 import type { Tile } from '@/sim/grid';
 
 /** Every tile of a rectangle, corners included. */

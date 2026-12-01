@@ -14,6 +14,7 @@ function Omen() {
   return (
     <>
       <h2 class={styles.omenTitle}>{t(nameKey('star', omen.kind))}</h2>
+      {omen.fogged && <span class={styles.muted}>{t('map.fogged')}</span>}
       {omen.house && <span>{t('map.house', { house: t(nameKey('house', omen.house)) })}</span>}
       {omen.influence && (
         <>

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { contentKey, descriptionKey, nameKey } from '@/i18n/i18n';
-import type { Choice, RunEffect } from '@/run/definitions';
+import { HOUSES, type Choice, type RunEffect } from '@/run/definitions';
 import { isInsideGrid } from '@/sim/grid';
 import { ACT1_COMBAT } from './combat';
 import { INFLUENCES } from './influences';
 import { CURSES, RELICS } from './registry';
+import { RITES } from './rites';
 import { RUN_SETUP } from './run';
 
 /** Every relic, spell or curse a choice names must exist. */
@@ -118,5 +119,25 @@ describe('run content', () => {
       if (INFLUENCES[influence]?.breach) expect(slot.at(-1), influence).toEqual(core);
       else expect(slot.every(isInsideGrid), influence).toBe(true);
     }
+  });
+
+  it('has a Rite for each House and for Harmony, named, told, striking with known statuses', () => {
+    for (const id of [...HOUSES, 'harmony']) {
+      const rite = RITES[id];
+      expect(rite?.id, id).toBe(id);
+      expect(() => [nameKey('rite', id), descriptionKey('rite', id)], id).not.toThrow();
+      for (const action of rite?.actions ?? []) {
+        if (action.type === 'applyStatus')
+          expect(ACT1_COMBAT.statuses[action.status]).toBeDefined();
+      }
+    }
+  });
+
+  it('tells every Corruption tier, in rising order', () => {
+    const thresholds = RUN_SETUP.corruption.map((tier) => tier.at);
+    expect(thresholds).toEqual([...thresholds].sort((a, b) => a - b));
+    RUN_SETUP.corruption.forEach((_, index) => {
+      expect(() => contentKey(`corruption.tier.${String(index)}`)).not.toThrow();
+    });
   });
 });

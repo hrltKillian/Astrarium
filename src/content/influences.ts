@@ -1,4 +1,4 @@
-import type { TerrainEffect } from '@/sim/definitions';
+import type { TerrainEffect } from '@/sim/sanctuaryDefinitions';
 
 /**
  * What each influence does to the sanctuary tiles it wakes (GDD §5.2); where it acts comes from

@@ -1,8 +1,11 @@
 import { forkRng } from '@/core/rng';
-import type { CombatSetup, RelicDef, TerrainEffect } from '@/sim/definitions';
+import type { CombatSetup, EnemyDef, RelicDef } from '@/sim/definitions';
+import type { RiteDef, TerrainEffect } from '@/sim/sanctuaryDefinitions';
 import type { Star } from './constellation';
 import type { RunState } from './runState';
+import { corruptionEffects } from './corruption';
 import { templateOf, terrainOf } from './sanctuary';
+import { riteOf, sigilOf } from './sigil';
 import { generateWaves } from './waves';
 
 /**
@@ -18,6 +21,26 @@ export interface CombatContent {
   readonly relics: Readonly<Record<string, RelicDef>>;
   /** What each influence does to the tiles it wakes (GDD §5.2). */
   readonly influences: Readonly<Record<string, TerrainEffect>>;
+  /** The Rite of each House, and of Harmony, at power 1 (GDD §5.2). */
+  readonly rites: Readonly<Record<string, RiteDef>>;
+}
+
+/** The Corruption thickens the Hollow (GDD §5.2). */
+function hardened(
+  enemies: Readonly<Record<string, EnemyDef>>,
+  extraHp: number,
+): Readonly<Record<string, EnemyDef>> {
+  if (extraHp <= 0) return enemies;
+  return Object.fromEntries(
+    Object.entries(enemies).map(([id, enemy]) => [id, { ...enemy, hp: enemy.hp * (1 + extraHp) }]),
+  );
+}
+
+/** The sigil's Rite, at the boss only. */
+function riteFor(content: CombatContent, run: RunState, star: Star): RiteDef | undefined {
+  const sigil = sigilOf(run);
+  const def = sigil && content.rites[sigil.rite];
+  return star.kind === 'boss' && sigil && def ? riteOf(def, sigil.power) : undefined;
 }
 
 export function combatFor(content: CombatContent, run: RunState, star: Star): CombatSetup {
@@ -25,9 +48,12 @@ export function combatFor(content: CombatContent, run: RunState, star: Star): Co
   const owned = run.grimoire.towers;
   const act = run.setup.acts[run.act];
   const rng = forkRng(run.seed, `waves:${star.id}`);
+  const dark = corruptionEffects(run);
+  const enemies = hardened(base.enemies, dark.enemyHp);
   return {
     ...base,
-    waves: act ? generateWaves({ act, star, enemies: base.enemies, rng }) : base.waves,
+    enemies,
+    waves: act ? generateWaves({ act, star, enemies, rng, dark }) : base.waves,
     towers: Object.fromEntries(Object.entries(base.towers).filter(([id]) => id in owned)),
     spells: base.spells.filter((spell) => run.grimoire.spells.includes(spell.id)),
     relics: [...run.grimoire.relics, ...run.grimoire.curses].flatMap((id) => relics[id] ?? []),
@@ -36,6 +62,7 @@ export function combatFor(content: CombatContent, run: RunState, star: Star): Co
     sanctuary: templateOf(run),
     terrain: terrainOf(run, influences),
     placed: run.sanctuary.towers,
+    rite: riteFor(content, run, star),
     rules: { ...base.rules, startingGlimmer: run.sanctuary.glimmer },
   };
 }

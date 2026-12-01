@@ -1,6 +1,6 @@
 import { Graphics } from 'pixi.js';
 import { PALETTE, SCHOOL_COLORS } from '@/core/tokens';
-import type { Terrain } from '@/sim/definitions';
+import type { Terrain } from '@/sim/sanctuaryDefinitions';
 import { tileCenter } from '@/sim/grid';
 import { TILE_SIZE, toScreen } from '../layout';
 

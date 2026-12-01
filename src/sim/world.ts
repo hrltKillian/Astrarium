@@ -28,6 +28,7 @@ import { createTriggerBus, type TriggerBus } from './triggers';
 import { resolveLeaks } from './systems/leaks';
 import { moveEnemies } from './systems/movement';
 import { updateProjectiles, type Projectile } from './systems/projectiles';
+import { invokeRite } from './systems/rite';
 import { castSpell, updateSpells } from './systems/spells';
 import { updateZones, type Zone } from './systems/zones';
 import { updateTowers } from './systems/towers';
@@ -132,6 +133,8 @@ export interface World extends Ground {
   mana: number;
   /** Ticks before each spell can be cast again, by spell id. */
   spellCooldowns: Map<string, number>;
+  /** The sigil's Rite is still to be invoked (GDD §5.2). */
+  riteReady: boolean;
   waves: WaveState;
   commands: Command[];
   /** Events of the last tick, for rendering and audio. */
@@ -165,6 +168,7 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     glimmer: setup.rules.startingGlimmer,
     mana: setup.rules.mana.start,
     spellCooldowns: new Map(),
+    riteReady: setup.rite !== undefined,
     waves: createWaveState(setup.rules),
     commands: [],
     fx: [],
@@ -200,11 +204,14 @@ const COMMAND_HANDLERS: Handlers<Command, World> = {
   castSpell: (command, world) => {
     castSpell(world, command);
   },
+  invokeRite: (_command, world) => {
+    invokeRite(world);
+  },
 };
 
-/** Spells cast during the pause take effect on resume (GDD §4.3). */
+/** Spells and the Rite invoked during the pause take effect on resume (GDD §4.3). */
 function waitsForResume(command: Command): boolean {
-  return command.type === 'castSpell';
+  return command.type === 'castSpell' || command.type === 'invokeRite';
 }
 
 function applyCommands(world: World): void {

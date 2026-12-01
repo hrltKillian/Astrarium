@@ -38,7 +38,7 @@ describe('the act sanctuary', () => {
     const star = run.map.stars[0];
     if (!star) throw new Error('No star');
     const setup = combatFor(
-      { base: QUIET_SETUP, relics: {}, influences: { ley_line: LEY } },
+      { base: QUIET_SETUP, relics: {}, influences: { ley_line: LEY }, rites: {} },
       run,
       star,
     );

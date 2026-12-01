@@ -2,7 +2,8 @@ import { tileCenter, tileKey, type Tile } from '../grid';
 import { layoutChanged } from '../layout';
 import { isBuildable } from '../terrain';
 import { baseStats } from '../towerStats';
-import type { PlacedTower, TowerDef } from '../definitions';
+import type { TowerDef } from '../definitions';
+import type { PlacedTower } from '../sanctuaryDefinitions';
 import type { Tower, World } from '../world';
 
 export interface BuildRequest {

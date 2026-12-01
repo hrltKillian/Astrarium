@@ -1,4 +1,5 @@
-import { pickFrom } from '@/core/rng';
+import { nextFloat, pickFrom } from '@/core/rng';
+import { corruptionEffects } from './corruption';
 import type { Rarity } from './definitions';
 import type { RunState } from './runState';
 
@@ -71,8 +72,20 @@ function withPity(run: RunState, rarity: Rarity): Rarity {
   return final;
 }
 
+/**
+ * The Corruption may lift a reliquary one rarity (GDD §5.2), up to Legendary, or to the divine
+ * once the Night is Black. No roll is made while it cannot happen, so loot stays the same.
+ */
+function risen(run: RunState, rarity: Rarity): Rarity {
+  const { reliquaryRise, divine } = corruptionEffects(run);
+  const ceiling = divine ? 'divine' : 'legendary';
+  if (reliquaryRise <= 0 || rank(rarity) >= rank(ceiling)) return rarity;
+  if (nextFloat(run.streams.loot) >= reliquaryRise) return rarity;
+  return RARITIES[rank(rarity) + 1] ?? rarity;
+}
+
 export function grantReliquary(run: RunState, rarity: Rarity): Reliquary {
-  const final = withPity(run, rarity);
+  const final = withPity(run, risen(run, rarity));
   const reliquary = { rarity: final, offers: drawOffers(run, final) };
   run.reliquaries.push(reliquary);
   return reliquary;

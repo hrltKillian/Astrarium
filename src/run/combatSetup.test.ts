@@ -15,7 +15,7 @@ describe('combat of a star', () => {
     const base = { ...QUIET_SETUP, towers: { shooter: SHOOTER, other } };
     const star = run.map.stars[0];
     if (!star) throw new Error('No star');
-    const setup = combatFor({ base, relics: { charm }, influences: {} }, run, star);
+    const setup = combatFor({ base, relics: { charm }, influences: {}, rites: {} }, run, star);
     expect(Object.keys(setup.towers)).toEqual(['shooter']);
     expect(setup.waves.length).toBeGreaterThanOrEqual(5);
     expect([setup.spells, setup.relics, setup.ranks, setup.coreStart]).toEqual([
