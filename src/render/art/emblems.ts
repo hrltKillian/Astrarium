@@ -63,6 +63,52 @@ const FLAME: Outline = {
   ],
 };
 
+/** Points given in a unit box (0..1, y down), as a closed polygon. */
+function polygonIn(box: Rect, points: readonly Point[]): Path2D {
+  const path = new Path2D();
+  points.forEach((point, index) => {
+    const x = box.x + point.x * box.width;
+    const y = box.y + point.y * box.height;
+    if (index === 0) path.moveTo(x, y);
+    else path.lineTo(x, y);
+  });
+  path.closePath();
+  return path;
+}
+
+/** A six-branched snowflake: each branch a long point between two notches. */
+function snowflake(): Point[] {
+  return Array.from({ length: 24 }, (_, index) => {
+    const angle = (index * Math.PI) / 12 - Math.PI / 2;
+    const radius = [0.5, 0.2, 0.32, 0.2][index % 4] ?? 0.2;
+    return { x: 0.5 + Math.cos(angle) * radius, y: 0.5 + Math.sin(angle) * radius * 0.82 };
+  });
+}
+
+/** A forked bolt of lightning, from the top right to the bottom left. */
+const BOLT: readonly Point[] = [
+  { x: 0.62, y: 0 },
+  { x: 0.24, y: 0.52 },
+  { x: 0.46, y: 0.52 },
+  { x: 0.3, y: 1 },
+  { x: 0.78, y: 0.4 },
+  { x: 0.55, y: 0.4 },
+  { x: 0.8, y: 0 },
+];
+
+/** A sun rising over the horizon: a half disc crowned with rays. */
+function risingSun(): Point[] {
+  const rays = Array.from({ length: 19 }, (_, index) => {
+    const angle = Math.PI + (index * Math.PI) / 18;
+    const radius = index % 2 === 0 ? 0.48 : 0.3;
+    return { x: 0.5 + Math.cos(angle) * radius, y: 0.72 + Math.sin(angle) * radius * 1.4 };
+  });
+  return [{ x: 0, y: 0.72 }, ...rays, { x: 1, y: 0.72 }, { x: 1, y: 0.82 }, { x: 0, y: 0.82 }];
+}
+
 export const SCHOOL_EMBLEMS: Readonly<Partial<Record<SchoolId, EmblemShape>>> = {
   pyre: (box) => outlineIn(box, FLAME),
+  rime: (box) => polygonIn(box, snowflake()),
+  tempest: (box) => polygonIn(box, BOLT),
+  dawn: (box) => polygonIn(box, risingSun()),
 };
