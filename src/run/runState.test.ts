@@ -1,27 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { defineAct, type RunSetup } from './definitions';
 import { currentStar, nextAct, reachableStars, startRun, travel } from './runState';
+import { TEST_RUN_SETUP } from './testSetup';
 
-const ACT = defineAct({
-  id: 'test',
-  rows: 4,
-  width: [2, 2],
-  kinds: [{ kind: 'combat', weight: 1 }],
-  restKinds: ['altar'],
-  influences: ['nebula'],
-  families: ['prowler'],
-});
-
-const SETUP: RunSetup = {
-  acts: [ACT, { ...ACT, id: 'second' }],
-  grimoire: { towers: { lantern: 1 }, spells: [], relics: [] },
-  coreHp: 30,
-};
+const SETUP = TEST_RUN_SETUP;
 
 describe('runs', () => {
   it('start before the first row, then follow the links from star to star', () => {
     const run = startRun(SETUP, 1);
-    expect(reachableStars(run).map((star) => star.row)).toEqual([0, 0]);
+    const firstRow = reachableStars(run);
+    expect(firstRow.length).toBeGreaterThanOrEqual(2);
+    expect(firstRow.every((star) => star.row === 0)).toBe(true);
     const first = reachableStars(run)[0];
     expect(first && travel(run, first.id)).toBe(true);
     expect(reachableStars(run).map((star) => star.id)).toEqual(currentStar(run)?.next);

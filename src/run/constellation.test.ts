@@ -1,21 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '@/core/rng';
-import { defineAct } from './definitions';
+import { TEST_ACT } from './testSetup';
 import { generateConstellation, starById, type Constellation } from './constellation';
 
-const ACT = defineAct({
-  id: 'test',
-  rows: 7,
-  width: [2, 3],
-  kinds: [
-    { kind: 'combat', weight: 5 },
-    { kind: 'elite', weight: 2, fromRow: 2 },
-    { kind: 'omen', weight: 2 },
-  ],
-  restKinds: ['altar', 'merchant'],
-  influences: ['ley_line', 'nebula'],
-  families: ['prowler', 'ink_crow', 'colossus'],
-});
+const ACT = TEST_ACT;
 
 const maps = Array.from({ length: 40 }, (_, seed) => generateConstellation(ACT, createRng(seed)));
 

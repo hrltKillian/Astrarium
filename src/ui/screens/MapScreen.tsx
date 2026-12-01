@@ -1,4 +1,4 @@
-import { nameKey, t } from '@/i18n/i18n';
+import { contentKey, nameKey, t } from '@/i18n/i18n';
 import hud from '../hud/hud.module.css';
 import { runView } from '../store';
 import { RunStatus } from './RunStatus';
@@ -22,11 +22,30 @@ function Omen() {
   );
 }
 
+/** What the last won star gave. */
+function SpoilsLine() {
+  const spoils = runView.spoils.value;
+  if (!spoils) return null;
+  const { starshards, corruption, reliquary } = spoils;
+  return (
+    <section class={styles.spoils}>
+      <span class={hud.gold}>{t('map.spoils', { starshards })}</span>
+      {corruption > 0 && <span>{t('map.spoilsCorruption', { corruption })}</span>}
+      {reliquary && (
+        <span>
+          {t('map.spoilsReliquary', { rarity: t(contentKey(`rarity.${reliquary}.name`)) })}
+        </span>
+      )}
+    </section>
+  );
+}
+
 export function MapScreen() {
   return (
     <>
       <RunStatus />
       <aside class={`${hud.panel} ${styles.omen}`}>
+        <SpoilsLine />
         <Omen />
       </aside>
     </>

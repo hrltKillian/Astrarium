@@ -13,4 +13,5 @@ export const RUN_SETUP: RunSetup = {
     relics: [],
   },
   coreHp: 30,
+  rewards: { combat: [15, 25], elite: 40, boss: 100, eliteCorruption: 10, combatReliquary: 0.35 },
 };

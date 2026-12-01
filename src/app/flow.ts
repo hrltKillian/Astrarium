@@ -3,6 +3,7 @@ import { RELICS } from '@/content/registry';
 import { RUN_SETUP } from '@/content/run';
 import type { Star } from '@/run/constellation';
 import { combatFor } from '@/run/combatSetup';
+import { claim, spoilsOf } from '@/run/rewards';
 import {
   currentStar,
   nextAct,
@@ -14,7 +15,7 @@ import {
 import { createCombatSession } from './combatSession';
 import type { Game } from './game';
 import { letGo } from './playerHand';
-import { publishOmen, publishRun, publishScreen } from './uiBridge';
+import { publishOmen, publishRun, publishScreen, publishSpoils } from './uiBridge';
 
 /**
  * The game flow (GDD §14.8), written by hand: Title, then a Night across the constellation,
@@ -66,12 +67,13 @@ function showEnd(game: Game, run: RunState): void {
 }
 
 export function beginNight(game: Game): void {
+  publishSpoils(null);
   showMap(game, startRun(RUN_SETUP, Date.now() % 1_000_000_000));
 }
 
 function startCombat(game: Game, run: RunState, star: Star): void {
   clearScreen(game);
-  const setup = combatFor({ base: ACT1_COMBAT, relics: RELICS }, run);
+  const setup = combatFor({ base: ACT1_COMBAT, relics: RELICS }, run, star);
   game.combat = createCombatSession(setup, game.root);
   enter(game, { screen: 'combat', run, star });
 }
@@ -79,6 +81,7 @@ function startCombat(game: Game, run: RunState, star: Star): void {
 export function chooseStar(game: Game, starId: string): void {
   const { flow } = game;
   if (flow.screen !== 'map' || !travel(flow.run, starId)) return;
+  publishSpoils(null);
   const star = currentStar(flow.run);
   if (star && FIGHTS.has(star.kind)) startCombat(game, flow.run, star);
   else showMap(game, flow.run);
@@ -92,14 +95,22 @@ export function hoverStar(game: Game, starId: string | null): void {
   publishOmen(star ? { ...star, reachable } : null);
 }
 
-/** A finished combat: the Star Core carries on; the boss opens the next act. */
+/** A won star pays its spoils; the boss opens the next act. */
+function win(run: RunState, star: Star): void {
+  const spoils = spoilsOf(run, star);
+  claim(run, spoils);
+  publishSpoils(spoils);
+  if (star.kind === 'boss') nextAct(run);
+}
+
+/** A finished combat: the Star Core carries on, won or lost. */
 export function leaveCombat(game: Game): void {
   const { flow, combat } = game;
   if (flow.screen !== 'combat' || !combat || combat.world.outcome === 'playing') return;
   const { run, star } = flow;
   run.coreHp = combat.world.coreHp;
   if (combat.world.outcome === 'defeat') run.outcome = 'defeat';
-  else if (star.kind === 'boss') nextAct(run);
+  else win(run, star);
   if (run.outcome === 'playing') showMap(game, run);
   else showEnd(game, run);
 }

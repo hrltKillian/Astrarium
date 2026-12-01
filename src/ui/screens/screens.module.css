@@ -47,3 +47,10 @@
 .muted {
   opacity: 0.7;
 }
+
+.spoils {
+  display: grid;
+  gap: 0.3em;
+  padding-bottom: 1em;
+  border-bottom: 1px solid color-mix(in srgb, var(--palette-gold) 30%, transparent);
+}
