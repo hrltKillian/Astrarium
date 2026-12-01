@@ -50,7 +50,7 @@ function towerAt(world: World, tile: Tile): Tower | undefined {
 
 /** The chosen tower's reach, shown like a placement preview. */
 function selectedReach(game: Game): AimPreview | null {
-  const tower = game.combat.world.towers.find((candidate) => candidate.id === game.selected);
+  const tower = game.combat?.world.towers.find((candidate) => candidate.id === game.selected);
   if (!tower) return null;
   return { center: tower.position, radius: tower.stats.range, valid: true, tile: tower.tile };
 }
@@ -60,7 +60,7 @@ function act(game: Game, aim: Aim, pointer: Point): void {
     aim.kind === 'build'
       ? { type: 'build' as const, tower: aim.id, tile: tileOf(pointer) }
       : { type: 'castSpell' as const, spell: aim.id, at: pointer };
-  game.combat.command(command, game.loop.paused);
+  game.combat?.command(command, game.loop.paused);
 }
 
 export function listenToCombatPointer(game: Game): CombatInput {
@@ -79,18 +79,20 @@ export function listenToCombatPointer(game: Game): CombatInput {
   });
   stage.on('pointertap', (event) => {
     pointer = pointedAt(game, event);
-    if (event.button !== 0 || !pointer) return;
+    const world = game.combat?.world;
+    if (event.button !== 0 || !pointer || !world) return;
     if (game.aim) act(game, game.aim, pointer);
-    else selectTower(game, towerAt(game.combat.world, tileOf(pointer))?.id ?? null);
+    else selectTower(game, towerAt(world, tileOf(pointer))?.id ?? null);
   });
   stage.on('rightdown', (event) => {
     pointer = pointedAt(game, event);
     if (pointer)
-      game.combat.command({ type: 'moveAvatar', tile: tileOf(pointer) }, game.loop.paused);
+      game.combat?.command({ type: 'moveAvatar', tile: tileOf(pointer) }, game.loop.paused);
   });
   return {
     preview() {
-      if (pointer && game.aim) return previewOf(game.combat.world, game.aim, pointer);
+      const world = game.combat?.world;
+      if (pointer && game.aim && world) return previewOf(world, game.aim, pointer);
       return selectedReach(game);
     },
   };

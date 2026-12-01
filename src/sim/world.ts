@@ -165,7 +165,7 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     statusPower: new Map(),
     auraSources: [],
     avatar: createAvatar(1, setup.avatar, core),
-    coreHp: setup.rules.coreHp,
+    coreHp: setup.coreStart ?? setup.rules.coreHp,
     glimmer: setup.rules.startingGlimmer,
     mana: setup.rules.mana.start,
     spellCooldowns: new Map(),

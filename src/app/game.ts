@@ -1,20 +1,23 @@
-import { Container, type Application } from 'pixi.js';
+import { Container, type Application, type Ticker } from 'pixi.js';
 import { createFixedLoop, type FixedLoop } from '@/core/fixedLoop';
 import { createAudioService, unlockOnFirstGesture, type AudioService } from '@/audio/audioService';
-import { createIntensityDirector } from '@/audio/intensity';
-import { ACT1_COMBAT } from '@/content/combat';
+import { createIntensityDirector, type IntensityDirector } from '@/audio/intensity';
+import { RUN_SETUP } from '@/content/run';
 import type { Action } from '@/input/bindings';
 import { listenToActions } from '@/input/keyboard';
 import { createLocalStorageBackend } from '@/platform/web/localStorageBackend';
 import { createRenderer } from '@/render/createRenderer';
 import { fitToScreen } from '@/render/layout';
+import { createConstellationView, type ConstellationView } from '@/render/map/constellationView';
 import { createSaveSlot, type SaveSlot } from '@/save/saveSlot';
-import type { Aim, UiActions } from '@/ui/store';
+import type { UiActions } from '@/ui/store';
+import type { Aim } from '@/ui/store';
 import { listenToCombatPointer, type CombatInput } from './combatInput';
-import { createCombatSession, type CombatSession, type FrameStats } from './combatSession';
+import type { CombatSession, FrameStats } from './combatSession';
+import { beginNight, chooseStar, hoverStar, leaveCombat, showTitle, type Flow } from './flow';
 import { applyLoopAction } from './loopControls';
-import { loadSettings, SETTINGS_SLOT, type Settings } from './settings';
 import { letGo, sellSelected, setAim, upgradeSelected } from './playerHand';
+import { loadSettings, SETTINGS_SLOT, type Settings } from './settings';
 import { publishCombat, publishLoopState, publishSelection } from './uiBridge';
 
 export interface Game {
@@ -22,13 +25,17 @@ export interface Game {
   /** The logical 1920×1080 stage, fitted to the screen with letterboxing. */
   root: Container;
   loop: FixedLoop;
-  /** Replaced when the combat is played again. */
-  combat: CombatSession;
+  /** The screen shown and the Night in progress (GDD §14.8). */
+  flow: Flow;
+  /** The combat of the current star, while one is fought. */
+  combat: CombatSession | null;
+  /** The constellation, drawn once and shown on the map, title and end screens. */
+  mapView: ConstellationView;
   audio: AudioService;
   settingsSlot: SaveSlot<Partial<Settings>>;
-  /** What a left click on the map will do. */
+  /** What a left click on the combat map will do. */
   aim: Aim | null;
-  /** The tower chosen on the map. */
+  /** The tower chosen on the combat map. */
   selected: number | null;
   /** Timings of the last frame, for the performance overlay. */
   frameStats: FrameStats;
@@ -40,7 +47,7 @@ const SPELL_SLOTS: Partial<Record<Action, number>> = { spell1: 0, spell2: 1, spe
 
 /** A spell key aims the spell of its slot, or puts it down when it is already aimed. */
 function aimSpell(game: Game, slot: number): void {
-  const spell = game.combat.world.setup.spells[slot];
+  const spell = game.combat?.world.setup.spells[slot];
   if (!spell) return;
   const aimed = game.aim?.kind === 'spell' && game.aim.id === spell.id;
   setAim(game, aimed ? null : { kind: 'spell', id: spell.id });
@@ -64,16 +71,20 @@ function handleAction(game: Game, action: Action): void {
   game.audio.playSfx('uiChime');
 }
 
-function restart(game: Game): void {
-  game.combat.destroy();
-  game.combat = createCombatSession(ACT1_COMBAT, game.root);
-}
-
 /** What the UI may ask of the game (GDD §14.8). */
 export function createUiActions(game: Game): UiActions {
   return {
+    beginNight: () => {
+      beginNight(game);
+    },
+    leaveCombat: () => {
+      leaveCombat(game);
+    },
+    backToTitle: () => {
+      showTitle(game);
+    },
     callWave: () => {
-      game.combat.command({ type: 'callWave' }, game.loop.paused);
+      game.combat?.command({ type: 'callWave' }, game.loop.paused);
     },
     aim: (aim) => {
       setAim(game, aim);
@@ -84,22 +95,38 @@ export function createUiActions(game: Game): UiActions {
     sell: () => {
       sellSelected(game);
     },
-    retry: () => {
-      restart(game);
-    },
   };
 }
 
+/** The music follows the combat; away from it, the sky is calm. */
+const CALM = 0.05;
+
+/** What the frame loop keeps from one frame to the next. */
+interface FrameTools {
+  input: CombatInput;
+  intensity: IntensityDirector;
+}
+
+function frame(game: Game, ticker: Ticker, tools: FrameTools): void {
+  fitToScreen(game.root, game.app.screen);
+  const { combat } = game;
+  if (!combat) {
+    game.mapView.update(ticker.lastTime);
+    game.audio.setMusicIntensity(CALM);
+    return;
+  }
+  combat.scene.setPreview(tools.input.preview());
+  game.frameStats = combat.frame(game.loop, ticker);
+  publishCombat(combat.world);
+  publishSelection(combat.world, game.selected);
+  game.audio.setMusicIntensity(tools.intensity.update(combat.world, ticker.deltaMS));
+}
+
 function startFrameLoop(game: Game, input: CombatInput): void {
-  const intensity = createIntensityDirector();
+  const tools = { input, intensity: createIntensityDirector() };
   game.app.stage.addChild(game.root);
   game.app.ticker.add((ticker) => {
-    fitToScreen(game.root, game.app.screen);
-    game.combat.scene.setPreview(input.preview());
-    game.frameStats = game.combat.frame(game.loop, ticker);
-    publishCombat(game.combat.world);
-    publishSelection(game.combat.world, game.selected);
-    game.audio.setMusicIntensity(intensity.update(game.combat.world, ticker.deltaMS));
+    frame(game, ticker, tools);
   });
 }
 
@@ -109,13 +136,21 @@ export async function startGame(host: HTMLElement): Promise<Game> {
     SETTINGS_SLOT,
   );
   const settings = await loadSettings(settingsSlot);
-  const audio = createAudioService(settings.masterVolume, ACT1_COMBAT.sanctuary.id);
-  const root = new Container();
+  const audio = createAudioService(settings.masterVolume, RUN_SETUP.acts[0]?.id ?? 'act1');
   const game: Game = {
     app: await createRenderer(host),
-    root,
+    root: new Container(),
     loop: createFixedLoop(),
-    combat: createCombatSession(ACT1_COMBAT, root),
+    flow: { screen: 'title' },
+    combat: null,
+    mapView: createConstellationView({
+      onChoose: (starId) => {
+        chooseStar(game, starId);
+      },
+      onHover: (starId) => {
+        hoverStar(game, starId);
+      },
+    }),
     audio,
     settingsSlot,
     aim: null,
@@ -128,5 +163,6 @@ export async function startGame(host: HTMLElement): Promise<Game> {
   unlockOnFirstGesture(audio);
   listenToActions(() => settings.bindings, game.dispatch);
   startFrameLoop(game, listenToCombatPointer(game));
+  showTitle(game);
   return game;
 }

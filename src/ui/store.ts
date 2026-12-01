@@ -1,6 +1,7 @@
 import { signal } from '@preact/signals';
 import type { GameSpeed } from '@/core/fixedLoop';
 import type { SchoolId } from '@/core/tokens';
+import type { House, NodeKind } from '@/run/definitions';
 import type { ActionsSummary, TowerSummary } from '@/sim/summary';
 import type { MessageKey } from '@/i18n/i18n';
 
@@ -80,12 +81,43 @@ export const combatView = {
   toast: signal<Toast | null>(null),
 };
 
+/** The screens of the game flow (GDD §14.8); the hub and the character choice come later. */
+export type Screen = 'title' | 'map' | 'combat' | 'end';
+
+/** A star of the constellation under the pointer, with its omen (GDD §5.2). */
+export interface OmenView {
+  kind: NodeKind;
+  house: House | null;
+  influence: string | null;
+  families: readonly string[];
+  reachable: boolean;
+}
+
+export const flowView = {
+  screen: signal<Screen>('title'),
+};
+
+/** The Night in progress, as the map and the end screen show it. */
+export const runView = {
+  coreHp: signal(0),
+  coreMax: signal(0),
+  starshards: signal(0),
+  corruption: signal(0),
+  /** Counted from 1. */
+  act: signal(1),
+  outcome: signal<'playing' | 'victory' | 'defeat'>('playing'),
+  omen: signal<OmenView | null>(null),
+};
+
 /** What the UI may ask of the game; the app layer implements it (GDD §14.8). */
 export interface UiActions {
+  beginNight: () => void;
+  /** Leaves a finished combat: back to the map, or to the end of the Night. */
+  leaveCombat: () => void;
+  backToTitle: () => void;
   callWave: () => void;
   aim: (aim: Aim | null) => void;
   /** Upgrades the selected tower (naming the branch at level 3). */
   upgrade: (branch?: 'A' | 'B') => void;
   sell: () => void;
-  retry: () => void;
 }

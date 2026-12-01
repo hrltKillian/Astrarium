@@ -30,7 +30,17 @@ export function contentKey(key: string): MessageKey {
   return key;
 }
 
-export type ContentKind = 'tower' | 'spell' | 'school' | 'status' | 'archetype' | 'relic';
+export type ContentKind =
+  | 'tower'
+  | 'spell'
+  | 'school'
+  | 'status'
+  | 'archetype'
+  | 'relic'
+  | 'enemy'
+  | 'star'
+  | 'house'
+  | 'influence';
 
 /** Key of a content item's name, e.g. `tower.penitent_lantern.name`. */
 export function nameKey(kind: ContentKind, id: string): MessageKey {

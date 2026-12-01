@@ -69,3 +69,10 @@ export function pick<T>(rng: Rng, items: readonly T[]): T {
   if (item === undefined) throw new Error('pick() needs a non-empty array');
   return item;
 }
+
+/** One item of a list, drawn evenly from the stream. */
+export function pickFrom<T>(rng: Rng, items: readonly T[]): T {
+  const item = items[Math.floor(nextFloat(rng) * items.length)];
+  if (item === undefined) throw new Error('Cannot pick from an empty list');
+  return item;
+}
