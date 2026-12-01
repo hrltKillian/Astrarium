@@ -31,7 +31,9 @@ export function summarizeActions(actions: readonly Action[]): ActionsSummary {
   const statuses: string[] = [];
   for (const action of actions) {
     if (action.type === 'damage') damage += action.amount;
-    else if (!statuses.includes(action.status)) statuses.push(action.status);
+    else if (action.type === 'applyStatus' && !statuses.includes(action.status)) {
+      statuses.push(action.status);
+    }
   }
   return { damage, statuses };
 }

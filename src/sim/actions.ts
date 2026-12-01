@@ -26,10 +26,17 @@ function strike(world: World, enemy: Enemy, action: Action & { type: 'damage' })
   dealDamage(world, enemy, { amount, direct: true, school: action.school });
 }
 
+/** Walkers go back along their path; flyers, who follow none, are not moved. */
+function knockBack(enemy: Enemy, action: Action & { type: 'knockback' }): void {
+  if (enemy.def.archetype === 'flyer') return;
+  enemy.travelled = Math.max(0, enemy.travelled - action.distance);
+}
+
 export function runActions(world: World, enemy: Enemy, actions: readonly Action[]): void {
   for (const action of actions) {
     if (action.type === 'damage') strike(world, enemy, action);
-    else applyStatus(world, enemy, action);
+    else if (action.type === 'applyStatus') applyStatus(world, enemy, action);
+    else knockBack(enemy, action);
   }
 }
 

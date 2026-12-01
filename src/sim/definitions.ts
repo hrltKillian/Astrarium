@@ -1,6 +1,6 @@
 import type { SchoolId } from '@/core/tokens';
+import type { AvatarDef, SpellDef } from './castDefinitions';
 import type { LinkRules } from './links';
-import type { AbilityDef } from './systems/ability';
 import type { AuguryRules } from './prophecies';
 import type { PlacedTower, RiteDef, SanctuaryDef, Terrain } from './sanctuaryDefinitions';
 import type { Modifier } from './stats';
@@ -146,7 +146,9 @@ export type Action =
       readonly school?: SchoolId;
     }
   /** Adds stacks (one by default) of a status of the content. */
-  | { readonly type: 'applyStatus'; readonly status: string; readonly stacks?: number };
+  | { readonly type: 'applyStatus'; readonly status: string; readonly stacks?: number }
+  /** Sends a walking enemy back along its path, this many tiles (GDD §4.4: knockback). */
+  | { readonly type: 'knockback'; readonly distance: number };
 
 /** Critical hits (GDD §4.5: the Tempest school): a chance to multiply the damage. */
 export interface Crit {
@@ -158,6 +160,8 @@ export interface Crit {
 export interface ZoneDef {
   /** Tiles. */
   readonly radius: number;
+  /** Seconds before its first strike (a comet falling); at once by default. */
+  readonly delay?: number;
   /** Seconds. */
   readonly duration: number;
   /** Seconds between two strikes. */
@@ -376,34 +380,6 @@ export type TowerDef =
 
 export type TowerArchetype = TowerDef['archetype'];
 
-/** The Astromancer on the map (GDD §4.7): walks where it is sent and shoots weakly on its own. */
-export interface AvatarDef extends Attack {
-  readonly id: string;
-  /** Used with its key, then cooling down (GDD §4.7). */
-  readonly ability?: AbilityDef;
-  /** Lent to the towers within its radius while the avatar stands near them (GDD §4.7). */
-  readonly aura?: { readonly radius: number; readonly modifiers: readonly Modifier<TowerStat>[] };
-  /** Tiles. */
-  readonly range: number;
-  /** Tiles per second. */
-  readonly speed: number;
-  readonly projectile: ProjectileDef;
-  readonly visual: string;
-}
-
-/** A spell (GDD §4.6): paid in mana, aimed at a point, affects every enemy around it. */
-export interface SpellDef {
-  readonly id: string;
-  readonly school?: SchoolId;
-  /** Mana. */
-  readonly cost: number;
-  /** Seconds before it can be cast again. */
-  readonly cooldown: number;
-  /** Tiles around the aimed point. */
-  readonly radius: number;
-  readonly actions: readonly Action[];
-}
-
 export interface CombatSetup {
   readonly sanctuary: SanctuaryDef;
   readonly towers: Readonly<Record<string, TowerDef>>;
@@ -460,14 +436,6 @@ export function defineTower<T extends TowerDef>(def: T): T {
   return def;
 }
 
-export function defineAvatar(def: AvatarDef): AvatarDef {
-  return def;
-}
-
-export function defineSpell(def: SpellDef): SpellDef {
-  return def;
-}
-
 export function defineStatus(def: StatusDef): StatusDef {
   return def;
 }
@@ -475,3 +443,6 @@ export function defineStatus(def: StatusDef): StatusDef {
 export function defineReaction(def: ReactionDef): ReactionDef {
   return def;
 }
+
+export type { AvatarDef, SpellDef } from './castDefinitions';
+export { defineAvatar, defineSpell } from './castDefinitions';

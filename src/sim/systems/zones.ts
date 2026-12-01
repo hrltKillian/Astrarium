@@ -27,7 +27,7 @@ export function createZone(
     ...zone,
     id: world.nextId++,
     ticksLeft: secondsToTicks(zone.def.duration),
-    cooldown: 0,
+    cooldown: secondsToTicks(zone.def.delay ?? 0),
   });
 }
 

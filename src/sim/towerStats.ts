@@ -1,5 +1,6 @@
 import { distance } from '@/core/vec2';
 import type { Action, TowerDef, TowerStat } from './definitions';
+import { blessingModifiers } from './blessings';
 import { linkModifiers } from './links';
 import { turned } from './turns';
 import { modified, type Modifier } from './stats';
@@ -89,6 +90,7 @@ function ownModifiers(world: World, tower: TowerGrowth): Modifier<TowerStat>[] {
     ...resonanceModifiers(world, tower),
     ...ownedTowerModifiers(world, tower),
     ...(tower.tile ? terrainTowerModifiers(world, tower.tile) : []),
+    ...blessingModifiers(world, tower.tile),
     ...(tower.dispelled ? [] : [...auraModifiers(world, tower), ...linkModifiers(world, tower.id)]),
   ];
 }

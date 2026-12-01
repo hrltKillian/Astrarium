@@ -288,6 +288,7 @@ Il y a 6 écoles au total, dont 3 dans la démo.
   - Bénédiction : bonus de dégâts aux tours d'une zone pendant 10 s.
   - Marée de Lueur : convertit du mana en Lueur.
 - Un doublon de sort obtenu dans un reliquaire fait monter le sort d'un niveau.
+- **Fait en P7.3** : les huit sorts existent, en données. Comète (une zone à retardement : son ombre prévient, puis l'impact), Ligne de sceau (provisoirement un sceau circulaire qui ralentit qui le traverse, pendant 8 s), Rappel stellaire (nouvel effet partagé `knockback` : les marcheurs reculent sur leur chemin), Bénédiction (des modificateurs prêtés quelques secondes aux tours de la zone, `sim/blessings.ts`), Marée de Lueur (du mana changé en Lueur). Les définitions des sorts et de l'avatar ont rejoint `sim/castDefinitions.ts`.
 
 ### 4.7 Avatar (l'Astromancien sur la carte)
 
