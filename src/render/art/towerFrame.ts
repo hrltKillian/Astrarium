@@ -151,14 +151,31 @@ function drawRankStars(ctx: Ctx2D, rank: Rank, metal: number): void {
   }
 }
 
+/**
+ * A light carried by a tower. Lights are animated at runtime (flickering glow, crackling flame,
+ * firing flash) and never baked into the body texture.
+ */
+export interface TowerLight {
+  /** Centre of the glow. The first light is also the muzzle projectiles leave from. */
+  center: Point;
+  glowRadius: number;
+  flame?: { base: Point; height: number; lean?: number };
+}
+
 export interface TowerArt {
   id: string;
   school: SchoolId;
   paintBody(ctx: Ctx2D, look: TowerLook, metal: number): void;
+  lights: (look: TowerLook) => readonly TowerLight[];
 }
 
-export function defineTowerVisual(art: TowerArt): VisualRecipe<TowerLook> {
-  return defineVisual({
+export interface TowerVisual extends VisualRecipe<TowerLook> {
+  readonly school: SchoolId;
+  readonly lights: (look: TowerLook) => readonly TowerLight[];
+}
+
+export function defineTowerVisual(art: TowerArt): TowerVisual {
+  const recipe = defineVisual<TowerLook>({
     id: art.id,
     frame: TOWER_FRAME,
     draw(ctx, look) {
@@ -169,4 +186,5 @@ export function defineTowerVisual(art: TowerArt): VisualRecipe<TowerLook> {
       drawRankStars(ctx, look.rank, metal);
     },
   });
+  return { ...recipe, draw: recipe.draw.bind(recipe), school: art.school, lights: art.lights };
 }

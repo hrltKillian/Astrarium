@@ -13,6 +13,8 @@ export interface FlameSpec {
   color: number;
   /** Horizontal offset of the tip. */
   lean?: number;
+  /** Intensity of the soft halo around the flame (0 when the halo is animated separately). */
+  halo?: number;
 }
 
 function flamePath(spec: FlameSpec, scale: number): Path2D {
@@ -43,7 +45,9 @@ export function drawFlame(ctx: Ctx2D, spec: FlameSpec): void {
   fillPath(ctx, flamePath(spec, 1), gradient);
   fillPath(ctx, flamePath(spec, 0.45), toCssHex(PALETTE.starlight, 0.9));
   const heart = { x: spec.x, y: spec.baseY - spec.height * 0.35 };
-  glow(ctx, { ...heart, radius: spec.height * 1.2, color: spec.color, intensity: 0.4 });
+  const halo = spec.halo ?? 0.4;
+  if (halo > 0)
+    glow(ctx, { ...heart, radius: spec.height * 1.2, color: spec.color, intensity: halo });
 }
 
 export interface SunburstSpec {

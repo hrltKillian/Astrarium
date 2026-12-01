@@ -1,9 +1,11 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text, type Ticker } from 'pixi.js';
 import { PALETTE } from '@/core/tokens';
+import { penitentLantern } from '@/render/art/recipes/towers/penitentLantern';
 import { RANKS, TOWER_STAGES } from '@/render/art/towerFrame';
 import { drawAtlas } from '@/render/atlasBackground';
+import { createTowerView, type TowerView } from '@/render/towerView';
 import type { GallerySettings, GalleryView, MountView } from './settings';
-import { PROWLER_ID, prowlerSprite, towerSprite } from './sprites';
+import { PROWLER_ID, prowlerSprite } from './sprites';
 
 /** Atelier: every state of the spike tower, then animated creatures, zoomable. */
 const MARGIN = 48;
@@ -21,7 +23,7 @@ function label(text: string, position: { x: number; y: number }): Text {
   return view;
 }
 
-function buildTowerGrid(seed: number): Container {
+function buildTowerGrid(seed: number, towers: TowerView[]): Container {
   const grid = new Container();
   TOWER_STAGES.forEach((stage, column) => {
     grid.addChild(label(stage, { x: (column + 0.5) * CELL.width, y: 0 }));
@@ -29,9 +31,10 @@ function buildTowerGrid(seed: number): Container {
   RANKS.forEach((rank, row) => {
     grid.addChild(label(`★${rank}`, { x: -16, y: HEADER + row * CELL.height + 60 }));
     TOWER_STAGES.forEach((stage, column) => {
-      const sprite = towerSprite({ stage, rank, seed });
-      sprite.position.set((column + 0.5) * CELL.width, HEADER + row * CELL.height + 128);
-      grid.addChild(sprite);
+      const tower = createTowerView(penitentLantern, { stage, rank, seed });
+      tower.view.position.set((column + 0.5) * CELL.width, HEADER + row * CELL.height + 128);
+      grid.addChild(tower.view);
+      towers.push(tower);
     });
   });
   return grid;
@@ -50,10 +53,11 @@ function buildEnemyRow(settings: GallerySettings): Container {
 
 export const mountAtelier: MountView = (app, settings): GalleryView => {
   const content = new Container();
-  const towers = buildTowerGrid(settings.seed);
+  const towers: TowerView[] = [];
+  const grid = buildTowerGrid(settings.seed, towers);
   const enemies = buildEnemyRow(settings);
-  enemies.position.set(0, towers.height + 24);
-  content.addChild(towers, enemies);
+  enemies.position.set(0, grid.height + 24);
+  content.addChild(grid, enemies);
   content.scale.set(settings.zoom);
   content.position.set(MARGIN, MARGIN);
   const size = {
@@ -65,10 +69,15 @@ export const mountAtelier: MountView = (app, settings): GalleryView => {
   else background.rect(0, 0, size.width, size.height).fill(PALETTE.night);
   app.renderer.resize(size.width, size.height);
   app.stage.addChild(background, content);
+  const tick = (ticker: Ticker): void => {
+    for (const tower of towers) tower.update(ticker.lastTime);
+  };
+  if (settings.animate) app.ticker.add(tick);
   return {
     destroy() {
+      app.ticker.remove(tick);
       background.destroy();
-      content.destroy({ children: true, texture: true, textureSource: true });
+      content.destroy({ children: true });
     },
   };
 };

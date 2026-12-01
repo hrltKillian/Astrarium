@@ -4,7 +4,7 @@ import type { Point } from '../../geometry';
 import { drawSunburst } from '../../motifs';
 import { defineTowerVisual, ornamentTier, PLINTH_TOP, type TowerLook } from '../../towerFrame';
 import type { Ctx2D } from '../../visual';
-import { headLight, paintStaffHead } from './penitentLanternHead';
+import { headLights, paintStaffHead } from './penitentLanternHead';
 
 /**
  * Penitent Lantern (Pyre starter, Shooter archetype): a hooded penitent holding a staff
@@ -46,10 +46,12 @@ function foldsPath(): Path2D {
 }
 
 /** Warm light cast by the fragment onto the cloth facing it. */
-function spillLight(ctx: Ctx2D, cloth: Path2D, light: Point): void {
+function spillLight(ctx: Ctx2D, cloth: Path2D, look: TowerLook): void {
+  const light = headLights(look)[0];
+  if (!light) return;
   ctx.save();
   ctx.clip(cloth);
-  glow(ctx, { ...light, radius: 46, color: FIRE, intensity: 0.28 });
+  glow(ctx, { ...light.center, radius: 46, color: FIRE, intensity: 0.28 });
   ctx.restore();
 }
 
@@ -93,7 +95,7 @@ function paintRobe(ctx: Ctx2D, look: TowerLook, metal: number): void {
   cloth.addColorStop(1, toCssHex(PALETTE.night));
   fillPath(ctx, robe, cloth);
   shadeVolume(ctx, robe, { lit: BODY_LIT, shadow: BODY_SHADOW, metal });
-  spillLight(ctx, robe, headLight(look.stage));
+  spillLight(ctx, robe, look);
   engrave(ctx, foldsPath(), { color: metal, width: 0.5, alpha: 0.55 });
   engrave(ctx, robe, { color: metal, width: 1 });
   drawOrnaments(ctx, ornamentTier(look.stage), metal);
@@ -126,7 +128,7 @@ function paintArm(ctx: Ctx2D, look: TowerLook, metal: number): void {
   sleeve.closePath();
   fillPath(ctx, sleeve, toCssHex(PALETTE.vellum));
   shadeVolume(ctx, sleeve, { lit: BODY_LIT, shadow: BODY_SHADOW, metal });
-  spillLight(ctx, sleeve, headLight(look.stage));
+  spillLight(ctx, sleeve, look);
   const fold = new Path2D();
   fold.moveTo(39, 58);
   fold.bezierCurveTo(38.5, 63, 38.5, 68, 39.5, 73);
@@ -140,6 +142,7 @@ function paintArm(ctx: Ctx2D, look: TowerLook, metal: number): void {
 export const penitentLantern = defineTowerVisual({
   id: 'tower/penitent_lantern',
   school: 'pyre',
+  lights: headLights,
   paintBody(ctx, look, metal) {
     paintRobe(ctx, look, metal);
     paintHood(ctx, metal);
