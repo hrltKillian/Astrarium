@@ -1,7 +1,9 @@
 import {
   defineAvatar,
   defineEnemy,
+  defineReaction,
   defineSpell,
+  defineStatus,
   defineTower,
   type CombatSetup,
 } from './definitions';
@@ -73,6 +75,52 @@ export const BLAST = defineSpell({
   actions: [{ type: 'damage', amount: 25 }],
 });
 
+/** Test statuses: a stacking burn, a chill that turns to ice, and a spark that leaps. */
+const TEST_STATUSES = [
+  defineStatus({ id: 'scorch', school: 'pyre', duration: 2, maxStacks: 3, damagePerSecond: 4 }),
+  defineStatus({
+    id: 'chill',
+    school: 'rime',
+    duration: 2,
+    maxStacks: 2,
+    modifiers: [{ stat: 'speed', op: 'increased', value: -0.25 }],
+    becomes: 'ice',
+  }),
+  defineStatus({
+    id: 'ice',
+    school: 'rime',
+    duration: 1,
+    maxStacks: 1,
+    modifiers: [
+      { stat: 'speed', op: 'override', value: 0 },
+      { stat: 'damageTaken', op: 'increased', value: 0.5 },
+    ],
+  }),
+  defineStatus({
+    id: 'spark',
+    school: 'tempest',
+    duration: 3,
+    maxStacks: 1,
+    discharge: { range: 2, share: 0.5 },
+  }),
+];
+
+const TEST_REACTIONS = [
+  defineReaction({
+    id: 'shock',
+    requires: ['scorch', 'ice'],
+    consumes: ['ice'],
+    actions: [{ type: 'damage', amount: 10 }],
+  }),
+  defineReaction({
+    id: 'shatter',
+    requires: ['ice', 'spark'],
+    consumes: ['ice', 'spark'],
+    radius: 1.5,
+    actions: [{ type: 'damage', amount: 6 }],
+  }),
+];
+
 export const TEST_SETUP: CombatSetup = {
   sanctuary: {
     id: 'test',
@@ -90,6 +138,8 @@ export const TEST_SETUP: CombatSetup = {
   ],
   avatar: AVATAR,
   spells: [BLAST],
+  statuses: Object.fromEntries(TEST_STATUSES.map((status) => [status.id, status])),
+  reactions: TEST_REACTIONS,
   rules: {
     startingGlimmer: 100,
     coreHp: 20,

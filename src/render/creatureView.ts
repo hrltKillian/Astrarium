@@ -12,6 +12,8 @@ export interface CreatureView {
   /** Where projectiles hit, above the ground point, already scaled. */
   hitHeight: number;
   face(directionX: number): void;
+  /** A creature that cannot move stops boiling (frozen). */
+  hold(still: boolean): void;
 }
 
 const ANIMATION_SPEED = 0.12;
@@ -31,6 +33,9 @@ export function createCreatureView(
     hitHeight: visual.hitHeight * look.scale,
     face(directionX) {
       if (directionX !== 0) view.scale.x = (directionX > 0 ? -1 : 1) * look.scale;
+    },
+    hold(still) {
+      view.animationSpeed = still ? 0 : ANIMATION_SPEED;
     },
   };
 }

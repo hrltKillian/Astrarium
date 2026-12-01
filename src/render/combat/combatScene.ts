@@ -75,6 +75,19 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
   fizzle: (event, { fx }) => {
     fx.flash(toScreen(event.at), 7, magicColor(event.school));
   },
+  // Two statuses met: a white flash, sparks of both schools, a ring when it strikes around.
+  reaction: (event, { fx, particles }) => {
+    const at = toScreen(event.at);
+    const radius = Math.max(event.radius * TILE_SIZE, 24);
+    fx.flash(at, radius, PALETTE.starlight);
+    for (const school of event.schools) {
+      particles.burst({ at, count: 18, color: SCHOOL_COLORS[school], speed: radius * 2.5 });
+    }
+    if (event.radius > 0) fx.pulse(at, radius, magicColor(event.schools[0]));
+  },
+  discharge: (event, { fx }) => {
+    fx.chain([toScreen(event.from), toScreen(event.to)], SCHOOL_COLORS[event.school]);
+  },
   spell: (event, { fx, particles }) => {
     const at = toScreen(event.at);
     const radius = event.radius * TILE_SIZE;

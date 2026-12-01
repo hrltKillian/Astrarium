@@ -16,4 +16,7 @@ export type FxEvent =
   | { type: 'chain'; towerId: number; points: readonly Point[] }
   | { type: 'pulse'; towerId: number; radius: number }
   | { type: 'spell'; spell: string; at: Point; radius: number; school?: SchoolId }
+  /** Two statuses met (radius 0 when it only strikes the enemy itself). */
+  | { type: 'reaction'; reaction: string; at: Point; radius: number; schools: readonly SchoolId[] }
+  | { type: 'discharge'; from: Point; to: Point; school: SchoolId }
   | { type: 'commandRejected'; reason: string };

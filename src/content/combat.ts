@@ -3,7 +3,9 @@ import { astromancer } from './avatars';
 import { ENEMIES } from './enemies';
 import { act1Trail } from './sanctuaries';
 import { SPELLS } from './spells';
+import { REACTIONS } from './reactions';
 import { TOWERS } from './registry';
+import { STATUSES } from './statuses';
 import { ACT1_WAVES } from './waves';
 
 /** The P1 grey-box combat (GDD §15): one sanctuary, ten waves, values from GDD §9. */
@@ -14,6 +16,8 @@ export const ACT1_COMBAT: CombatSetup = {
   waves: ACT1_WAVES,
   avatar: astromancer,
   spells: SPELLS,
+  statuses: STATUSES,
+  reactions: REACTIONS,
   rules: {
     startingGlimmer: 150,
     coreHp: 30,

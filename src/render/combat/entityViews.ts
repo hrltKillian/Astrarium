@@ -1,6 +1,7 @@
-import type { Container } from 'pixi.js';
+import { Container } from 'pixi.js';
 import { magicColor } from '@/core/tokens';
 import { distance, lerp, type Point } from '@/core/vec2';
+import { enemyStat } from '@/sim/enemyStats';
 import type { Avatar } from '@/sim/systems/avatar';
 import type { Projectile } from '@/sim/systems/projectiles';
 import type { Enemy, Tower, World } from '@/sim/world';
@@ -12,6 +13,7 @@ import type { TowerLook } from '../art/towerFrame';
 import type { HaloMotion } from '../towerHalo';
 import { createTowerView, type TowerView } from '../towerView';
 import { AVATAR_VISUALS, CREATURE_VISUALS, towerVisual, visualFor } from '../visuals';
+import { createStatusAuras, type StatusAuras } from './statusAuras';
 import { createViewPool, type ViewPool } from './viewPool';
 
 /** Views of the simulated towers, creatures and projectiles, interpolated between ticks (GDD §14.4). */
@@ -64,24 +66,33 @@ function towerPool(
   });
 }
 
-function creaturePool(layer: Container): ViewPool<Enemy, CreatureView, Frame> {
-  return createViewPool<Enemy, CreatureView, Frame>({
+/** A creature, with the glows of its statuses laid over it. */
+interface CreatureEntry {
+  root: Container;
+  creature: CreatureView;
+  auras: StatusAuras;
+}
+
+function creaturePool(layer: Container): ViewPool<Enemy, CreatureEntry, Frame> {
+  return createViewPool<Enemy, CreatureEntry, Frame>({
     create(enemy) {
       const seed = 1 + (enemy.id % VARIANTS);
-      const view = createCreatureView(visualFor(CREATURE_VISUALS, enemy.def.visual), {
-        seed,
-        scale: 1,
-      });
-      view.view.play();
-      layer.addChild(view.view);
-      return view;
+      const visual = visualFor(CREATURE_VISUALS, enemy.def.visual);
+      const creature = createCreatureView(visual, { seed, scale: 1 });
+      creature.view.play();
+      const root = new Container();
+      root.addChild(creature.view);
+      layer.addChild(root);
+      return { root, creature, auras: createStatusAuras(root, creature.hitHeight) };
     },
-    update(view, enemy, frame) {
-      standAt(view.view, groundAt(enemy, frame.alpha));
-      view.face(enemy.velocity.x);
+    update(entry, enemy, frame) {
+      standAt(entry.root, groundAt(enemy, frame.alpha));
+      entry.creature.face(enemy.velocity.x);
+      entry.creature.hold(enemyStat(enemy, 'speed') === 0);
+      entry.auras.update(enemy.statuses);
     },
-    destroy: (view) => {
-      view.view.destroy();
+    destroy: (entry) => {
+      entry.root.destroy({ children: true });
     },
   });
 }
@@ -166,6 +177,6 @@ export function createEntityViews(layer: Container, options: EntityViewOptions =
       projectiles.sync(world.projectiles, context);
       avatars.sync([world.avatar], context);
     },
-    feet: () => creatures.views().map((c) => ({ x: c.view.x, y: c.view.y })),
+    feet: () => creatures.views().map((c) => ({ x: c.root.x, y: c.root.y })),
   };
 }

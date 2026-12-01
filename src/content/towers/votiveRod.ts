@@ -8,7 +8,10 @@ export default defineTower({
   cost: 80,
   range: 2.5,
   cooldown: 1.4,
-  onHit: [{ type: 'damage', amount: 14 }],
+  onHit: [
+    { type: 'damage', amount: 14 },
+    { type: 'applyStatus', status: 'electrified' },
+  ],
   chain: { jumps: 3, jumpRange: 1.6, falloff: 0.75 },
   visual: 'tower/votive_rod',
 });

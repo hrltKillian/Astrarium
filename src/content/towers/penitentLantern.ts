@@ -10,7 +10,7 @@ export default defineTower({
   cooldown: 0.9,
   onHit: [
     { type: 'damage', amount: 8 },
-    { type: 'applyStatus', status: 'burn', magnitude: 4, duration: 2 },
+    { type: 'applyStatus', status: 'burn' },
   ],
   projectile: {
     motion: 'straight',

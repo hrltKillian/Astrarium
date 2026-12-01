@@ -2,7 +2,7 @@ import { TICK_RATE } from '@/core/fixedLoop';
 import { pointAlong } from '@/core/polyline';
 import { distance } from '@/core/vec2';
 import type { EnemyArchetype } from '../definitions';
-import { speedFactor } from '../statuses';
+import { enemyStat } from '../enemyStats';
 import type { Enemy, World } from '../world';
 
 /** Enemy movement by archetype (GDD §4.8): one behaviour per archetype, shared by every enemy. */
@@ -64,6 +64,6 @@ export function moveEnemies(world: World): void {
   for (const enemy of world.enemies) {
     if (!enemy.alive) continue;
     enemy.previous = enemy.position;
-    MOTIONS[enemy.def.archetype].move(world, enemy, enemy.def.speed * speedFactor(enemy));
+    MOTIONS[enemy.def.archetype].move(world, enemy, enemyStat(enemy, 'speed'));
   }
 }
