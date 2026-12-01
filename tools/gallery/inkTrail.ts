@@ -4,10 +4,13 @@ import { bakeCached } from '@/render/art/textureCache';
 import type { GallerySettings } from './settings';
 import type { Walker } from './walkers';
 
-/** The Hollow leave erased patches of atlas behind them; the map heals as the patches fade. */
-const STAMP_EVERY_MS = 150;
-const HEAL_MS = 2500;
-const STAMP_ALPHA = 0.35;
+/**
+ * The Hollow leave ink behind them. Each stamp is faint, so the trail is cumulative: a lone
+ * creature only dims the atlas, a pack carves a deep black scar. The map heals as stamps fade.
+ */
+const STAMP_EVERY_MS = 120;
+const HEAL_MS = 4000;
+const STAMP_ALPHA = 0.12;
 
 export function createInkTrail(
   layer: Container,
@@ -23,7 +26,7 @@ export function createInkTrail(
       for (const walker of walkers) {
         const stamp = new Sprite(bakeCached(inkStain, null));
         stamp.anchor.set(0.5);
-        stamp.position.set(walker.sprite.x, walker.sprite.y - 6);
+        stamp.position.set(walker.sprite.x, walker.sprite.y - 4);
         stamp.scale.set(settings.enemyScale);
         stamp.alpha = STAMP_ALPHA;
         layer.addChild(stamp);

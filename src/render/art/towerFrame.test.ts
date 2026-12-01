@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PALETTE } from '@/core/tokens';
-import { ornamentTier, rankMetal, TOWER_STAGES } from './towerFrame';
+import { ornamentTier, TOWER_STAGES } from './towerFrame';
+import { rankMetal } from './towerRank';
 
 describe('towerFrame', () => {
   it('gives each level its own tier and both branches the top tier', () => {

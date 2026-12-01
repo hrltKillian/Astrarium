@@ -1,4 +1,4 @@
-/** Geometry along the enemy path (a polyline through tile centres). */
+/** Geometry along an enemy path (a polyline through tile centres), used to draw and follow it. */
 export interface Point {
   x: number;
   y: number;

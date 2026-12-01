@@ -4,15 +4,11 @@ import type { Application } from 'pixi.js';
 export const VIEWS = ['inGame', 'atelier'] as const;
 export type ViewId = (typeof VIEWS)[number];
 
-export const PATH_STYLES = ['engraved', 'constellation', 'opaque'] as const;
-export type PathStyle = (typeof PATH_STYLES)[number];
-
 export interface GallerySettings {
   view: ViewId;
   seed: number;
   animate: boolean;
   showHud: boolean;
-  pathStyle: PathStyle;
   /** Erased patches left behind the Hollow, fading as the map heals. */
   inkTrail: boolean;
   firing: boolean;
@@ -25,21 +21,22 @@ export interface GallerySettings {
   background: boolean;
 }
 
+/** URL parameters: `?view=atelier` and `?zoom=4` (atelier zoom), handy to share a precise view. */
 export function readSettings(search: string): GallerySettings {
-  const view = new URLSearchParams(search).get('view') === 'atelier' ? 'atelier' : 'inGame';
+  const params = new URLSearchParams(search);
+  const view = params.get('view') === 'atelier' ? 'atelier' : 'inGame';
   return {
     view,
     seed: 1,
     animate: true,
     showHud: true,
-    pathStyle: 'engraved',
     inkTrail: true,
     firing: true,
     showRange: false,
     towerScale: 1,
-    enemyScale: 0.75,
+    enemyScale: 1,
     enemySpeed: 1.2,
-    zoom: 1.5,
+    zoom: Number(params.get('zoom')) || 1.5,
     background: true,
   };
 }

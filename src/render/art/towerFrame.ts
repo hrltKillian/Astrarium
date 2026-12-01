@@ -1,7 +1,7 @@
-import { PALETTE, RARITY_COLORS, SCHOOL_COLORS, toCssHex, type SchoolId } from '@/core/tokens';
-import { engrave, ellipsePath, fillPath, rectPath, shadeVolume, sparkle } from './artKit';
-import { polar, TAU, type Point } from './geometry';
-import { drawRosette } from './stainedGlass';
+import { PALETTE, toCssHex, type SchoolId } from '@/core/tokens';
+import { engrave, ellipsePath, fillPath, rectPath, shadeVolume } from './artKit';
+import type { Point } from './geometry';
+import { createMetal, drawRankHalo, drawRankStars, type Metal } from './towerRank';
 import { defineVisual, type Ctx2D, type VisualFrame, type VisualRecipe } from './visual';
 
 /**
@@ -39,11 +39,6 @@ export function ornamentTier(stage: TowerStage): number {
   return TIER_BY_STAGE[stage];
 }
 
-/** Engraving metal: silver at rank 1, gold from rank 2 (rank 3 adds stained glass). */
-export function rankMetal(rank: Rank): number {
-  return rank === 1 ? PALETTE.silver : PALETTE.gold;
-}
-
 interface Slab {
   topY: number;
   height: number;
@@ -68,7 +63,7 @@ function slabFront(slab: Slab): Path2D {
   return front;
 }
 
-function drawSlab(ctx: Ctx2D, slab: Slab, metal: number): void {
+function drawSlab(ctx: Ctx2D, slab: Slab, metal: Metal): void {
   const front = slabFront(slab);
   const top = ellipsePath({ x: PLINTH_X, y: slab.topY, rx: slab.rx, ry: slab.ry });
   const sides = { width: 40, height: 40 };
@@ -76,79 +71,35 @@ function drawSlab(ctx: Ctx2D, slab: Slab, metal: number): void {
   shadeVolume(ctx, front, {
     lit: rectPath(PLINTH_X - slab.rx - 1, slab.topY - 10, { ...sides, width: slab.rx * 0.7 }),
     shadow: rectPath(PLINTH_X + slab.rx * 0.15, slab.topY - 10, sides),
-    metal,
+    metal: metal.color,
   });
   fillPath(ctx, top, toCssHex(PALETTE.night));
-  engrave(ctx, front, { color: metal, width: 0.8 });
-  engrave(ctx, top, { color: metal, width: 0.8 });
-}
-
-/** Meander band engraved on the front of the top slab (from tier 3). */
-function drawFiligree(ctx: Ctx2D, metal: number): void {
-  const path = new Path2D();
-  for (let x = -20; x <= 20; x += 2) {
-    const curve = 6 * Math.sqrt(1 - (x / 24) ** 2);
-    const y = PLINTH_TOP + 3 + curve + (x % 4 === 0 ? -1 : 1);
-    if (x === -20) path.moveTo(PLINTH_X + x, y);
-    else path.lineTo(PLINTH_X + x, y);
-  }
-  engrave(ctx, path, { color: metal, width: 0.5, alpha: 0.9 });
+  engrave(ctx, front, { ...metal, width: 0.8 });
+  engrave(ctx, top, { ...metal, width: 0.8 });
 }
 
 /** Spherical finials at both ends of the top slab (once a branch is chosen). */
-function drawFinials(ctx: Ctx2D, metal: number): void {
+function drawFinials(ctx: Ctx2D, metal: Metal): void {
   for (const side of [-1, 1]) {
     const finial = ellipsePath({ x: PLINTH_X + side * 24, y: PLINTH_TOP - 1.5, rx: 2.2, ry: 2.2 });
-    fillPath(ctx, finial, toCssHex(metal, 0.9));
-    engrave(ctx, finial, { color: metal, width: 0.5 });
+    fillPath(ctx, finial, toCssHex(metal.color, 0.9));
+    engrave(ctx, finial, { ...metal, width: 0.5 });
   }
 }
 
-function drawPlinth(ctx: Ctx2D, tier: number, metal: number): void {
-  for (const slab of tier === 1 ? SINGLE_SLAB : DOUBLE_SLAB) drawSlab(ctx, slab, metal);
-  if (tier >= 3) drawFiligree(ctx, metal);
+function plinthSlabs(tier: number): readonly Slab[] {
+  return tier === 1 ? SINGLE_SLAB : DOUBLE_SLAB;
+}
+
+function drawPlinth(ctx: Ctx2D, tier: number, metal: Metal): void {
+  for (const slab of plinthSlabs(tier)) drawSlab(ctx, slab, metal);
   if (tier >= 4) drawFinials(ctx, metal);
 }
 
-function haloColors(school: SchoolId): number[] {
-  const schoolColor = SCHOOL_COLORS[school];
-  return [
-    schoolColor,
-    schoolColor,
-    RARITY_COLORS.rare,
-    RARITY_COLORS.epic,
-    RARITY_COLORS.legendary,
-  ];
-}
-
-function drawRankHalo(ctx: Ctx2D, look: TowerLook, school: SchoolId): void {
-  if (look.rank === 3) {
-    const colors = haloColors(school);
-    drawRosette(ctx, {
-      center: HALO_CENTER,
-      radius: HALO_RADIUS,
-      seed: look.seed,
-      colors,
-      opacity: 0.42,
-    });
-    return;
-  }
-  if (look.rank !== 2) return;
-  const ring = new Path2D();
-  ring.arc(HALO_CENTER.x, HALO_CENTER.y, HALO_RADIUS, 0, TAU);
-  engrave(ctx, ring, { color: PALETTE.gold, width: 0.7, alpha: 0.55 });
-  for (let i = 0; i < 8; i++) {
-    const mark = polar(HALO_CENTER, HALO_RADIUS, (i / 8) * TAU);
-    sparkle(ctx, { ...mark, size: 2.6, color: PALETTE.gold, alpha: 0.8 });
-  }
-}
-
-/** Rank shown as stars on the plinth, readable without relying on colour (accessibility). */
-function drawRankStars(ctx: Ctx2D, rank: Rank, metal: number): void {
-  for (let i = 0; i < rank; i++) {
-    const x = PLINTH_X + (i - (rank - 1) / 2) * 7;
-    sparkle(ctx, { x, y: PLINTH_TOP + 9, size: 2.4, color: metal });
-  }
+/** Middle of the top slab's front face, where the rank stars sit. */
+function rankStarRow(tier: number): Point {
+  const top = plinthSlabs(tier).at(-1) ?? SINGLE_SLAB[0];
+  return { x: PLINTH_X, y: (top?.topY ?? PLINTH_TOP) + (top?.ry ?? 0) + (top?.height ?? 0) / 2 };
 }
 
 /**
@@ -165,7 +116,7 @@ export interface TowerLight {
 export interface TowerArt {
   id: string;
   school: SchoolId;
-  paintBody(ctx: Ctx2D, look: TowerLook, metal: number): void;
+  paintBody(ctx: Ctx2D, look: TowerLook, metal: Metal): void;
   lights: (look: TowerLook) => readonly TowerLight[];
 }
 
@@ -179,11 +130,13 @@ export function defineTowerVisual(art: TowerArt): TowerVisual {
     id: art.id,
     frame: TOWER_FRAME,
     draw(ctx, look) {
-      const metal = rankMetal(look.rank);
-      drawRankHalo(ctx, look, art.school);
-      drawPlinth(ctx, ornamentTier(look.stage), metal);
+      const decor = { rank: look.rank, school: art.school, seed: look.seed };
+      const metal = createMetal(ctx, decor, TOWER_FRAME);
+      const tier = ornamentTier(look.stage);
+      drawRankHalo(ctx, decor, { center: HALO_CENTER, radius: HALO_RADIUS });
+      drawPlinth(ctx, tier, metal);
       art.paintBody(ctx, look, metal);
-      drawRankStars(ctx, look.rank, metal);
+      drawRankStars(ctx, decor, rankStarRow(tier));
     },
   });
   return { ...recipe, draw: recipe.draw.bind(recipe), school: art.school, lights: art.lights };

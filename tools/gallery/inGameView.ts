@@ -3,6 +3,7 @@ import { PALETTE } from '@/core/tokens';
 import { penitentLantern } from '@/render/art/recipes/towers/penitentLantern';
 import type { Rank, TowerStage } from '@/render/art/towerFrame';
 import { drawAtlas } from '@/render/atlasBackground';
+import { drawConstellationPath } from '@/render/constellationPath';
 import {
   fitToScreen,
   HUD_ZONES,
@@ -14,8 +15,7 @@ import {
 } from '@/render/layout';
 import { createTowerView } from '@/render/towerView';
 import { createInkTrail } from './inkTrail';
-import { drawPath } from './pathStyles';
-import type { Point } from './polyline';
+import type { Point } from '@/render/polyline';
 import type { GallerySettings, GalleryView, MountView } from './settings';
 import { createSkirmish, RANGE, type Shooter } from './skirmish';
 import { createWalk, spawnWalkers } from './walkers';
@@ -126,7 +126,7 @@ export const mountInGame: MountView = (app, settings): GalleryView => {
   const trail = new Container();
   const entities = new Container({ sortableChildren: true });
   const effects = new Container();
-  world.addChild(buildGround(), drawPath(settings.pathStyle, points), trail);
+  world.addChild(buildGround(), drawConstellationPath(points), trail);
   if (settings.showRange) world.addChild(drawRanges());
   world.addChild(drawMarkers(points), entities, effects);
   if (settings.showHud) world.addChild(drawHud());

@@ -1,7 +1,7 @@
 import { PALETTE } from '@/core/tokens';
 import { glow } from '../artKit';
 import { TAU } from '../geometry';
-import { paintErasure } from '../inkCreature';
+import { paintStain } from '../inkCreature';
 import { drawFlame } from '../motifs';
 import { defineVisual } from '../visual';
 
@@ -46,11 +46,14 @@ export const glowDisc = defineVisual<null>({
   },
 });
 
-/** Patch of erased atlas left behind by the Hollow; it fades as the map heals. */
+/**
+ * Ink left behind by the Hollow. Each stamp is faint, so the trail builds up where many
+ * creatures pass, and fades as the map heals.
+ */
 export const inkStain = defineVisual<null>({
   id: 'fx/ink_stain',
   frame: { width: 96, height: 48, anchorX: 48, anchorY: 24 },
   draw(ctx) {
-    paintErasure(ctx, { x: 48, y: 24, rx: 46, ry: 22 });
+    paintStain(ctx, { x: 48, y: 24, rx: 46, ry: 22, color: PALETTE.ink });
   },
 });

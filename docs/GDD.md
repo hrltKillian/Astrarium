@@ -484,11 +484,12 @@ Tout est généré en code, sans aucun fichier image.
   - Fond : nuit indigo, grain de vélin, grille de coordonnées célestes gravée.
   - Tracés : lignes or et argent, hachures de gravure, filigranes.
   - Lumière : douce, celle des étoiles et des dieux (halo, scintillement). Le bloom est réservé aux sources de lumière.
-- **Les Creux :** remplis d'encre noire, avec des bords effilochés et animés (bruit procédural). Ils **effacent** les lignes de l'atlas sous eux et ont des yeux d'étoiles mortes.
+  - Chemin des ennemis : une **ligne de constellation** (pointillés de lumière stellaire, une étoile à chaque virage), sans bande opaque, pour que l'atlas reste visible et que l'effacement par les Creux se voie.
+- **Les Creux :** des corps d'encre noire aux bords qui bouillonnent (bruit procédural), avec des yeux d'étoiles mortes ; pas de détails trop fins (pattes, fumées, gueule), illisibles à la taille du jeu. Ils **effacent** les lignes de l'atlas sous eux et laissent une **traînée d'encre cumulative** : un Creux isolé assombrit à peine la carte, une meute y creuse une cicatrice noire, qui se résorbe avec le temps.
 - **Les designs :** chaque tour et chaque ennemi a sa propre silhouette, dans l'univers mais sans se limiter à des instruments : bête, statue, arme-relique, esprit, créature, objet sacré… Chacun est une **recette visuelle** en code qui varie selon :
   - le niveau (plus d'ornements, plus de lumière) ;
   - la branche (une silhouette transformée) ;
-  - le rang (★3 : halo de vitrail) ;
+  - le rang : ★1 gravure argent ; ★2 gravure or, anneau d'or et étoiles de rang plus grandes ; ★3 traits, halo (rosace) et étoiles de rang **en vitrail** ;
   - une graine par instance (micro-variations).
 - **Le vitrail, réservé aux moments sacrés :** rituel des reliquaires, objets divins, introductions des boss, rosace du hub, transitions entre actes.
 - **Palette** (jetons nommés) :

@@ -3,6 +3,7 @@ import { engrave, ellipsePath, fillPath, rectPath, shadeVolume, sparkle } from '
 import { closedPath, type Point } from '../../geometry';
 import { drawEmbers, drawSunburst } from '../../motifs';
 import { ornamentTier, type TowerLight, type TowerLook, type TowerStage } from '../../towerFrame';
+import type { Metal } from '../../towerRank';
 import type { Ctx2D } from '../../visual';
 
 /**
@@ -42,15 +43,15 @@ function lanternGeometry(stage: TowerStage): LanternGeometry {
   };
 }
 
-function drawHook(ctx: Ctx2D, metal: number): void {
+function drawHook(ctx: Ctx2D, metal: Metal): void {
   const hook = new Path2D();
   hook.moveTo(STAFF_TOP.x, STAFF_TOP.y);
   hook.bezierCurveTo(34, 14, 23, 12, LANTERN_X, 19);
   hook.lineTo(LANTERN_X, LANTERN_TOP);
-  engrave(ctx, hook, { color: metal, width: 1.1 });
+  engrave(ctx, hook, { ...metal, width: 1.1 });
 }
 
-function drawLanternCage(ctx: Ctx2D, lantern: LanternGeometry, metal: number): void {
+function drawLanternCage(ctx: Ctx2D, lantern: LanternGeometry, metal: Metal): void {
   const { scale, bodyTop, bodyBottom } = lantern;
   const x = LANTERN_X;
   const cap = closedPath([
@@ -77,10 +78,10 @@ function drawLanternCage(ctx: Ctx2D, lantern: LanternGeometry, metal: number): v
     bars.lineTo(x + offset * scale * 1.1, bodyBottom);
   }
   for (const part of [cap, base]) fillPath(ctx, part, toCssHex(PALETTE.vellum));
-  for (const part of [glass, cap, base, bars]) engrave(ctx, part, { color: metal, width: 0.7 });
+  for (const part of [glass, cap, base, bars]) engrave(ctx, part, { ...metal, width: 0.7 });
 }
 
-function drawHangingLantern(ctx: Ctx2D, look: TowerLook, metal: number): void {
+function drawHangingLantern(ctx: Ctx2D, look: TowerLook, metal: Metal): void {
   const lantern = lanternGeometry(look.stage);
   drawHook(ctx, metal);
   drawLanternCage(ctx, lantern, metal);
@@ -91,7 +92,7 @@ function drawHangingLantern(ctx: Ctx2D, look: TowerLook, metal: number): void {
 }
 
 /** Branch A: a brazier crown whose fire spreads burns (area of effect). */
-function drawPyreCrown(ctx: Ctx2D, look: TowerLook, metal: number): void {
+function drawPyreCrown(ctx: Ctx2D, look: TowerLook, metal: Metal): void {
   const { x, y } = STAFF_TOP;
   const bowl = new Path2D();
   bowl.ellipse(x, y, 9, 5.5, 0, 0, Math.PI);
@@ -100,7 +101,7 @@ function drawPyreCrown(ctx: Ctx2D, look: TowerLook, metal: number): void {
   shadeVolume(ctx, bowl, {
     lit: rectPath(x - 10, y - 2, { width: 7, height: 10 }),
     shadow: rectPath(x + 2, y - 2, { width: 12, height: 10 }),
-    metal,
+    metal: metal.color,
   });
   const supports = new Path2D();
   for (const from of [x - 5, x, x + 5]) {
@@ -108,15 +109,15 @@ function drawPyreCrown(ctx: Ctx2D, look: TowerLook, metal: number): void {
     supports.lineTo(x, y + 9);
   }
   for (const part of [bowl, supports, ellipsePath({ x, y, rx: 9, ry: 1.8 })]) {
-    engrave(ctx, part, { color: metal, width: 0.8 });
+    engrave(ctx, part, { ...metal, width: 0.8 });
   }
   drawEmbers(ctx, { center: { x, y: y - 16 }, radius: 14, count: 9, seed: look.seed, color: FIRE });
 }
 
 /** Branch B: a monstrance that focuses the fragment into a far-reaching beam. */
-function drawMonstrance(ctx: Ctx2D, metal: number): void {
+function drawMonstrance(ctx: Ctx2D, metal: Metal): void {
   const center = MONSTRANCE_CENTER;
-  drawSunburst(ctx, { center, inner: 6.5, outer: 17, rays: 16, color: metal });
+  drawSunburst(ctx, { center, inner: 6.5, outer: 17, rays: 16, ...metal });
   const disc = ellipsePath({ ...center, rx: 5.5, ry: 5.5 });
   const light = ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, 5.5);
   light.addColorStop(0, toCssHex(PALETTE.starlight));
@@ -125,7 +126,7 @@ function drawMonstrance(ctx: Ctx2D, metal: number): void {
   const knot = ellipsePath({ x: STAFF_TOP.x, y: 24.5, rx: 2.2, ry: 2.2 });
   fillPath(ctx, knot, toCssHex(PALETTE.vellum));
   for (const part of [disc, ellipsePath({ ...center, rx: 6.6, ry: 6.6 }), knot]) {
-    engrave(ctx, part, { color: metal, width: 0.9 });
+    engrave(ctx, part, { ...metal, width: 0.9 });
   }
   sparkle(ctx, { ...center, size: 3.2, color: PALETTE.starlight });
 }
@@ -156,7 +157,7 @@ export function headLights(look: TowerLook): readonly TowerLight[] {
   return LIGHTS_BY_KIND[headKind(look.stage)](look);
 }
 
-export function paintStaffHead(ctx: Ctx2D, look: TowerLook, metal: number): void {
+export function paintStaffHead(ctx: Ctx2D, look: TowerLook, metal: Metal): void {
   const kind = headKind(look.stage);
   if (kind === 'pyreCrown') drawPyreCrown(ctx, look, metal);
   else if (kind === 'monstrance') drawMonstrance(ctx, metal);

@@ -5,7 +5,7 @@ import { flameFrame } from '@/render/art/recipes/fx';
 import { bakeCached } from '@/render/art/textureCache';
 import { TILE_SIZE } from '@/render/layout';
 import { createGlow, type TowerView } from '@/render/towerView';
-import { segmentLength, type Point } from './polyline';
+import { segmentLength, type Point } from '@/render/polyline';
 import type { GallerySettings } from './settings';
 import { hitPoint, type Walker } from './walkers';
 

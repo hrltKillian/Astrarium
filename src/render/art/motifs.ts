@@ -56,6 +56,8 @@ export interface SunburstSpec {
   outer: number;
   rays: number;
   color: number;
+  /** Optional paint for the engraved outline (stained-glass lines). */
+  paint?: CanvasGradient;
 }
 
 /** Monstrance crown: alternating long and short rays engraved in metal. */
@@ -74,7 +76,7 @@ export function drawSunburst(ctx: Ctx2D, spec: SunburstSpec): void {
     path.closePath();
   }
   fillPath(ctx, path, toCssHex(spec.color, 0.8));
-  engrave(ctx, path, { color: spec.color, width: 0.5 });
+  engrave(ctx, path, { color: spec.color, width: 0.5, paint: spec.paint });
 }
 
 export interface EmberSpec {

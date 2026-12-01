@@ -1,6 +1,7 @@
 import type { AnimatedSprite, Container } from 'pixi.js';
+import { PROWLER_HIT_HEIGHT } from '@/render/art/recipes/enemies/prowler';
 import { TILE_SIZE } from '@/render/layout';
-import { pathLength, pointAlong, type Point } from './polyline';
+import { pathLength, pointAlong, type Point } from '@/render/polyline';
 import type { GallerySettings } from './settings';
 import { prowlerSprite } from './sprites';
 
@@ -10,29 +11,30 @@ export interface Walker {
   distance: number;
 }
 
-const ENEMY_COUNT = 10;
-/** Feet sit slightly below the tile centre so creatures stand on their tile. */
+/** Lone creatures and tight packs, to compare how the ink trail builds up. */
+const PACK_SIZES = [1, 5, 1, 8, 2] as const;
+const PACK_SPACING = 0.45 * TILE_SIZE;
+/** Creatures stand slightly below the tile centre so they sit on the path. */
 const ENEMY_FOOT = TILE_SIZE * 0.2;
-/** Height of the body centre above the feet, before scaling: where projectiles hit. */
-const BODY_HEIGHT = 20;
 
-/** Spreads the creatures evenly along the whole path so every direction of travel is visible. */
 export function spawnWalkers(
   layer: Container,
   points: readonly Point[],
   settings: GallerySettings,
 ): Walker[] {
-  const gap = pathLength(points) / ENEMY_COUNT;
-  return Array.from({ length: ENEMY_COUNT }, (_, index) => {
-    const sprite = prowlerSprite(settings.seed + (index % 3), settings.animate);
-    sprite.scale.set(settings.enemyScale);
-    layer.addChild(sprite);
-    return { sprite, distance: index * gap };
-  });
+  const packGap = pathLength(points) / PACK_SIZES.length;
+  return PACK_SIZES.flatMap((size, pack) =>
+    Array.from({ length: size }, (_, member) => {
+      const sprite = prowlerSprite(settings.seed + ((pack + member) % 3), settings.animate);
+      sprite.scale.set(settings.enemyScale);
+      layer.addChild(sprite);
+      return { sprite, distance: pack * packGap + member * PACK_SPACING };
+    }),
+  );
 }
 
 export function hitPoint(walker: Walker, settings: GallerySettings): Point {
-  return { x: walker.sprite.x, y: walker.sprite.y - BODY_HEIGHT * settings.enemyScale };
+  return { x: walker.sprite.x, y: walker.sprite.y - PROWLER_HIT_HEIGHT * settings.enemyScale };
 }
 
 /** Moves every walker along the path; vertical moves keep the last horizontal facing. */
