@@ -135,6 +135,14 @@ export interface TowerLight {
   center: Point;
   glowRadius: number;
   flame?: { base: Point; height: number; lean?: number };
+  /** Hangs from the swinging part, and sways with it. */
+  swings?: boolean;
+}
+
+/** A part that hangs and sways (GDD §11: the lanterns), painted apart around its pivot. */
+export interface TowerSwing {
+  pivot: Point;
+  paint(ctx: Ctx2D, look: TowerLook, metal: Metal): void;
 }
 
 export interface TowerArt {
@@ -142,11 +150,15 @@ export interface TowerArt {
   school: SchoolId;
   paintBody(ctx: Ctx2D, look: TowerLook, metal: Metal): void;
   lights: (look: TowerLook) => readonly TowerLight[];
+  /** The hanging part of this look, if any. */
+  swing?: (look: TowerLook) => TowerSwing | null;
 }
 
 export interface TowerVisual extends VisualRecipe<TowerLook> {
   readonly school: SchoolId;
   readonly lights: (look: TowerLook) => readonly TowerLight[];
+  /** The hanging part, baked apart with the same frame, and where it hangs from. */
+  readonly swing: (look: TowerLook) => { recipe: VisualRecipe<TowerLook>; pivot: Point } | null;
 }
 
 export function defineTowerVisual(art: TowerArt): TowerVisual {
@@ -162,7 +174,23 @@ export function defineTowerVisual(art: TowerArt): TowerVisual {
       drawRankStars(ctx, decor, rankStarRow(tier));
     },
   });
-  return { ...recipe, school: art.school, lights: art.lights };
+  const swingRecipe = defineVisual<TowerLook>({
+    id: `${art.id}/swing`,
+    frame: TOWER_FRAME,
+    draw(ctx, look) {
+      const metal = createMetal(
+        ctx,
+        { rank: look.rank, school: art.school, seed: look.seed },
+        TOWER_FRAME,
+      );
+      art.swing?.(look)?.paint(ctx, look, metal);
+    },
+  });
+  const swing = (look: TowerLook) => {
+    const part = art.swing?.(look);
+    return part ? { recipe: swingRecipe, pivot: part.pivot } : null;
+  };
+  return { ...recipe, school: art.school, lights: art.lights, swing };
 }
 
 /**
