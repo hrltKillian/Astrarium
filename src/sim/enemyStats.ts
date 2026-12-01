@@ -1,19 +1,21 @@
 import type { EnemyStat } from './definitions';
 import { modified, type Modifier } from './stats';
-import type { Enemy } from './world';
+import type { Enemy, World } from './world';
 
 /**
  * An enemy's stats after the modifiers of its statuses (GDD §14.6). Computed when read:
- * statuses change every few ticks and an enemy rarely carries more than a few.
+ * statuses change every few ticks and an enemy rarely carries more than a few. Stacks and the
+ * resonance power of a status (GDD §4.5) scale its add and increased modifiers.
  */
-function statusModifiers(enemy: Enemy): Modifier<EnemyStat>[] {
-  return enemy.statuses.flatMap((status) =>
-    (status.def.modifiers ?? []).map((modifier) =>
+function statusModifiers(world: World, enemy: Enemy): Modifier<EnemyStat>[] {
+  return enemy.statuses.flatMap((status) => {
+    const scale = status.stacks * (1 + (world.statusPower.get(status.def.id) ?? 0));
+    return (status.def.modifiers ?? []).map((modifier) =>
       modifier.op === 'add' || modifier.op === 'increased'
-        ? { ...modifier, value: modifier.value * status.stacks }
+        ? { ...modifier, value: modifier.value * scale }
         : modifier,
-    ),
-  );
+    );
+  });
 }
 
 const BASES: Readonly<Record<EnemyStat, (enemy: Enemy) => number>> = {
@@ -22,6 +24,6 @@ const BASES: Readonly<Record<EnemyStat, (enemy: Enemy) => number>> = {
   damageTaken: () => 1,
 };
 
-export function enemyStat(enemy: Enemy, stat: EnemyStat): number {
-  return Math.max(0, modified(BASES[stat](enemy), stat, statusModifiers(enemy)));
+export function enemyStat(world: World, enemy: Enemy, stat: EnemyStat): number {
+  return Math.max(0, modified(BASES[stat](enemy), stat, statusModifiers(world, enemy)));
 }

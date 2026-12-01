@@ -2,6 +2,7 @@ import { t } from '@/i18n/i18n';
 import { combatView, type UiActions } from '../store';
 import styles from './hud.module.css';
 import { LoopIndicator } from './LoopIndicator';
+import { ResonanceChips } from './ResonanceChips';
 
 /** Star Core, Glimmer, wave and countdown, with the early call (GDD §4.2, §4.3, §13). */
 function WaveCall({ seconds, onCall }: { seconds: number; onCall: () => void }) {
@@ -25,6 +26,7 @@ export function TopBar({ actions }: { actions: UiActions }) {
         {t('hud.wave', { wave: combatView.wave.value, total: combatView.waveCount.value })}
       </span>
       {countdown !== null && <WaveCall seconds={countdown} onCall={actions.callWave} />}
+      <ResonanceChips />
       <LoopIndicator />
     </header>
   );

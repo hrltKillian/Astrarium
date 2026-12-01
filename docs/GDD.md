@@ -230,6 +230,16 @@ Il y a 6 écoles au total, dont 3 dans la démo.
 | Aube                | l'Aube Aveugle      | Soutien : buffs, révèle les invisibles, économie, soin du Cœur               | Illuminé                                        |
 
 - **Résonances :** avoir 2, 4 ou 6 tours d'une même école sur la carte donne des bonus par paliers. Par exemple pour le Brasier : à 2, les Brûlures font +20 % ; à 4, les Brûlures se propagent quand l'ennemi meurt ; à 6, les ennemis en feu explosent.
+  - **Fait en P2** (`content/resonances.ts`, `sim/resonances.ts`) :
+    - les paliers s'additionnent ;
+    - un palier peut prêter des modificateurs aux tours de l'école, renforcer un statut (dégâts et modificateurs), ou déclencher un effet de zone quand meurt un ennemi qui porte un statut.
+
+    Le HUD montre chaque école présente avec son nombre de tours et le prochain palier.
+
+  - **Paliers de la démo** :
+    - Brasier : 2, Brûlure +20 % ; 4, la Brûlure se propage à la mort ; 6, les ennemis en feu explosent ;
+    - Givre : 2, Ralenti +20 % ; 4, +15 % de portée aux tours de Givre ; 6, les ennemis gelés éclatent à leur mort (dégâts et Ralenti autour) ;
+    - Orage : 2, +10 % de chance de critique ; 4, +15 % de cadence ; 6, les électrisés meurent dans un éclair (dégâts et Électrisé autour).
 - **Réactions entre écoles** (démo) :
   - Brûlure + Gelé → **Choc thermique** : gros dégâts bonus, le gel est retiré.
   - Gelé + Électrisé → **Fracture** : l'ennemi éclate et blesse ses voisins.
@@ -753,7 +763,8 @@ src/
                 # enemyStats (stats des ennemis modifiées par leurs statuts),
                 # cooldown (rythme d'attaque partagé par tours et avatar), headless (combat joué depuis un script de commandes),
                 # stats (modificateurs, §14.6), towerStats (stats dérivées des tours, recalculées quand la disposition change),
-                # towerStages (stade et définition effective d'une tour, rang de son type), towerProgress (amélioration, vente, rang) ;
+                # towerStages (stade et définition effective d'une tour, rang de son type), towerProgress (amélioration, vente, rang),
+                # resonances (paliers d'école), triggers (TriggerBus), layout (layoutChanged : résonances puis stats) ;
                 # systems/ : waves, movement (archétypes marcheur, volant), leaks, building, towers, projectiles,
                 # avatar (déplacement A*, tir partagé avec le Tireur), spells (mana, temps de recharge, sorts de zone) ;
                 # systems/zones (zones persistantes) ; archetypes/towers/ : shooter (et artillery, qui tire pareil
@@ -785,7 +796,7 @@ src/
                 # motifs, stainedGlass, emblems, voronoi, noise, geometry
       recipes/  # towers/ (penitentLantern, penitentLanternHead, penitentLanternShape ; greyboxTower, provisoire jusqu'en P7),
                 # enemies/ (prowler, colossus, inkCrow), avatars/ (astromancer, provisoire jusqu'en P4), fx
-  ui/           # Preact : App, hud/ (TopBar, BuildBar, SpellPanel, SelectionPanel, AimButton, Toast, OutcomeOverlay, LoopIndicator), store (signals, UiActions),
+  ui/           # Preact : App, hud/ (TopBar, ResonanceChips, BuildBar, SpellPanel, SelectionPanel, AimButton, Toast, OutcomeOverlay, LoopIndicator), store (signals, UiActions),
                 # applyCssTokens (jetons et zones du HUD en variables CSS), styles/ ; plus tard : screens/, components/, tooltips/
   audio/        # audioService (contexte, bruitages, musique), sfx (recettes), intensity (directeur d'intensité du combat),
                 # music/ : theme (mode et tonique par acte), layers (mixage selon l'intensité), generativeMusic (Tone.js)
@@ -839,6 +850,9 @@ Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
   - Elles sont indexées par paire de statuts, ce qui donne une recherche en O(1).
   - Une réaction retire ses statuts **avant** de frapper, et en retire toujours au moins un (vérifié par un test). Une chaîne de réactions finit donc forcément.
 - **TriggerBus :** un bus d'événements synchrone et typé (`enemyKilled`, `damageDealt`, `statusApplied`, `reactionTriggered`, `waveStart`, `towerPlaced`, `layoutChanged`, `nodeEntered`, `reliquaryOpened`…).
+  - Fait en P2 dans `sim/triggers.ts` : hooks par type d'événement, triés par priorité, `removeByOwner`, profondeur maximale de 8.
+  - Seul `enemyKilled` existe pour l'instant (résonances) ; les autres types arrivent avec le contenu qui les écoute.
+  - `layoutChanged` est un appel direct (`sim/layout.ts`) tant qu'aucun hook ne l'écoute.
   - Chaque handler a une priorité et un propriétaire ; `removeByOwner` retire tous ceux d'un propriétaire d'un coup.
   - Une profondeur maximale de 8 empêche les chaînes de réactions infinies.
 - **Pipeline de dégâts par phases :** base → flat → increased → more → crit → résistances → bouclier → final. Chaque phase accepte des hooks, et un seul `DamageContext` est réutilisé pour éviter les allocations.

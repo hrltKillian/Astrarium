@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals';
 import type { GameSpeed } from '@/core/fixedLoop';
+import type { SchoolId } from '@/core/tokens';
 import type { MessageKey } from '@/i18n/i18n';
 
 /** UI-facing snapshot of the game. Only the app layer writes these signals; components only read them. */
@@ -57,6 +58,8 @@ export const combatView = {
   spellCooldowns: signal<readonly number[]>([]),
   aim: signal<Aim | null>(null),
   selection: signal<SelectionView | null>(null),
+  /** Schools with towers on the map: how many, and the next resonance tier (GDD §4.5). */
+  resonances: signal<readonly { school: SchoolId; count: number; next: number }[]>([]),
   toast: signal<Toast | null>(null),
 };
 

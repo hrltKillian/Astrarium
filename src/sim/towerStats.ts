@@ -1,13 +1,14 @@
 import { distance } from '@/core/vec2';
 import type { Action, TowerDef, TowerStat } from './definitions';
 import { modified, type Modifier } from './stats';
+import { resonanceModifiers } from './resonances';
 import { rankOf, stagesOf } from './towerStages';
 import type { Tower, World } from './world';
 
 /**
  * Derived tower stats (GDD §14.6): recomputed when the layout changes, never every tick.
- * Their modifiers come from the tower's stages and rank, and from the supports in range
- * (GDD §4.4); resonances and relics will add theirs here.
+ * Their modifiers come from the tower's stages, rank and school resonance, and from the
+ * supports in range (GDD §4.4, §4.5); relics will add theirs here.
  */
 export type TowerStats = Readonly<Record<TowerStat, number>>;
 
@@ -61,12 +62,12 @@ function supportsOf(world: World, tower: Tower): Tower[] {
   );
 }
 
-/** Modifiers a tower owes to itself: its stages, then the rank of its type. */
+/** Modifiers a tower owes to itself and its school: its stages, its rank, its resonance. */
 function ownModifiers(world: World, tower: Tower): Modifier<TowerStat>[] {
   const stages = stagesOf(world, tower).flatMap((stage) => stage.modifiers ?? []);
   const rank = rankOf(world, tower.base.id);
   const ranked = rank === 1 ? [] : world.setup.rules.progression.ranks[rank];
-  return [...stages, ...ranked];
+  return [...stages, ...ranked, ...resonanceModifiers(world, tower)];
 }
 
 function refresh(

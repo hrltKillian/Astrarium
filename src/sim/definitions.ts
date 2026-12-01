@@ -203,6 +203,31 @@ interface TowerBase {
   readonly visual: string;
 }
 
+/**
+ * One tier of a school's resonance (GDD §4.5), reached with 2, 4 or 6 towers of the school on
+ * the map; tiers add up. Each tier lends modifiers to the school's towers, strengthens one of
+ * its statuses, or sets off an effect when an enemy carrying a status dies.
+ */
+export interface ResonanceTier {
+  readonly towerModifiers?: readonly Modifier<TowerStat>[];
+  /** Extra power of a status: its damage and modifiers grow by this share. */
+  readonly statusPower?: { readonly status: string; readonly power: number };
+  readonly onKill?: {
+    readonly status: string;
+    readonly radius: number;
+    readonly actions: readonly Action[];
+  };
+}
+
+export interface ResonanceDef {
+  readonly school: SchoolId;
+  readonly tiers: Readonly<Partial<Record<2 | 4 | 6, ResonanceTier>>>;
+}
+
+export function defineResonance(def: ResonanceDef): ResonanceDef {
+  return def;
+}
+
 export type Branch = 'A' | 'B';
 export type Rank = 1 | 2 | 3;
 
@@ -292,6 +317,7 @@ export interface CombatSetup {
   readonly spells: readonly SpellDef[];
   readonly statuses: Readonly<Record<string, StatusDef>>;
   readonly reactions: readonly ReactionDef[];
+  readonly resonances: readonly ResonanceDef[];
   /** Rank of each tower type for this run (★1 when absent), from the Grimoire (GDD §4.4). */
   readonly ranks?: Readonly<Record<string, Rank>>;
   readonly rules: CombatRules;

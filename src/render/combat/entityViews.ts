@@ -119,7 +119,7 @@ function creaturePool(layer: Container): ViewPool<Enemy, CreatureEntry, Frame> {
     update(entry, enemy, frame) {
       standAt(entry.root, groundAt(enemy, frame.alpha));
       entry.creature.face(enemy.velocity.x);
-      entry.creature.hold(enemyStat(enemy, 'speed') === 0);
+      entry.creature.hold(enemyStat(frame.world, enemy, 'speed') === 0);
       entry.auras.update(enemy.statuses);
     },
     destroy: (entry) => {

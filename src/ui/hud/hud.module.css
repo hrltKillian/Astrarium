@@ -46,7 +46,7 @@
 }
 
 .loop {
-  margin-left: auto;
+  margin-left: 1.5em;
 }
 
 .gold {
@@ -186,4 +186,15 @@
 
 .button[data-unavailable='true'] {
   opacity: 0.45;
+}
+
+.resonances {
+  display: flex;
+  gap: 1.2em;
+  margin-left: auto;
+  font-size: 0.9em;
+}
+
+.resonance[data-full='true'] {
+  text-shadow: 0 0 0.6em currentColor;
 }

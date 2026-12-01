@@ -1,5 +1,6 @@
 import { distance } from '@/core/vec2';
 import { enemyStat } from './enemyStats';
+import { emit } from './triggers';
 import type { Enemy, World } from './world';
 
 /**
@@ -27,6 +28,7 @@ function harm(world: World, enemy: Enemy, amount: number): void {
   world.glimmer += enemy.def.reward;
   gainMana(world, world.setup.rules.mana.perKill);
   world.fx.push({ type: 'death', enemyId: enemy.id, at: enemy.position });
+  emit(world, { type: 'enemyKilled', enemy });
 }
 
 function nearestOther(world: World, enemy: Enemy, range: number): Enemy | undefined {
@@ -58,9 +60,9 @@ function discharge(world: World, enemy: Enemy, amount: number): void {
 export function dealDamage(world: World, enemy: Enemy, hit: Hit): void {
   if (!enemy.alive) return;
   const reduced = hit.direct
-    ? Math.max(MIN_DAMAGE, hit.amount - enemyStat(enemy, 'armor'))
+    ? Math.max(MIN_DAMAGE, hit.amount - enemyStat(world, enemy, 'armor'))
     : hit.amount;
-  const amount = reduced * enemyStat(enemy, 'damageTaken');
+  const amount = reduced * enemyStat(world, enemy, 'damageTaken');
   harm(world, enemy, amount);
   if (hit.direct) discharge(world, enemy, amount);
 }

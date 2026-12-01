@@ -43,7 +43,8 @@ export function tickStatuses(world: World): void {
   for (const enemy of world.enemies) {
     if (!enemy.alive) continue;
     for (const status of enemy.statuses) {
-      const perSecond = (status.def.damagePerSecond ?? 0) * status.stacks;
+      const power = 1 + (world.statusPower.get(status.def.id) ?? 0);
+      const perSecond = (status.def.damagePerSecond ?? 0) * status.stacks * power;
       if (perSecond > 0) dealDamage(world, enemy, { amount: perSecond / TICK_RATE, direct: false });
       status.remaining -= 1;
     }

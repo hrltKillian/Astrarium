@@ -57,5 +57,12 @@
   "combat.reject.chooseBranch": "Choose a branch",
   "hud.level": "Level {level}",
   "hud.upgrade": "Upgrade · {cost} Glimmer",
-  "hud.sell": "Sell · {value} Glimmer"
+  "hud.sell": "Sell · {value} Glimmer",
+  "hud.resonance": "{school} {count}/{next}",
+  "school.pyre.name": "Pyre",
+  "school.rime.name": "Rime",
+  "school.tempest.name": "Tempest",
+  "school.ichor.name": "Ichor",
+  "school.void.name": "Void",
+  "school.dawn.name": "Dawn"
 }

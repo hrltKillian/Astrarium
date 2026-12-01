@@ -1,6 +1,7 @@
 import { dispatch, type Handlers } from '@/core/dispatch';
 import { pathLength } from '@/core/polyline';
 import { forkRng, type Rng } from '@/core/rng';
+import type { SchoolId } from '@/core/tokens';
 import type { Point } from '@/core/vec2';
 import type { Command } from './commands';
 import type { Action, Branch, CombatSetup, EnemyDef, Rank, TowerDef } from './definitions';
@@ -12,6 +13,7 @@ import { tickStatuses } from './statuses';
 import { createAvatar, sendAvatar, updateAvatar, type Avatar } from './systems/avatar';
 import { buildTower } from './systems/building';
 import { sellTower, upgradeTower } from './towerProgress';
+import { createTriggerBus, type TriggerBus } from './triggers';
 import { resolveLeaks } from './systems/leaks';
 import { moveEnemies } from './systems/movement';
 import { updateProjectiles, type Projectile } from './systems/projectiles';
@@ -87,6 +89,12 @@ export interface World {
   rng: Rng;
   /** Rank of each tower type (★1 when absent). */
   ranks: Map<string, Rank>;
+  /** Hooks of resonances and relics (GDD §14.6). */
+  triggers: TriggerBus;
+  /** Towers of each school on the map, which set its resonance tier (GDD §4.5). */
+  schoolCounts: Map<SchoolId, number>;
+  /** Extra power the resonances give each status. */
+  statusPower: Map<string, number>;
   avatar: Avatar;
   coreHp: number;
   glimmer: number;
@@ -117,6 +125,9 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     zones: [],
     rng: forkRng(seed, 'combat'),
     ranks: new Map(Object.entries(setup.ranks ?? {})),
+    triggers: createTriggerBus(),
+    schoolCounts: new Map(),
+    statusPower: new Map(),
     avatar: createAvatar(1, setup.avatar, core),
     coreHp: setup.rules.coreHp,
     glimmer: setup.rules.startingGlimmer,
