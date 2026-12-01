@@ -42,3 +42,12 @@ describe('run effects', () => {
     expect(run.reliquaries[0]?.rarity).toBe('rare');
   });
 });
+
+describe('a wounding choice', () => {
+  it('never takes the Star Core below one point', () => {
+    const run = startRun(TEST_RUN_SETUP, 4);
+    run.coreHp = 3;
+    applyEffects(run, [{ type: 'heal', amount: -10 }]);
+    expect(run.coreHp).toBe(1);
+  });
+});

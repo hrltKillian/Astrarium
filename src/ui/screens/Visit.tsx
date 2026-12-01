@@ -15,7 +15,8 @@ type EffectOf<K extends RunEffect['type']> = Extract<RunEffect, { type: K }>;
 const EFFECT_TEXT: { readonly [K in RunEffect['type']]: (effect: EffectOf<K>) => string } = {
   starshards: ({ amount }) => t('effect.starshards', { amount: signed(amount) }),
   corruption: ({ amount }) => t('effect.corruption', { amount: signed(amount) }),
-  heal: ({ amount }) => t('effect.heal', { amount }),
+  heal: ({ amount }) =>
+    amount < 0 ? t('effect.wound', { amount: -amount }) : t('effect.heal', { amount }),
   reliquary: ({ rarity }) =>
     t('effect.reliquary', { rarity: t(contentKey(`rarity.${rarity}.name`)) }),
   curse: () => t('effect.curse'),

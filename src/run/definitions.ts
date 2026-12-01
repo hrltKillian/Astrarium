@@ -78,7 +78,7 @@ export interface Grimoire {
 export type RunEffect =
   | { readonly type: 'starshards'; readonly amount: number }
   | { readonly type: 'corruption'; readonly amount: number }
-  /** Star Core points mended, never above its maximum. */
+  /** Star Core points mended, never above its maximum; a negative amount wounds it, never below 1. */
   | { readonly type: 'heal'; readonly amount: number }
   | { readonly type: 'reliquary'; readonly rarity: Rarity }
   /** A curse the Grimoire does not hold yet. */
