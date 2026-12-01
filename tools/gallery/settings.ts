@@ -21,6 +21,9 @@ export interface GallerySettings {
   haloRiseEverySec: number;
   /** Rise height of a rank-3 emblem, in logical pixels. */
   haloRiseHeight: number;
+  /** Idle float of a rank-3 emblem between rises: amplitude in pixels and period in seconds. */
+  haloFloatHeight: number;
+  haloFloatPeriodSec: number;
   zoom: number;
   background: boolean;
 }
@@ -42,6 +45,8 @@ export function readSettings(search: string): GallerySettings {
     enemySpeed: 1.2,
     haloRiseEverySec: DEFAULT_HALO_MOTION.riseEveryMs / 1000,
     haloRiseHeight: DEFAULT_HALO_MOTION.riseHeight,
+    haloFloatHeight: DEFAULT_HALO_MOTION.floatHeight,
+    haloFloatPeriodSec: DEFAULT_HALO_MOTION.floatPeriodMs / 1000,
     zoom: Number(params.get('zoom')) || 1.5,
     background: true,
   };
@@ -54,5 +59,10 @@ export interface GalleryView {
 export type MountView = (app: Application, settings: GallerySettings) => GalleryView;
 
 export function haloMotion(settings: GallerySettings): HaloMotion {
-  return { riseEveryMs: settings.haloRiseEverySec * 1000, riseHeight: settings.haloRiseHeight };
+  return {
+    riseEveryMs: settings.haloRiseEverySec * 1000,
+    riseHeight: settings.haloRiseHeight,
+    floatHeight: settings.haloFloatHeight,
+    floatPeriodMs: settings.haloFloatPeriodSec * 1000,
+  };
 }

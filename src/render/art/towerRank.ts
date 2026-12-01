@@ -58,6 +58,8 @@ export function schoolGlass(school: SchoolId): number[] {
 }
 
 export interface HaloLayout {
+  /** The tower's frame: the halo's stained-glass lines are painted across it, like the body's. */
+  frame: VisualFrame;
   /** Gold ring of rank 2. */
   ring: { center: Point; radius: number };
   /** Box of the rank-3 emblem: larger than the figure, so its outline shows around it (mandorla). */
@@ -88,6 +90,8 @@ export function drawRankHalo(ctx: Ctx2D, decor: RankDecor, layout: HaloLayout): 
     seed: decor.seed,
     colors: schoolGlass(decor.school),
     opacity: EMBLEM_OPACITY,
+    // Same stained-glass paint and frame as the tower's lines, so the bands line up.
+    rim: createMetal(ctx, decor, layout.frame),
   });
 }
 
