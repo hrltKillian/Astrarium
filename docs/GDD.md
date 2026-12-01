@@ -445,6 +445,12 @@ Un **élite** est un ennemi normal auquel on ajoute des affixes : il n'existe pa
 
 ### 5.1 Actes et étoiles
 
+> **Fait en P3** :
+>
+> - `run/constellation.ts` génère la carte d'un acte à partir de la graine de la run (flux `map:<acte>`). La première rangée ne contient que des combats, l'avant-dernière des étoiles de repos (Autel ou Colporteur), la dernière l'Étoile-mère seule.
+> - Les liens d'une rangée à la suivante ne se croisent jamais. Toute étoile est atteignable, et toute étoile mène au boss (vérifié sur 40 graines).
+> - Chaque étoile porte un glyphe de Maison, une influence et ses familles d'ennemis (présages).
+
 Trois actes, plus un acte secret. Chaque acte a une **carte-constellation** (environ 15 étoiles sur 7 rangées) et un **sanctuaire**, choisi au hasard parmi les gabarits de l'acte. Une traversée compte 6 à 8 étoiles.
 
 | Étoile (nœud)  | Contenu                                                                                                                                    |
@@ -815,9 +821,11 @@ src/
     traits/     # traits d'ennemis combinables, affixes compris : invisible, phase, split, aura, saboteur, dispel, carrier, spawner, openBreach, inkErase, regen…
     effects/    # stats+modifiers, statuses, reactions, damagePipeline, triggerBus, derived (résonances, liens, auras)
     spatial/    # UniformGrid (le chemin, lui, utilise core/polyline)
-  run/          # (P3) RunState, constellationGen, nodes, sanctuary, terrainMods, sigils, corruption, reliquaries+pity, merchant, prophecy, grimoire
+  run/          # PUR (P3) : definitions (actes, Grimoire), constellation (génération de la carte), runState (Nuit, déplacements) ;
+                # à venir : nodes, sanctuary, terrainMods, sigils, corruption, reliquaries+pity, merchant, prophecy
   meta/         # (P8) profile, talents, unlocks, storyFlags, codex, circles, daily
   content/      # PUR, données seules : towers/, enemies/ et relics/ (un fichier chacun, inscrit tout seul via registry.ts), affixes,
+                # acts/ (constellations des actes), run (Grimoire de départ),
                 # progression, statuses, reactions, resonances, avatars, spells,
                 # sanctuaries, waves, combat ; plus tard : towers/ spells/ relics/ statuses/ characters/ events/ dialogues/
   render/       # createRenderer, layout (1920×1080, cases de 64 px, HUD, placement au sol), atlasBackground, constellationPath,

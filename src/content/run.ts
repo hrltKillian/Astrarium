@@ -1,0 +1,16 @@
+import type { RunSetup } from '@/run/definitions';
+import act1 from './acts/act1';
+
+/**
+ * The demo's Night (GDD §15, P3): act 1 only, with a provisional starting Grimoire until the
+ * Astromancers arrive (P4).
+ */
+export const RUN_SETUP: RunSetup = {
+  acts: [act1],
+  grimoire: {
+    towers: { penitent_lantern: 1, frost_vigil: 1, votive_rod: 1 },
+    spells: ['star_rain'],
+    relics: [],
+  },
+  coreHp: 30,
+};
