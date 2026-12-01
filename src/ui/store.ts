@@ -177,6 +177,8 @@ export const runView = {
   visit: signal<VisitView | null>(null),
   /** The Stardust the ended Night brought (GDD §10). */
   stardust: signal(0),
+  /** What milestones just added to the reliquaries (GDD §10). */
+  unlocked: signal<readonly { kind: 'tower' | 'spell' | 'relic'; id: string }[]>([]),
   /** Aléa's Fortune, or null for an Astromancer without it (GDD §7.2). */
   fortune: signal<number | null>(null),
   /** Curses the Grimoire carries (GDD §8). */

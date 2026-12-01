@@ -3,6 +3,7 @@ import hud from '../hud/hud.module.css';
 import { runView, type UiActions } from '../store';
 import { Ritual } from './Ritual';
 import { RunStatus } from './RunStatus';
+import { Unlocked } from './Unlocked';
 import { Visit } from './Visit';
 import styles from './screens.module.css';
 
@@ -55,6 +56,7 @@ export function MapScreen({ actions }: { actions: UiActions }) {
       <RunStatus />
       <aside class={`${hud.panel} ${styles.omen}`}>
         <SpoilsLine />
+        <Unlocked />
         {count > 0 && !visit && (
           <button type="button" class={`interactive ${hud.button}`} onClick={actions.unseal}>
             {t('ritual.unseal', { count })}

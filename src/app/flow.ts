@@ -15,6 +15,8 @@ import { saveNight, saveProfile } from './nightSave';
 import { letGo } from './playerHand';
 import { afterNight, isUnlocked } from '@/meta/profile';
 import { learn, withTalents } from '@/meta/talents';
+import { reach, reachedAt, withUnlocks, type Moment } from '@/meta/milestones';
+import { MILESTONES } from '@/content/milestones';
 import { TALENTS } from '@/content/talents';
 import type { RunSetup } from '@/run/definitions';
 import { stardustOf } from '@/run/stardust';
@@ -31,6 +33,7 @@ import {
   publishProfile,
   publishSpoils,
   publishStardust,
+  publishUnlocked,
   publishVisit,
 } from './uiBridge';
 
@@ -108,11 +111,25 @@ function showEnd(game: Game, run: RunState): void {
   publishStardust(stardust);
   game.profile = afterNight(game.profile, { won: run.outcome === 'victory', stardust });
   saveProfile(game.profileSlot, game.profile);
+  progress(game, { kind: 'nightEnded', corruption: run.corruption });
 }
 
-/** The Night's setup with the Mechanism's talents learnt laid over it (GDD §10). */
+/**
+ * The Night's setup with the Mechanism's talents learnt laid over it, and the loot the
+ * milestones still lock taken out (GDD §10).
+ */
 export function nightSetup(game: Game): RunSetup {
-  return withTalents(RUN_SETUP, game.profile.talents, TALENTS);
+  const talented = withTalents(RUN_SETUP, game.profile.talents, TALENTS);
+  return withUnlocks(talented, game.profile, MILESTONES);
+}
+
+/** Milestones a moment of play reaches: the profile keeps them, the player sees what opened. */
+function progress(game: Game, moment: Moment): void {
+  const reached = reachedAt(game.profile, MILESTONES, moment);
+  if (reached.length === 0) return;
+  game.profile = reach(game.profile, reached);
+  saveProfile(game.profileSlot, game.profile);
+  publishUnlocked(reached.flatMap((milestone) => milestone.unlocks));
 }
 
 /** The Mechanism: a talent is learnt with Stardust (GDD §10). */
@@ -196,6 +213,7 @@ export function chooseStar(game: Game, starId: string): void {
   const { flow } = game;
   if (flow.screen !== 'map' || flow.visit || !travel(flow.run, starId)) return;
   publishSpoils(null);
+  publishUnlocked([]);
   const star = currentStar(flow.run);
   if (!star) return;
   if (isVisit(star)) showMap(game, flow.run, star);
@@ -280,7 +298,10 @@ export function leaveCombat(game: Game): void {
     towers: placedTowers(world),
     glimmer: world.glimmer,
   };
+  publishUnlocked([]);
   publishSpoils(settleCombat(run, star, result));
+  if (result.won)
+    progress(game, { kind: 'combatWon', schools: world.towers.map((tower) => tower.base.school) });
   if (run.outcome === 'playing') showMap(game, run);
   else showEnd(game, run);
 }

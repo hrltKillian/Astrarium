@@ -5,6 +5,7 @@ import { isInsideGrid } from '@/sim/grid';
 import { ACT1_COMBAT } from './combat';
 import { INFLUENCES } from './influences';
 import { CURSES, RELICS } from './registry';
+import { MILESTONES } from './milestones';
 import { RITES } from './rites';
 import { TALENTS } from './talents';
 import { RUN_SETUP } from './run';
@@ -158,6 +159,13 @@ describe('run content', () => {
         descriptionKey('talent', talent.id),
       ]).not.toThrow();
       if (talent.requires) expect(ids.has(talent.requires), talent.requires).toBe(true);
+    }
+  });
+
+  it('unlocks with its milestones only content of the loot', () => {
+    const { loot } = RUN_SETUP;
+    for (const id of MILESTONES.flatMap((milestone) => milestone.unlocks)) {
+      expect(id in loot.towers || id in loot.spells || id in loot.relics, id).toBe(true);
     }
   });
 });
