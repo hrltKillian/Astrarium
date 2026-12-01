@@ -64,5 +64,17 @@
   "school.tempest.name": "Tempest",
   "school.ichor.name": "Ichor",
   "school.void.name": "Void",
-  "school.dawn.name": "Dawn"
+  "school.dawn.name": "Dawn",
+  "relic.hollow_tooth.name": "Hollow Tooth",
+  "relic.hollow_tooth.description": "Each Hollow that gets through leaves 10 Glimmer behind.",
+  "relic.inverted_hourglass.name": "Inverted Hourglass",
+  "relic.inverted_hourglass.description": "The first wave of each combat crawls at half speed.",
+  "relic.stubborn_embers.name": "Stubborn Embers",
+  "relic.stubborn_embers.description": "The straight shots of Pyre towers home in on their prey.",
+  "relic.knell_bell.name": "Knell Bell",
+  "relic.knell_bell.description": "Each death slows the Hollow around it.",
+  "relic.cartographer_eye.name": "Cartographer's Eye",
+  "relic.cartographer_eye.description": "Towers reach one tile further but strike 15% softer.",
+  "relic.hungry_moon.name": "Hungry Moon",
+  "relic.hungry_moon.description": "Every 25 Hollow slain, the Star Core mends by one point."
 }

@@ -572,6 +572,16 @@ Chaque personnage a un passif, éventuellement une ressource propre, un avatar (
 
 ## 8. Reliques, consommables, malédictions
 
+- **Fait en P2** (`content/relics/`, une relique par fichier) : six reliques « bizarres », toutes ajoutées **sans toucher aux systèmes**, en passant seulement par le TriggerBus et les effets possédés :
+  - Dent de Creux : chaque fuite rapporte 10 Lueur ;
+  - Sablier inversé : la première vague avance à moitié vitesse ;
+  - Braises obstinées : les tirs droits du Brasier deviennent chercheurs ;
+  - Glas : chaque mort ralentit les Creux autour ;
+  - Œil du Cartographe : +1 case de portée, −15 % de dégâts ;
+  - Lune affamée : toutes les 25 victimes, le Cœur regagne 1 PV.
+
+  En attendant les reliquaires (P3), on les équipe depuis le panneau de debug.
+
 - **Reliques :** effets passifs qui modifient les règles de la run. Environ 20 dans la démo. Exemples :
   - Astrolabe fêlé : +1 choix dans les reliquaires Rares.
   - Sablier inversé : la première vague de chaque combat se joue au ralenti.
@@ -785,7 +795,8 @@ src/
                 # stats (modificateurs, §14.6), towerStats (stats dérivées des tours, recalculées quand la disposition change),
                 # towerStages (stade et définition effective d'une tour, rang de son type), towerProgress (amélioration, vente, rang),
                 # resonances (paliers d'école), triggers (TriggerBus), layout (layoutChanged : résonances puis stats),
-                # traits (traits d'ennemis, affixes et phases de boss) ;
+                # traits (traits d'ennemis, affixes et phases de boss), owned (effets possédés : modificateurs globaux,
+                # transformations de tours, compteurs), relics (équiper, retirer) ;
                 # systems/ : waves, movement (archétypes marcheur, volant), leaks, building, towers, projectiles,
                 # avatar (déplacement A*, tir partagé avec le Tireur), spells (mana, temps de recharge, sorts de zone) ;
                 # systems/zones (zones persistantes) ; archetypes/towers/ : shooter (et artillery, qui tire pareil
@@ -800,7 +811,7 @@ src/
     spatial/    # UniformGrid (le chemin, lui, utilise core/polyline)
   run/          # (P3) RunState, constellationGen, nodes, sanctuary, terrainMods, sigils, corruption, reliquaries+pity, merchant, prophecy, grimoire
   meta/         # (P8) profile, talents, unlocks, storyFlags, codex, circles, daily
-  content/      # PUR, données seules : towers/ et enemies/ (un fichier chacun, inscrit tout seul via registry.ts), affixes,
+  content/      # PUR, données seules : towers/, enemies/ et relics/ (un fichier chacun, inscrit tout seul via registry.ts), affixes,
                 # progression, statuses, reactions, resonances, avatars, spells,
                 # sanctuaries, waves, combat ; plus tard : towers/ spells/ relics/ statuses/ characters/ events/ dialogues/
   render/       # createRenderer, layout (1920×1080, cases de 64 px, HUD, placement au sol), atlasBackground, constellationPath,
@@ -873,7 +884,7 @@ Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
   - Une réaction retire ses statuts **avant** de frapper, et en retire toujours au moins un (vérifié par un test). Une chaîne de réactions finit donc forcément.
 - **TriggerBus :** un bus d'événements synchrone et typé (`enemyKilled`, `damageDealt`, `statusApplied`, `reactionTriggered`, `waveStart`, `towerPlaced`, `layoutChanged`, `nodeEntered`, `reliquaryOpened`…).
   - Fait en P2 dans `sim/triggers.ts` : hooks par type d'événement, triés par priorité, `removeByOwner`, profondeur maximale de 8.
-  - Seul `enemyKilled` existe pour l'instant (résonances) ; les autres types arrivent avec le contenu qui les écoute.
+  - Types en place : `enemyKilled` (résonances, traits de mort, reliques), `enemyLeaked` et `waveStarted` (reliques). Les autres types arrivent avec le contenu qui les écoute.
   - `layoutChanged` est un appel direct (`sim/layout.ts`) tant qu'aucun hook ne l'écoute.
   - Chaque handler a une priorité et un propriétaire ; `removeByOwner` retire tous ceux d'un propriétaire d'un coup.
   - Une profondeur maximale de 8 empêche les chaînes de réactions infinies.
@@ -886,6 +897,13 @@ Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
   - Les dégâts dans le temps ignorent l'armure.
 - **État dérivé** (résonances, liens de Merid) : recalculé sur `layoutChanged`, jamais à chaque tick. Les auras de l'avatar sont recalculées à environ 10 Hz.
 - **Reliques, talents, prophéties et personnages** sont des propriétaires qui enregistrent des hooks et des modificateurs. Leur état (compteurs) est sérialisable ; au chargement, on ré-enregistre les hooks et on réinjecte cet état.
+  - Fait en P2 : `sim/owned.ts`. Un propriétaire peut :
+    - accrocher des hooks au TriggerBus ;
+    - prêter des modificateurs aux tours (toutes, ou celles d'une école) ou à tous les ennemis ;
+    - transformer la définition des tours (après leurs stades) ;
+    - tenir des compteurs (des nombres simples).
+  - `releaseOwner` retire tout ce qu'un propriétaire a accroché.
+  - Une relique est `{ id, equip(world) }` (`sim/relics.ts` : `equipRelic`, `unequipRelic`).
 - **Projectiles** (§4.9) : un système `projectiles` dans `sim/systems/` gère les déplacements (ligne droite, tête chercheuse, en cloche) et la collision au premier ennemi croisé.
   - Chaque tour décrit son projectile **par stade**, en données : `{ motion, aim: 'current' | 'lead', speed, persistence, pierce, onHit: actions[], visual }`. Niveaux, branche et rang ★3 surchargent seulement les champs qui changent.
   - Les propriétés ajoutées par reliques et sorts sont des modificateurs sur ces champs.

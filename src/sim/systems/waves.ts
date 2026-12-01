@@ -1,6 +1,7 @@
 import { secondsToTicks, TICK_RATE } from '@/core/fixedLoop';
 import type { CombatRules } from '../definitions';
 import { spawnGroup } from '../spawn';
+import { emit } from '../triggers';
 import type { World } from '../world';
 
 /**
@@ -42,6 +43,7 @@ function startWave(world: World): void {
   world.waves.next += 1;
   world.waves.countdown = secondsToTicks(world.setup.rules.betweenWaves);
   world.fx.push({ type: 'waveStart', wave: world.waves.next });
+  emit(world, { type: 'waveStarted', wave: world.waves.next });
 }
 
 function spawnDue(world: World): void {

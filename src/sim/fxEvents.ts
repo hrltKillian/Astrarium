@@ -25,6 +25,8 @@ export type FxEvent =
   /** Towers silenced by a saboteur or an explosion (radius in tiles). */
   | { type: 'sabotage'; at: Point; radius: number }
   | { type: 'bossPhase'; at: Point; phase: number }
+  /** A relic made itself felt somewhere (GDD §8). */
+  | { type: 'relic'; relic: string; at: Point }
   | { type: 'explosion'; at: Point; radius: number; school?: SchoolId }
   /** A breath from a tower towards `direction` (unit vector), `angle` degrees wide. */
   | { type: 'cone'; towerId: number; direction: Point; range: number; angle: number }

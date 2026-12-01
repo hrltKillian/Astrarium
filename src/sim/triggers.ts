@@ -6,7 +6,11 @@ import type { Enemy, World } from './world';
  * taken down at once; chains of triggers stop at a fixed depth. Event types are added as
  * content needs them.
  */
-export type Trigger = { type: 'enemyKilled'; enemy: Enemy };
+export type Trigger =
+  | { type: 'enemyKilled'; enemy: Enemy }
+  | { type: 'enemyLeaked'; enemy: Enemy }
+  /** `wave` counts from 1. */
+  | { type: 'waveStarted'; wave: number };
 
 export type TriggerType = Trigger['type'];
 

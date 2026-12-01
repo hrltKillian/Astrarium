@@ -1,7 +1,9 @@
 import { Pane, type FolderApi } from 'tweakpane';
 import type { Game } from '@/app/game';
 import type { Action } from '@/input/bindings';
+import { RELICS } from '@/content/registry';
 import type { Rank } from '@/sim/definitions';
+import { equipRelic, unequipRelic } from '@/sim/relics';
 import { setRank } from '@/sim/towerProgress';
 import { rankOf } from '@/sim/towerStages';
 import { addPerfMonitor } from './perfMonitor';
@@ -41,6 +43,19 @@ export function mountDebugPanel(game: Game): void {
     void game.settingsSlot.clear();
   });
   addRankControls(pane.addFolder({ title: 'Ranks', expanded: false }), game);
+  addRelicControls(pane.addFolder({ title: 'Relics', expanded: false }), game);
+}
+
+/** Relics come from reliquaries and merchants (P3); until then they are worn from here. */
+function addRelicControls(folder: FolderApi, game: Game): void {
+  const worn: Record<string, boolean> = {};
+  for (const relic of Object.values(RELICS)) {
+    worn[relic.id] = game.combat.world.relics.includes(relic.id);
+    folder.addBinding(worn, relic.id).on('change', (event) => {
+      if (event.value) equipRelic(game.combat.world, relic);
+      else unequipRelic(game.combat.world, relic.id);
+    });
+  }
 }
 
 /** Ranks come from fusing reliquary duplicates (P3); until then they are set here. */

@@ -1,6 +1,7 @@
 import type { SchoolId } from '@/core/tokens';
 import type { Tile } from './grid';
 import type { Modifier } from './stats';
+import type { World } from './world';
 
 /**
  * Shapes of the content the simulation runs on (GDD §14.6). Content files are plain data
@@ -383,6 +384,8 @@ export interface CombatSetup {
   readonly reactions: readonly ReactionDef[];
   readonly resonances: readonly ResonanceDef[];
   readonly affixes: Readonly<Record<string, AffixDef>>;
+  /** Relics of the Grimoire, equipped when the combat starts (GDD §8). */
+  readonly relics?: readonly RelicDef[];
   /** Rank of each tower type for this run (★1 when absent), from the Grimoire (GDD §4.4). */
   readonly ranks?: Readonly<Record<string, Rank>>;
   readonly rules: CombatRules;
@@ -393,6 +396,19 @@ export function defineEnemy(def: EnemyDef): EnemyDef {
 }
 
 export function defineAffix(def: AffixDef): AffixDef {
+  return def;
+}
+
+/**
+ * A relic (GDD §8): a passive effect that bends the rules. It never touches a system: equipped,
+ * it hangs hooks on the TriggerBus and owned effects (sim/owned.ts), all under its own id.
+ */
+export interface RelicDef {
+  readonly id: string;
+  readonly equip: (world: World) => void;
+}
+
+export function defineRelic(def: RelicDef): RelicDef {
   return def;
 }
 

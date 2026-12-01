@@ -70,6 +70,11 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
     fx.pulse(at, 140, PALETTE.inkRim);
     particles.burst({ at, count: 40, color: PALETTE.starlight, speed: 220 });
   },
+  relic: (event, { fx, particles }) => {
+    const at = toScreen(event.at);
+    fx.flash(at, 30, PALETTE.gold);
+    particles.burst({ at, count: 10, color: PALETTE.gold, speed: 80 });
+  },
   crit: (event, { fx, particles }) => {
     const at = toScreen(event.at);
     fx.flash(at, 22, PALETTE.gold);
