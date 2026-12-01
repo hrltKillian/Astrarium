@@ -1,6 +1,7 @@
 import { pathLength } from '@/core/polyline';
 import type { Point } from '@/core/vec2';
-import type { CombatSetup, EnemyStat, TerrainEffect, TowerStat } from './definitions';
+import type { CombatSetup, EnemyStat, TowerStat } from './definitions';
+import type { TerrainEffect } from './sanctuaryDefinitions';
 import { isInsideGrid, pathTileKeys, tileCenter, tileKey, type Tile } from './grid';
 import type { Modifier } from './stats';
 import { addHook } from './triggers';

@@ -459,6 +459,7 @@ Un **élite** est un ennemi normal auquel on ajoute des affixes : il n'existe pa
 >   - élite : 40 Éclats, +10 de Corruption et un reliquaire rare ;
 >   - boss : 100 Éclats et un reliquaire légendaire.
 >     La carte montre le butin du dernier combat.
+> - Une **Étoile noire** par acte, ajoutée au bout d'une rangée du milieu : un détour depuis la rangée d'avant vers celle d'après. Cachée et inaccessible sous 50 de Corruption. Ses vagues se battent comme deux rangées plus loin, avec des élites à deux affixes. Elle rapporte 120 Éclats, de la Corruption et un reliquaire légendaire (divin quand les fragments divins existeront, P7).
 > - Les étoiles qui ne se combattent pas (`run/visits.ts`) proposent des choix, tous décrits par une même liste d'**effets de run** en données (`run/effects.ts` : Éclats, Corruption, soin du Cœur, reliquaire, malédiction, rang de tour, relique, sort, levée de malédiction). Un choix peut coûter des Éclats. On peut toujours repartir sans rien prendre.
 >   - Crypte : reliquaire rare, ou sceau interdit (reliquaire épique, malédiction, +15 de Corruption).
 >   - Autel : soigner 10 PV du Cœur, purifier (−15 de Corruption et la plus ancienne malédiction levée) ou méditer (un rang pour une tour du Grimoire).
@@ -510,6 +511,15 @@ Trois actes, plus un acte secret. Chaque acte a une **carte-constellation** (env
 
    Les étoiles visitées se relient et dessinent un sigil gravé. Au combat de boss, ce sigil donne un **Rite** activable une fois. Son type dépend de la Maison dominante et sa puissance du nombre de glyphes de cette Maison. Si les 4 Maisons sont présentes, on obtient le Rite d'**Harmonie** : plus faible, mais il combine tout.
 
+   **Fait en P3** (`run/sigil.ts`, `content/rites.ts`, `sim/systems/rite.ts`) : le sigil compte les Maisons des étoiles visitées dans l'acte ; la barre de la run l'affiche. Égalité : la première Maison dans l'ordre Couronne, Serpent, Calice, Œil. Harmonie a la puissance de la Maison la plus rare. Le Rite est une donnée à puissance 1, multipliée par celle du sigil :
+   - Couronne : 40 dégâts à chaque Creux de la carte ;
+   - Serpent : 2 cumuls de Ralenti à chacun ;
+   - Calice : 50 Lueur ;
+   - Œil : 30 mana et tous les sorts prêts ;
+   - Harmonie : un peu de tout.
+
+   Au combat de boss, un bouton l'invoque une fois (en pause, il agit à la reprise, comme un sort).
+
 3. **Jauge de Corruption** (0 à 100, sur toute la run).
    - Elle monte avec les élites, les cryptes interdites, les reliquaires maudits et certains événements. Elle baisse aux Autels et grâce à certaines reliques.
    - **Paliers :**
@@ -518,7 +528,15 @@ Trois actes, plus un acte secret. Chaque acte a une **carte-constellation** (env
      - 75 : un mini-boss d'Éclipse peut surgir, et la rareté des reliquaires augmente encore.
      - 100 : **Nuit Noire**, un malus lourd et permanent, mais des reliquaires divins possibles.
    - Visuellement, le ciel s'assombrit et l'encre gagne les bords de l'atlas.
+   - **Fait en P3** (`run/corruption.ts`, paliers en données dans `content/run.ts`, cumulatifs) :
+     - 25 : Creux +10 % de PV ; 15 % de chances qu'un reliquaire monte d'une rareté.
+     - 50 : à partir de la 3e vague, le premier groupe d'un combat simple porte un affixe ; l'Étoile noire de l'acte apparaît.
+     - 75 : 35 % de chances qu'une Éclipse (un Creux à deux affixes, provisoire) surgisse dans la dernière vague ; +15 % de chances de rareté.
+     - 100 : Creux +25 % de PV de plus ; un reliquaire peut monter jusqu'au divin.
+     - L'encre gagne les bords de la carte à chaque palier. La barre de la run liste les paliers au survol de la Corruption. Le panneau de debug a un bouton « Corruption +25 ».
 4. **Présages visibles.** Chaque étoile affiche ses familles d'ennemis, son influence sur le terrain, son glyphe de Maison, son type de récompense et ses modificateurs. Les rangées proches sont nettes ; les lointaines sont brouillées (« brouillard du ciel »). Talents et Fortune permettent d'y voir plus clair.
+
+   **Fait en P3** (`run/omens.ts`) : on lit les présages jusqu'à 2 rangées devant soi ; au-delà, seul le type d'étoile se voit.
 
 ### 5.3 Passage d'un acte au suivant
 

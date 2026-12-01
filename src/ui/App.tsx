@@ -1,6 +1,7 @@
 import { BuildBar } from './hud/BuildBar';
 import styles from './hud/hud.module.css';
 import { OutcomeOverlay } from './hud/OutcomeOverlay';
+import { RiteButton } from './hud/RiteButton';
 import { SelectionPanel } from './hud/SelectionPanel';
 import { SpellPanel } from './hud/SpellPanel';
 import { Toast } from './hud/Toast';
@@ -16,6 +17,7 @@ function CombatHud({ actions }: { actions: UiActions }) {
       <TopBar actions={actions} />
       <BuildBar actions={actions} />
       <aside class={`${styles.panel} ${styles.rightPanel}`}>
+        <RiteButton actions={actions} />
         <SpellPanel actions={actions} />
         <SelectionPanel actions={actions} />
       </aside>

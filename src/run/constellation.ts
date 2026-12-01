@@ -4,7 +4,8 @@ import { HOUSES, type ActDef, type House, type KindWeight, type NodeKind } from 
 /**
  * An act's constellation (GDD §5.1): about fifteen stars on rows, from the first combats to
  * the Mother Star. Each star leads to one or more stars of the next row; links never cross, so
- * every star can be reached and every path ends at the boss.
+ * every star can be reached and every path ends at the boss. Black stars are added past the
+ * right end of a middle row, a detour from the row before to the row after.
  */
 export interface Star {
   readonly id: string;
@@ -61,7 +62,7 @@ function links(index: number, width: number, nextWidth: number): number[] {
 }
 
 function families(rng: Rng, act: ActDef, kind: NodeKind): string[] {
-  if (kind !== 'combat' && kind !== 'elite' && kind !== 'boss') return [];
+  if (kind === 'crypt' || kind === 'merchant' || kind === 'omen' || kind === 'altar') return [];
   const first = pick(rng, act.families);
   const second = pick(rng, act.families);
   return first === second ? [first] : [first, second];
@@ -86,7 +87,40 @@ export function generateConstellation(act: ActDef, rng: Rng): Constellation {
       };
     }),
   );
-  return { act: act.id, stars };
+  return { act: act.id, stars: withBlackStars(rng, act, stars) };
+}
+
+const BLACK_STAR_X = 0.94;
+
+function rightmost(stars: readonly Star[], row: number): Star | undefined {
+  return stars.filter((star) => star.row === row).sort((a, b) => b.x - a.x)[0];
+}
+
+/** Drawn last, so the rest of the map is the same with or without them. */
+function withBlackStars(rng: Rng, act: ActDef, stars: Star[]): Star[] {
+  const rows = Array.from({ length: Math.max(0, act.rows - 4) }, (_, index) => index + 2);
+  let result = stars;
+  for (let index = 0; index < act.blackStars && rows.length > 0; index++) {
+    const row = rows.splice(Math.floor(nextFloat(rng) * rows.length), 1)[0] ?? 2;
+    const from = rightmost(result, row - 1);
+    const to = rightmost(result, row + 1);
+    if (!from || !to) continue;
+    const black: Star = {
+      id: `${act.id}-${String(row)}-black`,
+      row,
+      x: BLACK_STAR_X,
+      kind: 'blackStar',
+      house: pick(rng, HOUSES),
+      influence: pick(rng, act.influences),
+      families: families(rng, act, 'blackStar'),
+      next: [to.id],
+    };
+    result = [
+      ...result.map((star) => (star === from ? { ...star, next: [...star.next, black.id] } : star)),
+      black,
+    ];
+  }
+  return result;
 }
 
 export function starById(map: Constellation, id: string): Star | undefined {

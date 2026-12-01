@@ -1,4 +1,4 @@
-import { descriptionKey, nameKey, t } from '@/i18n/i18n';
+import { contentKey, descriptionKey, nameKey, t } from '@/i18n/i18n';
 import hud from '../hud/hud.module.css';
 import { RichText } from '../hud/RichText';
 import { Tooltip } from '../hud/Tooltip';
@@ -18,14 +18,49 @@ function Curses() {
   );
 }
 
-/** What the Night carries from star to star (GDD §5): Star Core, Starshards, Corruption, curses. */
+/** The Corruption and its tiers (GDD §5.2): the reached ones shine, the others wait. */
+function Corruption() {
+  const reached = runView.corruptionTier.value;
+  const tiers = (
+    <>
+      <span class={hud.tooltipTitle}>{t('run.corruptionTitle')}</span>
+      {runView.corruptionTiers.value.map((at, index) => (
+        <span key={at} class={index <= reached ? hud.gold : styles.muted}>
+          {t('corruption.at', { at, text: t(contentKey(`corruption.tier.${String(index)}`)) })}
+        </span>
+      ))}
+    </>
+  );
+  return (
+    <Tooltip content={tiers}>
+      <span>{t('run.corruption', { value: runView.corruption.value })}</span>
+    </Tooltip>
+  );
+}
+
+function Sigil() {
+  const sigil = runView.sigil.value;
+  if (!sigil) return null;
+  const rite = t(nameKey('rite', sigil.rite));
+  return (
+    <Tooltip content={t('run.sigilHint')}>
+      <span>{t('run.sigil', { rite, power: sigil.power })}</span>
+    </Tooltip>
+  );
+}
+
+/**
+ * What the Night carries from star to star (GDD §5): Star Core, Starshards, Corruption, the
+ * sigil, the curses.
+ */
 export function RunStatus() {
   return (
     <header class={`${hud.panel} ${hud.topBar}`}>
       <span>{t('run.act', { act: runView.act.value })}</span>
       <span>{t('hud.core', { hp: runView.coreHp.value, max: runView.coreMax.value })}</span>
       <span class={hud.gold}>{t('run.starshards', { starshards: runView.starshards.value })}</span>
-      <span>{t('run.corruption', { value: runView.corruption.value })}</span>
+      <Corruption />
+      <Sigil />
       <Curses />
     </header>
   );

@@ -1,9 +1,12 @@
+import type { CombatContent } from '@/run/combatSetup';
 import type { RunSetup } from '@/run/definitions';
 import act1 from './acts/act1';
 import { ACT1_COMBAT } from './combat';
 import { EVENTS } from './events';
+import { INFLUENCES } from './influences';
 import { LOOT } from './loot';
-import { CURSES } from './registry';
+import { CURSES, RELICS } from './registry';
+import { RITES } from './rites';
 
 /**
  * The demo's Night (GDD §15, P3): act 1 only, with a provisional starting Grimoire until the
@@ -41,11 +44,33 @@ export const RUN_SETUP: RunSetup = {
   ],
   events: EVENTS,
   curses: Object.keys(CURSES),
+  corruption: [
+    { at: 25, enemyHp: 0.1, reliquaryRise: 0.15 },
+    { at: 50, affixedCombats: true, blackStars: true },
+    { at: 75, eclipse: 0.35, reliquaryRise: 0.15 },
+    { at: 100, enemyHp: 0.25, divine: true },
+  ],
+  omenRange: 2,
   prices: {
     reliquary: 75,
     item: { common: 40, rare: 60, epic: 90, legendary: 140, divine: 200 },
     cleanse: 50,
   },
   reliquaries: { pity: 8, duplicateStarshards: 25 },
-  rewards: { combat: [15, 25], elite: 40, boss: 100, eliteCorruption: 10, combatReliquary: 0.35 },
+  rewards: {
+    combat: [15, 25],
+    elite: 40,
+    boss: 100,
+    blackStar: 120,
+    eliteCorruption: 10,
+    combatReliquary: 0.35,
+  },
+};
+
+/** What each combat of the Night is made of (GDD §5): the act's content, worn relics, terrain, Rites. */
+export const RUN_COMBAT: CombatContent = {
+  base: ACT1_COMBAT,
+  relics: { ...RELICS, ...CURSES },
+  influences: INFLUENCES,
+  rites: RITES,
 };

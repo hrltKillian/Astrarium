@@ -20,5 +20,6 @@ export default defineAct({
   families: ['prowler', 'colossus', 'ink_crow', 'ink_swarm', 'splitter'],
   boss: 'ink_shepherd',
   affixes: ['armored', 'hasty', 'regenerating', 'ghostly', 'explosive', 'enraged'],
+  blackStars: 1,
   pace: { firstWave: 24, perWave: 12, perRow: 10 },
 });

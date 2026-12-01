@@ -3,7 +3,7 @@ import { PALETTE } from '@/core/tokens';
 import type { Point } from '@/core/vec2';
 import { drawAtlas } from '../atlasBackground';
 import { drawConstellationPath } from '../constellationPath';
-import type { Terrain } from '@/sim/definitions';
+import type { Terrain } from '@/sim/sanctuaryDefinitions';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH, MAP_AREA, TILE_SIZE } from '../layout';
 import { drawTerrain } from './terrainView';
 

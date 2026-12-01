@@ -109,6 +109,9 @@ export function createUiActions(game: Game): UiActions {
     callWave: () => {
       game.combat?.command({ type: 'callWave' }, game.loop.paused);
     },
+    invokeRite: () => {
+      game.combat?.command({ type: 'invokeRite' }, game.loop.paused);
+    },
     aim: (aim) => {
       setAim(game, aim);
     },

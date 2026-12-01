@@ -25,6 +25,7 @@ export const TEST_ACT = defineAct({
   families: ['runner', 'glider'],
   boss: 'dummy',
   affixes: ['tough'],
+  blackStars: 1,
   pace: { firstWave: 6, perWave: 3, perRow: 2 },
 });
 
@@ -56,11 +57,25 @@ export const TEST_RUN_SETUP: RunSetup = {
     },
   ],
   curses: ['hex', 'jinx'],
+  corruption: [
+    { at: 25, enemyHp: 0.5, reliquaryRise: 1 },
+    { at: 50, affixedCombats: true, blackStars: true },
+    { at: 75, eclipse: 1 },
+    { at: 100, divine: true },
+  ],
+  omenRange: 2,
   prices: {
     reliquary: 50,
     item: { common: 10, rare: 20, epic: 30, legendary: 40, divine: 50 },
     cleanse: 25,
   },
   reliquaries: { pity: 8, duplicateStarshards: 25 },
-  rewards: { combat: [15, 25], elite: 40, boss: 100, eliteCorruption: 10, combatReliquary: 0.35 },
+  rewards: {
+    combat: [10, 20],
+    elite: 30,
+    boss: 80,
+    blackStar: 90,
+    eliteCorruption: 5,
+    combatReliquary: 0.5,
+  },
 };

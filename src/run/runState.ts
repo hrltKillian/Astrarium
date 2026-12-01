@@ -1,5 +1,6 @@
 import { forkRng, type Rng } from '@/core/rng';
 import { generateConstellation, starById, type Constellation, type Star } from './constellation';
+import { isHidden } from './corruption';
 import type { ActDef, Grimoire, RunSetup } from './definitions';
 import type { Reliquary } from './reliquaries';
 import { awaken, freshSanctuary, refluxOf, type SanctuaryState } from './sanctuary';
@@ -75,11 +76,16 @@ export function currentStar(run: RunState): Star | undefined {
   return here === undefined ? undefined : starById(run.map, here);
 }
 
-/** Stars the player may travel to: the first row at the start of an act, then the links ahead. */
+/**
+ * Stars the player may travel to: the first row at the start of an act, then the links ahead,
+ * black stars only once the Corruption reveals them.
+ */
 export function reachableStars(run: RunState): Star[] {
   const here = currentStar(run);
-  if (!here) return run.map.stars.filter((star) => star.row === 0);
-  return here.next.flatMap((id) => starById(run.map, id) ?? []);
+  const ahead = here
+    ? here.next.flatMap((id) => starById(run.map, id) ?? [])
+    : run.map.stars.filter((star) => star.row === 0);
+  return ahead.filter((star) => !isHidden(run, star));
 }
 
 /** Moves to a reachable star, which wakes its influence; false and nothing changes otherwise. */

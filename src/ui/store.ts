@@ -81,7 +81,19 @@ export const combatView = {
   /** Schools with towers on the map: how many, and the next resonance tier (GDD §4.5). */
   resonances: signal<readonly { school: SchoolId; count: number; next: number }[]>([]),
   toast: signal<Toast | null>(null),
+  /** The sigil's Rite at the boss (GDD §5.2), with its scaled strength for the tooltip. */
+  rite: signal<RiteView | null>(null),
 };
+
+export interface RiteView {
+  id: string;
+  power: number;
+  ready: boolean;
+  damage: number;
+  stacks: number;
+  glimmer: number;
+  mana: number;
+}
 
 /** The screens of the game flow (GDD §14.8); the hub and the character choice come later. */
 export type Screen = 'title' | 'map' | 'combat' | 'end';
@@ -93,6 +105,8 @@ export interface OmenView {
   influence: string | null;
   families: readonly string[];
   reachable: boolean;
+  /** Too far ahead to read (GDD §5.2: the fog of the sky): only its kind shows. */
+  fogged: boolean;
 }
 
 export const flowView = {
@@ -119,6 +133,11 @@ export const runView = {
   visit: signal<VisitView | null>(null),
   /** Curses the Grimoire carries (GDD §8). */
   curses: signal<readonly string[]>([]),
+  /** The sigil of the act's path so far (GDD §5.2). */
+  sigil: signal<{ rite: string; power: number } | null>(null),
+  /** Index of the highest Corruption tier reached, -1 below the first. */
+  corruptionTier: signal(-1),
+  corruptionTiers: signal<readonly number[]>([]),
 };
 
 export interface VisitView {
@@ -160,6 +179,7 @@ export interface UiActions {
   chooseOption: (id: string) => void;
   leaveVisit: () => void;
   callWave: () => void;
+  invokeRite: () => void;
   aim: (aim: Aim | null) => void;
   /** Upgrades the selected tower (naming the branch at level 3). */
   upgrade: (branch?: 'A' | 'B') => void;

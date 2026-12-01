@@ -1,10 +1,9 @@
-import { ACT1_COMBAT } from '@/content/combat';
-import { INFLUENCES } from '@/content/influences';
-import { CURSES, RELICS } from '@/content/registry';
-import { RUN_SETUP } from '@/content/run';
+import { RUN_COMBAT, RUN_SETUP } from '@/content/run';
 import type { Star } from '@/run/constellation';
 import { combatFor } from '@/run/combatSetup';
 import { openReliquary } from '@/run/reliquaries';
+import { corruptionTier } from '@/run/corruption';
+import { isFogged, visibleMap } from '@/run/omens';
 import { keepSanctuary } from '@/run/sanctuary';
 import { placedTowers } from '@/sim/systems/building';
 import { claim, spoilsOf } from '@/run/rewards';
@@ -58,7 +57,7 @@ function enter(game: Game, flow: Flow): void {
 
 export function showTitle(game: Game): void {
   clearScreen(game);
-  game.mapView.show({ map: { act: '', stars: [] }, path: [], reachable: [] });
+  game.mapView.show({ map: { act: '', stars: [] }, path: [], reachable: [], darkness: 0 });
   game.root.addChild(game.mapView.view);
   enter(game, { screen: 'title' });
 }
@@ -67,7 +66,8 @@ export function showTitle(game: Game): void {
 function showMap(game: Game, run: RunState, visit: Star | null = null): void {
   clearScreen(game);
   const reachable = visit ? [] : reachableStars(run).map((star) => star.id);
-  game.mapView.show({ map: run.map, path: run.path, reachable });
+  const darkness = (corruptionTier(run) + 1) / run.setup.corruption.length;
+  game.mapView.show({ map: visibleMap(run), path: run.path, reachable, darkness });
   game.root.addChild(game.mapView.view);
   enter(game, { screen: 'map', run, visit });
   if (visit) publishVisit({ run, star: visit });
@@ -86,8 +86,7 @@ export function beginNight(game: Game): void {
 
 function startCombat(game: Game, run: RunState, star: Star): void {
   clearScreen(game);
-  const content = { base: ACT1_COMBAT, relics: { ...RELICS, ...CURSES }, influences: INFLUENCES };
-  const setup = combatFor(content, run, star);
+  const setup = combatFor(RUN_COMBAT, run, star);
   game.combat = createCombatSession(setup, game.root);
   enter(game, { screen: 'combat', run, star });
 }
@@ -115,6 +114,11 @@ export function leaveVisit(game: Game): void {
   if (game.flow.screen === 'map' && game.flow.visit) showMap(game, game.flow.run);
 }
 
+/** Draws the map again after the run changed outside the flow (the debug panel). */
+export function redrawMap(game: Game): void {
+  if (game.flow.screen === 'map' && !game.flow.visit) showMap(game, game.flow.run);
+}
+
 /** Unseals the first waiting reliquary (GDD §6); the ritual shows on the map, between visits. */
 export function unseal(game: Game): void {
   if (game.flow.screen === 'map' && !game.flow.visit) publishRitual(game.flow.run);
@@ -130,9 +134,19 @@ export function chooseOffer(game: Game, index: number): void {
 export function hoverStar(game: Game, starId: string | null): void {
   const { flow } = game;
   if (flow.screen !== 'map') return;
-  const star = flow.run.map.stars.find((candidate) => candidate.id === starId);
+  const star = visibleMap(flow.run).stars.find((candidate) => candidate.id === starId);
   const reachable = reachableStars(flow.run).some((candidate) => candidate.id === starId);
-  publishOmen(star ? { ...star, reachable } : null);
+  if (!star) publishOmen(null);
+  else if (isFogged(flow.run, star)) {
+    publishOmen({
+      kind: star.kind,
+      house: null,
+      influence: null,
+      families: [],
+      reachable,
+      fogged: true,
+    });
+  } else publishOmen({ ...star, reachable, fogged: false });
 }
 
 /** A won star pays its spoils; the boss opens the next act. */
