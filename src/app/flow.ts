@@ -60,7 +60,13 @@ function enter(game: Game, flow: Flow): void {
 
 export function showTitle(game: Game): void {
   clearScreen(game);
-  game.mapView.show({ map: { act: '', stars: [] }, path: [], reachable: [], darkness: 0 });
+  game.mapView.show({
+    map: { act: '', stars: [] },
+    path: [],
+    reachable: [],
+    darkness: 0,
+    fogged: [],
+  });
   game.root.addChild(game.mapView.view);
   enter(game, { screen: 'title' });
 }
@@ -70,7 +76,9 @@ function showMap(game: Game, run: RunState, visit: Star | null = null): void {
   clearScreen(game);
   const reachable = visit ? [] : reachableStars(run).map((star) => star.id);
   const darkness = (corruptionTier(run) + 1) / run.setup.corruption.length;
-  game.mapView.show({ map: visibleMap(run), path: run.path, reachable, darkness });
+  const map = visibleMap(run);
+  const fogged = map.stars.filter((star) => isFogged(run, star)).map((star) => star.id);
+  game.mapView.show({ map, path: run.path, reachable, darkness, fogged });
   game.root.addChild(game.mapView.view);
   enter(game, { screen: 'map', run, visit });
   if (visit) publishVisit({ run, star: visit });

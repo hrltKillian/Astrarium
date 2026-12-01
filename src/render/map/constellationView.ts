@@ -6,6 +6,7 @@ import type { NodeKind } from '@/run/definitions';
 import { drawAtlas } from '../atlasBackground';
 import { createGlow } from '../effects';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH, MAP_AREA, TILE_SIZE } from '../layout';
+import { drawHouseGlyph } from './houseGlyphs';
 
 /**
  * The act's constellation on screen (GDD §5.1, §11): stars on the engraved atlas, from the
@@ -29,6 +30,8 @@ export interface MapState {
   reachable: readonly string[];
   /** 0 to 1: the Corruption's ink creeping in from the atlas edges (GDD §5.2). */
   darkness: number;
+  /** Stars too far ahead to read: their House glyph stays hidden (GDD §5.2: the fog). */
+  fogged: readonly string[];
 }
 
 export interface ConstellationView {
@@ -100,6 +103,17 @@ function drawStar(star: Star, state: MapState, handlers: MapHandlers): Container
   shape.fill({ color: look.color, alpha: visited ? 1 : 0.25 });
   shape.stroke({ width: 1.5, color: look.color });
   node.addChild(createGlow(look.radius * 2.2, look.color), shape);
+  if (star.house && !state.fogged.includes(star.id)) {
+    const glyph = new Graphics();
+    const at = { x: 0, y: look.radius + 13 };
+    const color = visited ? PALETTE.gold : PALETTE.silver;
+    drawHouseGlyph(
+      glyph,
+      { house: star.house, at },
+      { size: 8, color, alpha: visited ? 0.95 : 0.65 },
+    );
+    node.addChild(glyph);
+  }
   node.alpha = visited || reachable ? 1 : 0.5;
   node.eventMode = 'static';
   node.cursor = reachable ? 'pointer' : 'default';
