@@ -5,6 +5,7 @@ import { fireAt } from '../archetypes/towers/shooter';
 import { attackWhenReady } from '../cooldown';
 import type { AvatarDef } from '../definitions';
 import { isInsideGrid, tileCenter, tileKey, type Tile } from '../grid';
+import { refreshTowerStats } from '../towerStats';
 import type { World } from '../world';
 
 /**
@@ -22,10 +23,37 @@ export interface Avatar {
   /** Tile centres still to walk through. */
   route: Point[];
   cooldown: number;
+  /** Towers within its aura, by id (GDD §4.7). */
+  inAura: readonly number[];
 }
 
 export function createAvatar(id: number, def: AvatarDef, at: Point): Avatar {
-  return { id, def, position: at, previous: at, velocity: { x: 0, y: 0 }, route: [], cooldown: 0 };
+  const still = { x: 0, y: 0 };
+  return {
+    id,
+    def,
+    position: at,
+    previous: at,
+    velocity: still,
+    route: [],
+    cooldown: 0,
+    inAura: [],
+  };
+}
+
+/** The aura is read about ten times a second (GDD §14.6), and the stats refreshed on a change. */
+const AURA_EVERY = 6;
+
+function updateAura(world: World): void {
+  const { avatar } = world;
+  const aura = avatar.def.aura;
+  if (!aura || world.tick % AURA_EVERY !== 0) return;
+  const inAura = world.towers
+    .filter((tower) => distance(tower.position, avatar.position) <= aura.radius)
+    .map((tower) => tower.id);
+  if (inAura.join() === avatar.inAura.join()) return;
+  avatar.inAura = inAura;
+  refreshTowerStats(world);
 }
 
 function tileUnder(point: Point): Tile {
@@ -71,6 +99,7 @@ export function updateAvatar(world: World): void {
     x: (avatar.position.x - avatar.previous.x) * TICK_RATE,
     y: (avatar.position.y - avatar.previous.y) * TICK_RATE,
   };
+  updateAura(world);
   attackWhenReady(avatar, avatar.def.cooldown, () =>
     fireAt(world, {
       id: avatar.id,

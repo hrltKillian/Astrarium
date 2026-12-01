@@ -6,6 +6,7 @@ import { SelectionPanel } from './hud/SelectionPanel';
 import { SpellPanel } from './hud/SpellPanel';
 import { Toast } from './hud/Toast';
 import { TopBar } from './hud/TopBar';
+import { CharacterScreen } from './screens/CharacterScreen';
 import { MapScreen } from './screens/MapScreen';
 import { RunEndScreen } from './screens/RunEndScreen';
 import { TitleScreen } from './screens/TitleScreen';
@@ -32,6 +33,8 @@ export function App({ actions }: { actions: UiActions }) {
   switch (flowView.screen.value) {
     case 'title':
       return <TitleScreen actions={actions} />;
+    case 'characters':
+      return <CharacterScreen actions={actions} />;
     case 'map':
       return <MapScreen actions={actions} />;
     case 'combat':

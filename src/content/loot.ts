@@ -17,7 +17,7 @@ export const LOOT: LootTable = {
     censer: 'epic',
     drowned_sun_eye: 'legendary',
   },
-  spells: { star_rain: 'common', frost_nova: 'rare' },
+  spells: { star_rain: 'common', frost_nova: 'rare', targeted_bolt: 'rare' },
   relics: {
     hollow_tooth: 'common',
     knell_bell: 'rare',

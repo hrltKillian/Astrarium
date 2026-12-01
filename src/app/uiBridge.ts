@@ -143,6 +143,11 @@ export function publishScreen(screen: Screen): void {
   flowView.screen.value = screen;
 }
 
+/** The Astromancers to choose from, and whether each is playable yet. */
+export function publishCharacters(characters: readonly { id: string; unlocked: boolean }[]): void {
+  publishIfChanged(flowView.characters, characters);
+}
+
 /** Whether a saved Night waits on the title screen. */
 export function publishCanContinue(canContinue: boolean): void {
   flowView.canContinue.value = canContinue;

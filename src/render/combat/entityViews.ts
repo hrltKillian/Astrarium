@@ -9,7 +9,7 @@ import type { Projectile } from '@/sim/systems/projectiles';
 import type { Enemy, Tower, World } from '@/sim/world';
 import { createAvatarView, type AvatarView } from '../avatarView';
 import { createCreatureView, type CreatureView } from '../creatureView';
-import { CREATURE_FOOT, standAt, TOWER_FOOT, toScreen } from '../layout';
+import { CREATURE_FOOT, standAt, TILE_SIZE, TOWER_FOOT, toScreen } from '../layout';
 import { createProjectileView, orientAlong } from '../projectileView';
 import type { TowerLook } from '../art/towerFrame';
 import type { HaloMotion } from '../towerHalo';
@@ -148,7 +148,8 @@ function groundAt(entity: { previous: Point; position: Point }, alpha: number): 
 function avatarPool(layer: Container): ViewPool<Avatar, AvatarView, Frame> {
   return createViewPool<Avatar, AvatarView, Frame>({
     create(avatar) {
-      const view = createAvatarView(visualFor(AVATAR_VISUALS, avatar.def.visual));
+      const aura = (avatar.def.aura?.radius ?? 0) * TILE_SIZE;
+      const view = createAvatarView(visualFor(AVATAR_VISUALS, avatar.def.visual), aura);
       layer.addChild(view.view);
       return view;
     },

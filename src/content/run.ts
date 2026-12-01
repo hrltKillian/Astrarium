@@ -5,7 +5,7 @@ import { ACT1_COMBAT } from './combat';
 import { EVENTS } from './events';
 import { INFLUENCES } from './influences';
 import { LOOT } from './loot';
-import { CURSES, RELICS } from './registry';
+import { CHARACTERS, CURSES, RELICS } from './registry';
 import { RITES } from './rites';
 
 /**
@@ -14,12 +14,8 @@ import { RITES } from './rites';
  */
 export const RUN_SETUP: RunSetup = {
   acts: [act1],
-  grimoire: {
-    towers: { penitent_lantern: 1, frost_vigil: 1, votive_rod: 1 },
-    spells: ['star_rain'],
-    relics: [],
-    curses: [],
-  },
+  characters: CHARACTERS,
+
   coreHp: 30,
   glimmer: { start: ACT1_COMBAT.rules.startingGlimmer, reflux: 0.5 },
   loot: LOOT,

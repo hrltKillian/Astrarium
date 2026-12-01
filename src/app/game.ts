@@ -9,6 +9,7 @@ import { createLocalStorageBackend } from '@/platform/web/localStorageBackend';
 import { createRenderer } from '@/render/createRenderer';
 import { fitToScreen } from '@/render/layout';
 import { createConstellationView, type ConstellationView } from '@/render/map/constellationView';
+import { PROFILE_SLOT, type Profile } from '@/meta/profile';
 import { RUN_SLOT, type RunSave } from '@/run/save';
 import { createSaveSlot, type SaveSlot } from '@/save/saveSlot';
 import type { UiActions } from '@/ui/store';
@@ -17,6 +18,7 @@ import { listenToCombatPointer, type CombatInput } from './combatInput';
 import type { CombatSession, FrameStats } from './combatSession';
 import {
   beginNight,
+  chooseCharacter,
   chooseOffer,
   chooseOption,
   chooseStar,
@@ -31,7 +33,7 @@ import {
 import { applyLoopAction } from './loopControls';
 import { letGo, sellSelected, setAim, upgradeSelected } from './playerHand';
 import { loadSettings, SETTINGS_SLOT, type Settings } from './settings';
-import { loadNight } from './nightSave';
+import { loadNight, loadProfile } from './nightSave';
 import { publishCanContinue, publishCombat, publishLoopState, publishSelection } from './uiBridge';
 
 export interface Game {
@@ -49,6 +51,9 @@ export interface Game {
   settingsSlot: SaveSlot<Partial<Settings>>;
   /** The Night's autosave (GDD §14.9). */
   runSlot: SaveSlot<RunSave>;
+  /** What the player keeps from Night to Night (GDD §10). */
+  profile: Profile;
+  profileSlot: SaveSlot<Profile>;
   /** What a left click on the combat map will do. */
   aim: Aim | null;
   /** The tower chosen on the combat map. */
@@ -92,6 +97,9 @@ export function createUiActions(game: Game): UiActions {
   return {
     beginNight: () => {
       beginNight(game);
+    },
+    chooseCharacter: (id) => {
+      chooseCharacter(game, id);
     },
     continueNight: () => {
       void loadNight(game.runSlot).then((run) => {
@@ -170,6 +178,7 @@ export async function startGame(host: HTMLElement): Promise<Game> {
   const storage = createLocalStorageBackend();
   const settingsSlot = createSaveSlot<Partial<Settings>>(storage, SETTINGS_SLOT);
   const runSlot = createSaveSlot<RunSave>(storage, RUN_SLOT);
+  const profileSlot = createSaveSlot<Profile>(storage, PROFILE_SLOT);
   const settings = await loadSettings(settingsSlot);
   const audio = createAudioService(settings.masterVolume, RUN_SETUP.acts[0]?.id ?? 'act1');
   const game: Game = {
@@ -189,6 +198,8 @@ export async function startGame(host: HTMLElement): Promise<Game> {
     audio,
     settingsSlot,
     runSlot,
+    profile: await loadProfile(profileSlot),
+    profileSlot,
     aim: null,
     selected: null,
     frameStats: { ticks: 0, simMs: 0, renderMs: 0 },

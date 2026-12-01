@@ -1,4 +1,4 @@
-import { QUIET_SETUP } from '@/sim/testSetup';
+import { AVATAR, QUIET_SETUP } from '@/sim/testSetup';
 import { defineAct, type RunSetup } from './definitions';
 
 /** A small act and Night for the run tests: seven rows, a test boss, a gentle pace. */
@@ -31,7 +31,14 @@ export const TEST_ACT = defineAct({
 
 export const TEST_RUN_SETUP: RunSetup = {
   acts: [TEST_ACT, { ...TEST_ACT, id: 'second' }],
-  grimoire: { towers: { shooter: 2 }, spells: [], relics: [], curses: [] },
+  characters: [
+    {
+      id: 'tester',
+      avatar: AVATAR,
+      grimoire: { towers: { shooter: 2 }, spells: [], relics: [], curses: [] },
+      unlock: 'start',
+    },
+  ],
   coreHp: 20,
   glimmer: { start: 100, reflux: 0.5 },
   loot: {

@@ -1,7 +1,7 @@
 import { forkRng, type Rng } from '@/core/rng';
 import { generateConstellation, starById, type Constellation, type Star } from './constellation';
 import { isHidden } from './corruption';
-import type { ActDef, Grimoire, RunSetup } from './definitions';
+import type { ActDef, CharacterDef, Grimoire, RunSetup } from './definitions';
 import type { Reliquary } from './reliquaries';
 import { awaken, freshSanctuary, refluxOf, type SanctuaryState } from './sanctuary';
 
@@ -13,6 +13,8 @@ import { awaken, freshSanctuary, refluxOf, type SanctuaryState } from './sanctua
 export interface RunState {
   readonly seed: number;
   readonly setup: RunSetup;
+  /** Id of the Astromancer playing the Night (GDD §7). */
+  readonly character: string;
   /** Index of the current act. */
   act: number;
   map: Constellation;
@@ -48,11 +50,21 @@ function mapOf(def: ActDef, seed: number): Constellation {
   return generateConstellation(def, forkRng(seed, `map:${def.id}`));
 }
 
-export function startRun(setup: RunSetup, seed: number): RunState {
+/** The Astromancer of a Night: the one named, or the first of the setup. */
+export function characterOf(setup: RunSetup, id?: string): CharacterDef {
+  const character =
+    setup.characters.find((candidate) => candidate.id === id) ?? setup.characters[0];
+  if (!character) throw new Error('No playable Astromancer');
+  return character;
+}
+
+export function startRun(setup: RunSetup, seed: number, characterId?: string): RunState {
   const act = actOf(setup, 0);
+  const character = characterOf(setup, characterId);
   return {
     seed,
     setup,
+    character: character.id,
     act: 0,
     map: mapOf(act, seed),
     path: [],
@@ -60,7 +72,7 @@ export function startRun(setup: RunSetup, seed: number): RunState {
     coreHp: setup.coreHp,
     starshards: 0,
     corruption: 0,
-    grimoire: setup.grimoire,
+    grimoire: character.grimoire,
     pity: 0,
     reliquaries: [],
     taken: [],

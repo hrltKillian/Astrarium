@@ -268,5 +268,16 @@
   "rite.harmony.name": "Rite of Harmony",
   "rite.harmony.description": "Strikes every Hollow for {damage} damage, slows them ({stacks} stacks of {status:slow}), and grants {glimmer} Glimmer and {mana} mana.",
   "run.sigilHint": "The Houses of the stars you visit draw a sigil. At the Mother Star it grants its Rite, once: of the dominant House, or of Harmony when all four are there.",
-  "title.continue": "Resume the Night"
+  "title.continue": "Resume the Night",
+  "characters.choose": "Choose your Astromancer",
+  "characters.locked": "Unlocked once a first Night has ended",
+  "characters.back": "Back",
+  "character.merid.name": "Merid",
+  "character.merid.title": "the Meridian",
+  "character.merid.description": "The tactician of placement. Compass aura: towers within 2 tiles of the avatar attack 15% faster. Starts with the Penitent Lantern, the Frost Vigil and Star Rain.",
+  "character.alea.name": "Aléa",
+  "character.alea.title": "the Augur",
+  "character.alea.description": "The mastery of chance. Lucky Star aura: towers within 2 tiles of the avatar gain 10% critical chance. Starts with the Votive Rod, the Penitent Lantern and Targeted Lightning.",
+  "spell.targeted_bolt.name": "Targeted Lightning",
+  "spell.targeted_bolt.description": "A narrow, heavy strike that leaves its target {status:electrified}."
 }
