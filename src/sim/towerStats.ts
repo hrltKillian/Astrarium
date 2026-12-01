@@ -22,6 +22,7 @@ const STATS: readonly TowerStat[] = [
   'attackSpeed',
   'critChance',
   'critMultiplier',
+  'echo',
 ];
 const DEFAULT_CRIT_MULTIPLIER = 1.5;
 
@@ -33,6 +34,7 @@ export function baseStats(def: TowerDef): TowerStats {
     attackSpeed: 1,
     critChance: crit?.chance ?? 0,
     critMultiplier: crit?.multiplier ?? DEFAULT_CRIT_MULTIPLIER,
+    echo: 0,
   };
 }
 

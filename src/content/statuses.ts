@@ -40,6 +40,15 @@ export const electrified = defineStatus({
   discharge: { range: 1.8, share: 0.6 },
 });
 
+/** A thunderclap stops the Hollow dead for a moment (GDD §4.5: the Storm Drum). */
+export const stunned = defineStatus({
+  id: 'stunned',
+  school: 'tempest',
+  duration: 0.7,
+  maxStacks: 1,
+  modifiers: [{ stat: 'speed', op: 'override', value: 0 }],
+});
+
 /** Snake eyes (GDD §7.2: the Knucklebones' 1-1): a cursed haste, in the Void's colours. */
 export const hastened = defineStatus({
   id: 'hastened',
@@ -50,5 +59,5 @@ export const hastened = defineStatus({
 });
 
 export const STATUSES = Object.fromEntries(
-  [burn, slow, frozen, electrified, hastened].map((status) => [status.id, status]),
+  [burn, slow, frozen, electrified, stunned, hastened].map((status) => [status.id, status]),
 );

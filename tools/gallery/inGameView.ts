@@ -47,6 +47,11 @@ const SHOWCASE: readonly Showcase[] = [
   { tower: 'meridian', tile: [2, 5], stage: 'level1', rank: 3 },
   { tower: 'augurs_wheel', tile: [20, 2], stage: 'level1', rank: 1 },
   { tower: 'censer', tile: [9, 2], stage: 'level2', rank: 2 },
+  { tower: 'frozen_bell', tile: [6, 2], stage: 'level2', rank: 3 },
+  { tower: 'boreal_mirror', tile: [15, 10], stage: 'level1', rank: 1 },
+  { tower: 'comet_maker', tile: [22, 6], stage: 'level3', rank: 2 },
+  { tower: 'storm_drum', tile: [10, 12], stage: 'level2', rank: 1 },
+  { tower: 'tempest_bow', tile: [17, 12], stage: 'level1', rank: 3 },
 ];
 
 /** Plenty of everything: the combat plays all its waves, then starts again. */

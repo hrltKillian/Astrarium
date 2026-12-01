@@ -16,6 +16,11 @@ export const LOOT: LootTable = {
     crowned_salamander: 'epic',
     censer: 'epic',
     drowned_sun_eye: 'legendary',
+    frozen_bell: 'epic',
+    boreal_mirror: 'epic',
+    comet_maker: 'epic',
+    storm_drum: 'rare',
+    tempest_bow: 'rare',
   },
   spells: { star_rain: 'common', frost_nova: 'rare', targeted_bolt: 'rare' },
   relics: {

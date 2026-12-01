@@ -249,7 +249,9 @@ export interface Attack {
 }
 
 /** Tower stats that modifiers can change (GDD §14.6); `damage` multiplies the damage dealt. */
-export type TowerStat = 'range' | 'damage' | 'attackSpeed' | 'critChance' | 'critMultiplier';
+/** `echo`: chance that a shot is fired a second time (GDD §4.5: the Boreal Mirror). */
+export type TowerStat =
+  'range' | 'damage' | 'attackSpeed' | 'critChance' | 'critMultiplier' | 'echo';
 
 interface TowerBase {
   readonly id: string;
