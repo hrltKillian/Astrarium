@@ -66,6 +66,18 @@ export type TraitDef =
       readonly every: number;
       readonly duration: number;
     }
+  /**
+   * Opens a dormant second breach of the sanctuary, and brings forth `count` enemies there every
+   * `every` seconds (the Ink Shepherd's second phase).
+   */
+  | {
+      readonly type: 'openBreach';
+      readonly enemy: string;
+      readonly every: number;
+      readonly count: number;
+    }
+  /** Every `every` seconds, turns the tiles around a tower into ink (its third phase). */
+  | { readonly type: 'inkErase'; readonly every: number; readonly radius: number }
   /** Slain, it leaves a vial while a slot is free, or else a reliquary of this rarity (Carrier). */
   | { readonly type: 'carrier'; readonly rarity: string };
 

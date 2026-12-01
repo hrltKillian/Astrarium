@@ -10,7 +10,8 @@ import type { Enemy, Tower, World } from './world';
 /**
  * The sanctuary's ground (GDD §4.1, §5.2): the enemy routes, from the main breach and from any
  * second breach an influence opened, and the effects the influences woke tile by tile. Built
- * once per combat; the systems ask it what lies under a tower or an enemy.
+ * when a combat starts; the Ink Shepherd may still open a breach or spread ink during it.
+ * The systems ask it what lies under a tower or an enemy.
  */
 export interface Route {
   readonly points: readonly Point[];
@@ -19,11 +20,11 @@ export interface Route {
 
 export interface Ground {
   /** The main path first. */
-  readonly routes: readonly [Route, ...Route[]];
+  routes: readonly [Route, ...Route[]];
   /** Tiles covered by a route, where nothing can be built. */
-  readonly pathKeys: ReadonlySet<string>;
+  pathKeys: Set<string>;
   /** Woken effects by tile key. */
-  readonly terrain: ReadonlyMap<string, readonly TerrainEffect[]>;
+  terrain: Map<string, readonly TerrainEffect[]>;
 }
 
 function routeOf(corners: readonly Tile[]): Route {
@@ -112,4 +113,26 @@ export function hangTerrain(world: World): void {
       );
     },
   });
+}
+
+/** A new route from a dormant second breach of the sanctuary not opened yet (the Ink Shepherd). */
+export function openBreach(world: World): number | undefined {
+  const opened = new Set(world.routes.map((route) => JSON.stringify(route.points)));
+  const corners = (world.setup.sanctuary.dormant?.secondary_breach ?? []).find(
+    (slot) => !opened.has(JSON.stringify(slot.map(tileCenter))),
+  );
+  if (!corners) return undefined;
+  world.routes = [...world.routes, routeOf(corners)];
+  for (const key of pathTileKeys(corners)) world.pathKeys.add(key);
+  return world.routes.length - 1;
+}
+
+const INK: TerrainEffect = { blocked: true };
+
+/** Tiles around a point become ink: nothing can be built there, towers there go silent. */
+export function spreadInk(world: World, tiles: readonly Tile[]): void {
+  for (const tile of tiles) {
+    const key = tileKey(tile);
+    world.terrain.set(key, [...(world.terrain.get(key) ?? []), INK]);
+  }
 }

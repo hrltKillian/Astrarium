@@ -10,6 +10,7 @@ import { createParticles } from './particles';
 import { createBeams } from './beams';
 import { createTowerThreads } from './towerThreads';
 import { createZoneViews } from './zoneViews';
+import { createGroundMarks } from './groundMarks';
 import { createLightLayer } from './lightLayer';
 import { buildSanctuaryGround } from './sanctuaryGround';
 
@@ -46,11 +47,13 @@ export function createCombatScene(world: World, options: EntityViewOptions = {})
   const links = createTowerThreads();
   const zoneLayer = new Container();
   const beams = createBeams();
+  const marks = createGroundMarks();
   view.addChild(
     buildSanctuaryGround(
       world.routes.map((route) => route.points.map(toScreen)),
       world.setup.terrain,
     ),
+    marks.view,
     trailLayer,
     zoneLayer,
     links.view,
@@ -65,7 +68,7 @@ export function createCombatScene(world: World, options: EntityViewOptions = {})
   return {
     view,
     handleFx(current) {
-      playFx(current, { fx, particles, entities });
+      playFx(current, { fx, particles, entities, marks });
     },
     render(current, frame) {
       links.update(current);
