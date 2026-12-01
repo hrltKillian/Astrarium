@@ -13,7 +13,8 @@ export type FxEvent =
   | { type: 'towerUpgraded'; towerId: number }
   | { type: 'towerSold'; at: Point }
   | { type: 'shot'; sourceId: number }
-  | { type: 'hit'; at: Point; school?: SchoolId }
+  /** `sourceId`: the tower or avatar whose shot it was. */
+  | { type: 'hit'; at: Point; school?: SchoolId; sourceId: number }
   | { type: 'fizzle'; at: Point; school?: SchoolId }
   | { type: 'chain'; towerId: number; points: readonly Point[] }
   | { type: 'pulse'; towerId: number; radius: number }

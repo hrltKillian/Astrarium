@@ -113,7 +113,7 @@ function burst(world: World, projectile: Projectile, enemy?: Enemy): void {
     world.fx.push({ type: 'explosion', at, radius: def.explosion, school });
   } else if (enemy) {
     runActions(world, enemy, projectile.onHit);
-    world.fx.push({ type: 'hit', at, school });
+    world.fx.push({ type: 'hit', at, school, sourceId: projectile.sourceId });
   }
   if (def.zone) createZone(world, { def: def.zone, at, school });
 }

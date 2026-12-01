@@ -428,6 +428,7 @@ Un **élite** est un ennemi normal auquel on ajoute des affixes : il n'existe pa
   - **Branche A ou B** : nouveau type de projectile.
   - **Rang ★3 (Éveil)** : aspect vitrail et effet unique lié au passif d'Éveil.
   - **Reliques, sorts, personnages** : propriétés ajoutées par-dessus.
+  - **Fait en P5.2** (`render/projectileView.ts`) : au rendu, un tir suit l'apparence de sa tour : +18 % de taille par niveau, une traînée qui s'allonge aux niveaux 2 et 3, une gerbe d'étincelles plus large à l'impact, et des arcs de vitrail aux couleurs joyau de l'école au rang ★3. Les branches gardent leur propre type de projectile (données des tours).
 - **Exemple : la Lanterne du Pénitent.**
 
   | Stade                    | Projectile                             | Déplacement / visée                | Particularité                                          |

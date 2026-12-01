@@ -54,10 +54,50 @@ export function hasProjectileVisual(visual: string): boolean {
   return visual in PROJECTILE_VISUALS;
 }
 
-export function createProjectileView(visual: string, color: number): Container {
+/**
+ * How grown its source is (GDD §4.9): each level makes the projectile bigger and its trail
+ * longer; a rank-3 source rims it with stained glass in its jewel colours.
+ */
+export interface ProjectileLook {
+  level: number;
+  glass: readonly number[] | null;
+}
+
+export const PLAIN_PROJECTILE: ProjectileLook = { level: 1, glass: null };
+
+const GROWTH = 0.18;
+const TRAIL_LENGTH = 12;
+const RIM_RADIUS = 6;
+
+/** A tapering wake behind it (projectiles fly with their top behind them). */
+function trail(color: number, level: number): Graphics {
+  const length = TRAIL_LENGTH * (level - 1);
+  return new Graphics().poly([-2.2, 0, 2.2, 0, 0, -length]).fill({ color, alpha: 0.35 });
+}
+
+/** Leaded arcs of jewel glass around it. */
+function glassRim(colors: readonly number[]): Graphics {
+  const rim = new Graphics();
+  const arc = (Math.PI * 2) / colors.length;
+  colors.forEach((color, index) => {
+    rim.arc(0, 0, RIM_RADIUS, index * arc + 0.12, (index + 1) * arc - 0.12);
+    rim.stroke({ width: 1.6, color });
+  });
+  return rim;
+}
+
+export function createProjectileView(
+  visual: string,
+  color: number,
+  look: ProjectileLook = PLAIN_PROJECTILE,
+): Container {
   const make = PROJECTILE_VISUALS[visual];
   if (!make) throw new Error(`No projectile visual "${visual}"`);
-  return make(color);
+  const view = make(color);
+  if (look.level >= 2) view.addChildAt(trail(color, look.level), 0);
+  if (look.glass) view.addChild(glassRim(look.glass));
+  view.scale.set(1 + GROWTH * (look.level - 1));
+  return view;
 }
 
 /** Flames are drawn pointing up; their tip trails behind the direction of travel. */
