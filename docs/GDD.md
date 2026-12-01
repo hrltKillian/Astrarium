@@ -193,6 +193,12 @@ L'historique des écarts par rapport à la v1 est au §19.
   - Chaque fichier de `content/towers/` s'inscrit tout seul dans le registre (`content/registry.ts`).
   - Une tour qui n'a pas encore sa recette s'affiche en obélisque provisoire aux couleurs de son école, jusqu'à P7.
   - Un Soutien ne tire pas : il prête ses modificateurs aux tours qui attaquent dans son rayon, et des fils de constellation montrent ces liens. Exemple : la Harpe des Vents donne +25 % de cadence.
+  - L'Artillerie tire comme un Tireur : c'est son projectile en cloche, avec explosion et zone en option, qui fait la différence (un seul code de tir).
+  - Le Cône frappe tous les ennemis dans son angle, orienté vers le premier ennemi. Le Rayon reste sur un ennemi et monte en puissance jusqu'à un plafond ; il repart du bas s'il change de cible.
+  - **Tours en place après P2.3** :
+    - Brasier : Lanterne du Pénitent, Salamandre Couronnée (cône), Œil du Soleil Noyé (rayon), Encensoir (artillerie, flaques de feu) ;
+    - Givre : Veilleuse de Givre, Loup de Lune Pâle, Lancier de Glace (perçant) ;
+    - Orage : Paratonnerre Votif, Oiseau-Tonnerre (tête chercheuse, critiques), Harpe des Vents (Soutien).
 
 ### 4.5 Écoles de magie
 
@@ -356,6 +362,13 @@ Un **élite** est un ennemi normal auquel on ajoute des affixes : il n'existe pa
   - statistiques : vitesse, taille, Persistance.
 
   Ce sont des données. Améliorations, reliques, sorts et personnages peuvent en ajouter, par exemple rendre les projectiles d'une école chercheurs ou perçants.
+
+  **Fait en P2** (`sim/systems/projectiles.ts`) :
+  - les déplacements ligne droite, tête chercheuse et **en cloche** (rien n'est touché en vol, l'impact a lieu au point visé) ;
+  - les propriétés **perçant** (chaque ennemi n'est frappé qu'une fois), **explosion** (rayon) et **zone persistante** (`sim/systems/zones.ts`) ;
+  - les **critiques** : une chance et un multiplicateur, statistiques de la tour, tirées dans le flux aléatoire du combat (`world.rng`).
+
+  Division, rebond et tir multiple arriveront avec les branches qui les utilisent.
 
 - **Le projectile évolue avec la tour :**
   - **Niveaux 1 → 3** : même comportement, visuel plus fort (taille, traînée, gerbe d'étincelles à l'impact).
@@ -707,7 +720,8 @@ src/
   main.ts       # point d'entrée : jetons CSS, jeu, interface, outils de dev
   app/          # game (câblage, boucle de frame), combatSession (monde + scène d'un combat), combatInput (souris → commandes),
                 # settings, loopControls, uiBridge (état → signals) ; plus tard : GameFlow (machine à états)
-  core/         # PUR : rng, fixedLoop, tokens, vec2, polyline, intercept (visée anticipée), dispatch (tables de handlers typées), gridPath (A* sur la grille) ;
+  core/         # PUR : rng, fixedLoop, tokens, vec2, polyline, intercept (visée anticipée), dispatch (tables de handlers typées), gridPath (A* sur la grille),
+                # trig (cosinus déterministe) ;
                 # plus tard : TypedEmitter, Pool, ids
   sim/          # PUR et DÉTERMINISTE : world, grid, definitions (types du contenu), commands, fxEvents, hash,
                 # spawn, queries (ciblage), damage (pipeline : armure, dégâts subis, décharge ; mana des kills),
@@ -717,7 +731,8 @@ src/
                 # stats (modificateurs, §14.6), towerStats (stats dérivées des tours, recalculées quand la disposition change) ;
                 # systems/ : waves, movement (archétypes marcheur, volant), leaks, building, towers, projectiles,
                 # avatar (déplacement A*, tir partagé avec le Tireur), spells (mana, temps de recharge, sorts de zone) ;
-                # archetypes/towers/ : shooter, chain, pulse ; à venir en P1-P2 :
+                # systems/zones (zones persistantes) ; archetypes/towers/ : shooter (et artillery, qui tire pareil
+                # avec un projectile en cloche), chain, pulse, cone, beam ; à venir en P2 :
     systems/    # spawn, movement, targeting, towerAttack, projectiles, status, avatar, spells, waves, economy, leak
     archetypes/
       towers/   # shooter, chain, beam, cone, pulse, artillery, support (un fichier par archétype, réutilisé par toutes les tours)
@@ -738,7 +753,8 @@ src/
     combat/     # combatScene (assemblage, FxEvent → effets), sanctuaryGround (terrain, chemin, Brèche, Cœur),
                 # entityViews + viewPool (une vue par entité simulée, interpolée), combatFx (éclats, chaînes, ondes), inkTrail,
                 # particles (étincelles et poussière d'étoile : un ParticleContainer, pool fixe en anneau),
-                # supportLinks (fils de constellation entre un Soutien et les tours qu'il renforce)
+                # supportLinks (fils de constellation entre un Soutien et les tours qu'il renforce), fxHandlers (événement → effet),
+                # aimPreview (aperçu de visée), beams (rayons), zoneViews (zones au sol)
     art/        # artKit (gravure, hachures, shadeVolume, halo, étoiles), visual, bake, textureCache,
                 # towerFrame (socle, lumières), towerRank (métal, halo, étoiles de rang), inkCreature,
                 # motifs, stainedGlass, emblems, voronoi, noise, geometry

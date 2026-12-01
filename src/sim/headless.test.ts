@@ -35,7 +35,7 @@ describe('headless combat', () => {
   });
 
   it('depends on the commands: another script gives another state', () => {
-    const other = SCRIPT.filter((entry) => entry.command.type !== 'castSpell');
+    const other = SCRIPT.slice(1);
     expect(stateHash(playScript(ACT1_COMBAT, other))).not.toBe(
       stateHash(playScript(ACT1_COMBAT, SCRIPT)),
     );

@@ -1,3 +1,4 @@
+import { nextFloat } from '@/core/rng';
 import type { Point } from '@/core/vec2';
 import { dealDamage } from './damage';
 import type { Action } from './definitions';
@@ -16,9 +17,18 @@ function applyStatus(world: World, enemy: Enemy, action: Action & { type: 'apply
     runActionsAround(world, { center: enemy.position, radius: reaction.radius }, reaction.actions);
 }
 
+/** Rolls the striker's critical chance from the combat's random stream (GDD §14.7). */
+function strike(world: World, enemy: Enemy, action: Action & { type: 'damage' }): void {
+  const { crit } = action;
+  const critical = crit !== undefined && nextFloat(world.rng) < crit.chance;
+  if (critical) world.fx.push({ type: 'crit', at: enemy.position });
+  const amount = critical ? action.amount * crit.multiplier : action.amount;
+  dealDamage(world, enemy, { amount, direct: true });
+}
+
 export function runActions(world: World, enemy: Enemy, actions: readonly Action[]): void {
   for (const action of actions) {
-    if (action.type === 'damage') dealDamage(world, enemy, { amount: action.amount, direct: true });
+    if (action.type === 'damage') strike(world, enemy, action);
     else applyStatus(world, enemy, action);
   }
 }

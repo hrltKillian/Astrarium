@@ -24,9 +24,9 @@ export function strikeChain(world: World, tower: Tower): boolean {
     towerId: tower.id,
     points: [tower.position, ...links.map((e) => e.position)],
   });
-  let factor = stats.damage;
+  let factor = 1;
   for (const enemy of links) {
-    runActions(world, enemy, scaleDamage(def.onHit, factor));
+    runActions(world, enemy, scaleDamage(tower.strike, factor));
     factor *= def.chain.falloff;
   }
   return true;

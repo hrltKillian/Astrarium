@@ -28,10 +28,29 @@ function bolt(points: readonly Point[], color: number): Graphics {
   return graphics.stroke({ width: 2, color, alpha: 0.9 });
 }
 
+/** A breath of the cone archetype: `direction` is a unit vector, `angle` in degrees. */
+export interface Breath {
+  at: Point;
+  direction: Point;
+  radius: number;
+  angle: number;
+}
+
+function sector(breath: Breath, color: number): Graphics {
+  const heading = Math.atan2(breath.direction.y, breath.direction.x);
+  const half = (breath.angle * Math.PI) / 360;
+  return new Graphics()
+    .moveTo(0, 0)
+    .arc(0, 0, breath.radius, heading - half, heading + half)
+    .closePath()
+    .fill({ color, alpha: 0.35 });
+}
+
 export interface CombatFx {
   flash(at: Point, radius: number, color: number): void;
   chain(points: readonly Point[], color: number): void;
   pulse(at: Point, radius: number, color: number): void;
+  cone(breath: Breath, color: number): void;
   update(deltaMs: number): void;
 }
 
@@ -49,6 +68,11 @@ export function createCombatFx(layer: Container): CombatFx {
     },
     chain(points, color) {
       add({ view: bolt(points, color), lifeMs: CHAIN_MS });
+    },
+    cone(breath, color) {
+      const view = sector(breath, color);
+      view.position.set(breath.at.x, breath.at.y);
+      add({ view, lifeMs: PULSE_MS, scale: [0.6, 1] });
     },
     pulse(at, radius, color) {
       const view = new Graphics().circle(0, 0, radius).stroke({ width: 2, color });

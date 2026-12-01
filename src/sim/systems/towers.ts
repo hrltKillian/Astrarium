@@ -1,4 +1,6 @@
+import { beam } from '../archetypes/towers/beam';
 import { strikeChain } from '../archetypes/towers/chain';
+import { breathe } from '../archetypes/towers/cone';
 import { pulse } from '../archetypes/towers/pulse';
 import { shoot } from '../archetypes/towers/shooter';
 import { attackWhenReady } from '../cooldown';
@@ -9,12 +11,16 @@ import type { Tower, World } from '../world';
  * Each archetype's attack, shared by every tower of that archetype; returns true when it fired.
  * Supports have none: they only lend modifiers (towerStats).
  */
-const ATTACKS: Readonly<Partial<Record<TowerArchetype, (world: World, tower: Tower) => boolean>>> =
-  {
-    shooter: shoot,
-    chain: strikeChain,
-    pulse,
-  };
+type TowerAttack = (world: World, tower: Tower) => boolean;
+
+const ATTACKS: Readonly<Partial<Record<TowerArchetype, TowerAttack>>> = {
+  shooter: shoot,
+  artillery: shoot,
+  chain: strikeChain,
+  pulse,
+  cone: breathe,
+  beam,
+};
 
 export function updateTowers(world: World): void {
   for (const tower of world.towers) {

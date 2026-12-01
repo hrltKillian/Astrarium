@@ -20,6 +20,15 @@ import { createViewPool, type ViewPool } from './viewPool';
 const VARIANTS = 3;
 /** Tiles over which a projectile's drawing slides from the tower's light onto its real path. */
 const MUZZLE_BLEND = 0.6;
+/** Height of a lobbed projectile's arc at its peak, in logical pixels (GDD §4.9: en cloche). */
+const LOB_HEIGHT = 70;
+
+/** Upward offset of a lobbed projectile, a parabola over its flight. */
+function arcLift(projectile: Projectile): number {
+  if (projectile.def.motion !== 'lob' || projectile.reach === 0) return 0;
+  const progress = 1 - projectile.remaining / projectile.reach;
+  return LOB_HEIGHT * 4 * progress * (1 - progress);
+}
 
 interface Frame {
   world: World;
@@ -137,7 +146,8 @@ function projectilePool(layer: Container, muzzleOffset: (sourceId: number) => Po
       const tile = lerp(projectile.previous, projectile.position, frame.alpha);
       const blend = Math.max(0, 1 - distance(entry.origin, tile) / MUZZLE_BLEND);
       const at = toScreen(tile);
-      entry.view.position.set(at.x + entry.muzzle.x * blend, at.y + entry.muzzle.y * blend);
+      const lift = arcLift(projectile);
+      entry.view.position.set(at.x + entry.muzzle.x * blend, at.y + entry.muzzle.y * blend - lift);
       orientAlong(entry.view, projectile.direction);
     },
     destroy: (entry) => {
@@ -149,7 +159,7 @@ function projectilePool(layer: Container, muzzleOffset: (sourceId: number) => Po
 export interface EntityViews {
   tower(id: number): TowerView | undefined;
   /** Screen position of a tower's light, where its attacks visually start. */
-  muzzleOf(id: number, tile: Point): Point;
+  muzzleOf: (id: number, tile: Point) => Point;
   sync(world: World, frame: { alpha: number; timeMs: number }): void;
   feet(): Point[];
 }

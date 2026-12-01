@@ -4,7 +4,7 @@ import { isInsideGrid, tileCenter, type Tile } from '@/sim/grid';
 import { buildRefusal } from '@/sim/systems/building';
 import { castRefusal } from '@/sim/systems/spells';
 import type { World } from '@/sim/world';
-import type { AimPreview } from '@/render/combat/combatScene';
+import type { AimPreview } from '@/render/combat/aimPreview';
 import { toSimulation } from '@/render/layout';
 import type { Aim } from '@/ui/store';
 import type { Game } from './game';

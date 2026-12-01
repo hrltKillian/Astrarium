@@ -1,7 +1,6 @@
 import { interceptPoint } from '@/core/intercept';
 import type { Point } from '@/core/vec2';
 import type { SchoolId } from '@/core/tokens';
-import { scaleDamage } from '../../actions';
 import type { Action, ProjectileDef } from '../../definitions';
 import { firstInRange } from '../../queries';
 import { launchProjectile } from '../../systems/projectiles';
@@ -48,14 +47,15 @@ export function fireAt(world: World, gunner: Gunner): boolean {
   return true;
 }
 
+/** Shooters and artillery fire the same way; a lobbed projectile makes the artillery. */
 export function shoot(world: World, tower: Tower): boolean {
   const { def, stats } = tower;
-  if (def.archetype !== 'shooter') return false;
+  if (def.archetype !== 'shooter' && def.archetype !== 'artillery') return false;
   return fireAt(world, {
     id: tower.id,
     position: tower.position,
     range: stats.range,
-    onHit: scaleDamage(def.onHit, stats.damage),
+    onHit: tower.strike,
     projectile: def.projectile,
     school: def.school,
   });
