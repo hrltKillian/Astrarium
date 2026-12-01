@@ -14,6 +14,9 @@ import type { Game } from './game';
 import { saveNight, saveProfile } from './nightSave';
 import { letGo } from './playerHand';
 import { afterNight, isUnlocked } from '@/meta/profile';
+import { learn, withTalents } from '@/meta/talents';
+import { TALENTS } from '@/content/talents';
+import type { RunSetup } from '@/run/definitions';
 import { stardustOf } from '@/run/stardust';
 import type { Volumes } from '@/audio/audioService';
 import {
@@ -24,6 +27,7 @@ import {
   publishRitual,
   publishRun,
   publishScreen,
+  publishMechanism,
   publishProfile,
   publishSpoils,
   publishStardust,
@@ -41,6 +45,8 @@ export type Flow =
   | { screen: 'hub' }
   /** The options, from the title (GDD §13). */
   | { screen: 'options' }
+  /** The Mechanism's talents, from the hub (GDD §10). */
+  | { screen: 'mechanism' }
   /** Choosing the Astromancer of a new Night (GDD §7, §14.8). */
   | { screen: 'characters' }
   /** On the map, maybe visiting a star that is not fought (GDD §5.1). */
@@ -104,6 +110,26 @@ function showEnd(game: Game, run: RunState): void {
   saveProfile(game.profileSlot, game.profile);
 }
 
+/** The Night's setup with the Mechanism's talents learnt laid over it (GDD §10). */
+export function nightSetup(game: Game): RunSetup {
+  return withTalents(RUN_SETUP, game.profile.talents, TALENTS);
+}
+
+/** The Mechanism: a talent is learnt with Stardust (GDD §10). */
+export function showMechanism(game: Game): void {
+  publishMechanism(game.profile);
+  enter(game, { screen: 'mechanism' });
+}
+
+export function learnTalent(game: Game, id: string): void {
+  const talent = TALENTS.find((candidate) => candidate.id === id);
+  if (!talent) return;
+  game.profile = learn(game.profile, talent);
+  saveProfile(game.profileSlot, game.profile);
+  publishProfile(game.profile);
+  publishMechanism(game.profile);
+}
+
 /** The Astrarium: its stations over the turning clock (GDD §10). */
 export function showHub(game: Game): void {
   clearScreen(game);
@@ -143,7 +169,7 @@ export function chooseCharacter(game: Game, id: string): void {
     return;
   }
   publishSpoils(null);
-  showMap(game, startRun(RUN_SETUP, Date.now() % 1_000_000_000, id));
+  showMap(game, startRun(nightSetup(game), Date.now() % 1_000_000_000, id));
 }
 
 /** A saved Night resumes where it stood: on the map, at its visit, or at the start of its combat. */

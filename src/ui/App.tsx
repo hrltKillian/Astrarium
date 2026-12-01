@@ -12,6 +12,7 @@ import { VialPanel } from './hud/VialPanel';
 import { CharacterScreen } from './screens/CharacterScreen';
 import { HubScreen } from './screens/HubScreen';
 import { MapScreen } from './screens/MapScreen';
+import { MechanismScreen } from './screens/MechanismScreen';
 import { OptionsScreen } from './screens/OptionsScreen';
 import { RunEndScreen } from './screens/RunEndScreen';
 import { TitleScreen } from './screens/TitleScreen';
@@ -43,6 +44,8 @@ export function App({ actions }: { actions: UiActions }) {
       return <TitleScreen actions={actions} />;
     case 'hub':
       return <HubScreen actions={actions} />;
+    case 'mechanism':
+      return <MechanismScreen actions={actions} />;
     case 'options':
       return <OptionsScreen actions={actions} />;
     case 'characters':

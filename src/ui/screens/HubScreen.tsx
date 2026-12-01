@@ -31,6 +31,12 @@ export function HubScreen({ actions }: { actions: UiActions }) {
           </button>
         </section>
         <section class={`${hud.panel} ${styles.station}`}>
+          <h3 class={styles.omenTitle}>{t('hub.mechanism')}</h3>
+          <button type="button" class={`interactive ${hud.button}`} onClick={actions.openMechanism}>
+            {t('hub.mechanism')}
+          </button>
+        </section>
+        <section class={`${hud.panel} ${styles.station}`}>
           <button type="button" class={`interactive ${hud.button}`} onClick={actions.openOptions}>
             {t('title.options')}
           </button>

@@ -719,6 +719,7 @@ Valeurs indicatives, toutes stockées dans les données et à équilibrer avec l
 
   Les bonus restent modestes (+5 à +10 %) et se paient en Poussière d'étoile.
 
+- **Fait en P8.2** (`meta/talents.ts`, `content/talents.ts`) : douze talents en quatre branches (Rempart : Cœur et Lueur de départ ; Arcanes : mana ; Fortune : prix du Colporteur, garantie des reliquaires, Éclats ; Cartographie : présages, vitesse et aura de l'avatar), chacun demandant le précédent de sa branche, payés en Poussière (40, 90, 140). Un talent est une donnée qui modifie la configuration de la Nuit avant son départ (le mana passe aux règles de chaque combat). La station du Mécanisme les présente par branche.
 - **Déblocages par jalons :** par exemple « Gagner un combat avec 4 tours de Givre » ajoute la Cloche Gelée aux tirages. Une partie du contenu est verrouillée au départ, ce qui simplifie les premières runs et sert d'onboarding.
 - **Cercles** (après la démo) : environ 15 niveaux cumulatifs (par exemple Cercle 1 : les élites ont +1 affixe ; Cercle 2 : Cœur −5…).
 - **Défi quotidien** (après la démo) : la graine dépend de la date UTC ; Astromancien et modificateurs imposés ; score local, puis classement Steam.

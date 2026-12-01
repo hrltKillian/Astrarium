@@ -9,7 +9,10 @@ import {
   rerollOffers,
   resumeNight,
   setVolume,
+  learnTalent,
+  nightSetup,
   showHub,
+  showMechanism,
   showOptions,
   showTitle,
   unseal,
@@ -21,12 +24,39 @@ import { sellSelected, setAim, upgradeSelected } from './playerHand';
 /** Each seal rings a whole tone above the one before (GDD §12: the motif rises with rarity). */
 const SEAL_STEP = 2 ** (2 / 12);
 
-/** What the UI may ask of the game (GDD §14.8): the steps of the Night, then the combat. */
-type NightActions = Omit<UiActions, keyof CombatActions>;
+/** What the UI may ask of the game (GDD §14.8): the Astrarium, the Night, then the combat. */
+type HubActions = Pick<
+  UiActions,
+  'enterHub' | 'openMechanism' | 'learnTalent' | 'openOptions' | 'setVolume' | 'backToTitle'
+>;
+type NightActions = Omit<UiActions, keyof CombatActions | keyof HubActions>;
 type CombatActions = Pick<
   UiActions,
   'callWave' | 'invokeRite' | 'useVial' | 'aim' | 'upgrade' | 'sell'
 >;
+
+function hubActions(game: Game): HubActions {
+  return {
+    enterHub: () => {
+      showHub(game);
+    },
+    openMechanism: () => {
+      showMechanism(game);
+    },
+    learnTalent: (id) => {
+      learnTalent(game, id);
+    },
+    openOptions: () => {
+      showOptions(game);
+    },
+    setVolume: (volume, value) => {
+      setVolume(game, { volume, value });
+    },
+    backToTitle: () => {
+      showTitle(game);
+    },
+  };
+}
 
 function nightActions(game: Game): NightActions {
   return {
@@ -36,25 +66,13 @@ function nightActions(game: Game): NightActions {
     chooseCharacter: (id) => {
       chooseCharacter(game, id);
     },
-    enterHub: () => {
-      showHub(game);
-    },
-    openOptions: () => {
-      showOptions(game);
-    },
-    setVolume: (volume, value) => {
-      setVolume(game, { volume, value });
-    },
     continueNight: () => {
-      void loadNight(game.runSlot).then((run) => {
+      void loadNight(game.runSlot, nightSetup(game)).then((run) => {
         if (run) resumeNight(game, run);
       });
     },
     leaveCombat: () => {
       leaveCombat(game);
-    },
-    backToTitle: () => {
-      showTitle(game);
     },
     unseal: () => {
       unseal(game);
@@ -102,5 +120,5 @@ function combatActions(game: Game): CombatActions {
 }
 
 export function createUiActions(game: Game): UiActions {
-  return { ...nightActions(game), ...combatActions(game) };
+  return { ...hubActions(game), ...nightActions(game), ...combatActions(game) };
 }
