@@ -1,16 +1,15 @@
 import { Container, Graphics, Text, type Ticker } from 'pixi.js';
 import { PALETTE, SERIF_FONT } from '@/core/tokens';
-import penitentLantern from '@/render/art/recipes/towers/penitentLantern';
 import { RANKS, TOWER_STAGES } from '@/render/art/towerFrame';
 import { drawAtlas } from '@/render/atlasBackground';
 import astromancer from '@/render/art/recipes/avatars/astromancer';
 import { createAvatarView } from '@/render/avatarView';
 import { createCreatureView } from '@/render/creatureView';
 import { createTowerView, type TowerView } from '@/render/towerView';
-import { CREATURE_VISUALS } from '@/render/visuals';
+import { CREATURE_VISUALS, towerVisual } from '@/render/visuals';
 import { haloMotion, type GallerySettings, type GalleryView, type MountView } from './settings';
 
-/** Atelier: every state of the spike tower, then the animated creatures and the avatar, zoomable. */
+/** Atelier: every state of one tower, then the animated creatures and the avatar, zoomable. */
 const MARGIN = 48;
 const CELL = { width: 112, height: 150 };
 const HEADER = 24;
@@ -36,7 +35,8 @@ function buildTowerGrid(settings: GallerySettings, towers: TowerView[]): Contain
     grid.addChild(label(`★${rank}`, { x: -16, y: HEADER + row * CELL.height + 60 }));
     TOWER_STAGES.forEach((stage, column) => {
       const look = { stage, rank, seed: settings.seed };
-      const tower = createTowerView(penitentLantern, look, haloMotion(settings));
+      const visual = towerVisual({ visual: settings.tower, school: 'pyre' });
+      const tower = createTowerView(visual, look, haloMotion(settings));
       tower.view.position.set((column + 0.5) * CELL.width, HEADER + row * CELL.height + 128);
       grid.addChild(tower.view);
       towers.push(tower);

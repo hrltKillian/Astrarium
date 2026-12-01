@@ -763,6 +763,8 @@ Tout est généré en code, sans aucun fichier image.
   - Ses verres sont des **nuances de la couleur de l'école**, calculées à partir de cette seule couleur.
   - Son **contour est en vitrail**, peint exactement comme les traits ★3 de la tour (même peinture, même cadre) : les bandes de couleur se prolongent de la tour à l'emblème.
   - Chaque emblème est dessiné avec la **première tour de son école** (la flamme existe déjà).
+  - **Fait en P5.4** : flocon (Givre), éclair (Orage) et soleil levant (Aube), avec la Veilleuse de Givre, le Paratonnerre Votif et le Méridien.
+- **Fait en P5.4 — toutes les tours de la démo ont leur recette** (`render/art/recipes/towers/`), sur un kit commun (`statueKit.ts` : partie pleine ombrée à la gravure, trait, verre, polygones, étoiles) : Veilleuse de Givre (veilleuse voilée levant un cristal), Paratonnerre Votif (tige de fer aux ex-voto), Loup de Lune Pâle (loup assis hurlant à un croissant), Harpe des Vents (lyre sur colonne), Oiseau-Tonnerre (oiseau perché aux ailes en éclairs), Lancier de Glace (chevalier à la lance de glace), Salamandre Couronnée (salamandre couronnée sur un rocher), Encensoir (encensoir suspendu à une potence, qui se balance), Œil du Soleil Noyé (œil-soleil dans une arche), le Méridien (obélisque à sphère armillaire), Roue des Augures (roue de fortune sur chevalet). Les niveaux ajoutent des ornements ; les branches changent un élément de la silhouette. L'atelier de la galerie montre une tour au choix : `?view=atelier&tower=frost_vigil`.
 - **Le vitrail, réservé aux moments sacrés :** rituel des reliquaires, objets divins, introductions des boss, rosace du hub, transitions entre actes.
 - **Palette** (jetons nommés) :
   - Nuit indigo, Vélin sombre, Or gravé, Argent, Encre (pour les Creux).
@@ -1301,7 +1303,7 @@ Ces points ne bloquent pas le démarrage :
 - La liste détaillée des Cercles.
 - Les fonctionnalités Steam.
 - Les effets d'Éveil (rang ★3) de chaque tour et de son projectile.
-- Les emblèmes en vitrail des cinq autres écoles (flocon, éclair, goutte, éclipse, soleil levant), avec la première tour de chacune.
+- Les emblèmes en vitrail du Sang (goutte) et du Vide (éclipse), avec la première tour de chacune. Flocon, éclair et soleil levant sont faits (P5.4).
 - Le projectile de chaque stade pour les 14 autres tours de la démo (sur le modèle du §4.9).
 - Des vues de face et de dos pour les Creux : écartées pour l'instant (dessin doublé), à reconsidérer si le miroir gauche/droite ne suffit pas.
 

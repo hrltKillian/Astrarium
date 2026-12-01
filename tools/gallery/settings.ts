@@ -24,9 +24,14 @@ export interface GallerySettings {
   haloFloatPeriodSec: number;
   zoom: number;
   background: boolean;
+  /** Visual id of the tower shown in the atelier, e.g. `tower/frost_vigil`. */
+  tower: string;
 }
 
-/** URL parameters: `?view=atelier` or `?view=stress`, and `?zoom=4` (atelier zoom), handy to share a precise view. */
+/**
+ * URL parameters: `?view=atelier` or `?view=stress`, `?zoom=4` (atelier zoom) and
+ * `?tower=frost_vigil` (the atelier's tower), handy to share a precise view.
+ */
 export function readSettings(search: string): GallerySettings {
   const params = new URLSearchParams(search);
   const requested = params.get('view');
@@ -43,6 +48,7 @@ export function readSettings(search: string): GallerySettings {
     haloFloatPeriodSec: DEFAULT_HALO_MOTION.floatPeriodMs / 1000,
     zoom: Number(params.get('zoom')) || 1.5,
     background: true,
+    tower: `tower/${params.get('tower') ?? 'penitent_lantern'}`,
   };
 }
 
