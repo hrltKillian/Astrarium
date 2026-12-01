@@ -12,7 +12,8 @@ import { createVoices } from './voices';
 export interface AudioService {
   /** Must be called from a user gesture: browsers keep audio suspended until then. */
   unlock(): void;
-  playSfx(id: SfxId): void;
+  /** `pitch` multiplies the playback rate (2 is an octave up). */
+  playSfx(id: SfxId, pitch?: number): void;
   /** Plays the sounds of the tick that just ran. */
   hear(world: World): void;
   /** Combat intensity in [0, 1]; the music follows it once loaded (GDD §14.11). */
@@ -55,8 +56,8 @@ export function createAudioService(volume: number, musicSeed: string): AudioServ
     music.setIntensity(intensity);
   };
 
-  const playSfx = (id: SfxId): void => {
-    if (mixer) voices.play(mixer, id);
+  const playSfx = (id: SfxId, pitch?: number): void => {
+    if (mixer) voices.play(mixer, { id, pitch });
   };
 
   return {

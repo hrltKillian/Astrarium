@@ -28,4 +28,13 @@ describe('music intensity', () => {
     world.coreHp -= 1;
     expect(director.update(world, 500)).toBeGreaterThan(settled);
   });
+
+  it('rises to the boss level while a boss is on the field', () => {
+    const director = createIntensityDirector();
+    const world = createWorld(QUIET_SETUP);
+    addEnemy(world, { ...DUMMY, id: 'lord', archetype: 'boss' }, 0);
+    let intensity = 0;
+    for (let i = 0; i < 600; i++) intensity = director.update(world, 16);
+    expect(intensity).toBeGreaterThan(0.7);
+  });
 });

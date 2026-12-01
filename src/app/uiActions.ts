@@ -15,6 +15,9 @@ import type { Game } from './game';
 import { loadNight } from './nightSave';
 import { sellSelected, setAim, upgradeSelected } from './playerHand';
 
+/** Each seal rings a whole tone above the one before (GDD §12: the motif rises with rarity). */
+const SEAL_STEP = 2 ** (2 / 12);
+
 /** What the UI may ask of the game (GDD §14.8): the steps of the Night, then the combat. */
 type NightActions = Omit<UiActions, keyof CombatActions>;
 type CombatActions = Pick<UiActions, 'callWave' | 'invokeRite' | 'aim' | 'upgrade' | 'sell'>;
@@ -46,6 +49,10 @@ function nightActions(game: Game): NightActions {
     },
     rerollReliquary: () => {
       rerollOffers(game);
+    },
+    ritualStep: (step, seals) => {
+      if (step > seals) game.audio.playSfx('reveal');
+      else game.audio.playSfx('seal', SEAL_STEP ** (step - 1));
     },
     chooseOption: (id) => {
       chooseOption(game, id);
