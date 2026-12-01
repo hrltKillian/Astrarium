@@ -5,6 +5,7 @@ import { corePosition } from '@/sim/terrain';
 import type { Tower, World } from '@/sim/world';
 import { TILE_SIZE, toScreen } from '../layout';
 import type { CombatFx } from './combatFx';
+import type { GroundMarks } from './groundMarks';
 import type { EntityViews } from './entityViews';
 import type { Particles } from './particles';
 
@@ -17,6 +18,7 @@ export interface FxContext {
   fx: CombatFx;
   particles: Particles;
   entities: EntityViews;
+  marks: GroundMarks;
 }
 
 function towerOf(world: World, id: number): Tower | undefined {
@@ -61,6 +63,17 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
     fx.flash(at, radius, color);
     fx.pulse(at, radius, color);
     particles.burst({ at, count: 16, color, speed: radius * 2 });
+  },
+  // The Ink Shepherd tears a second breach open and blots the ground out.
+  breach: (event, { world, marks, fx }) => {
+    const route = world.routes[event.route];
+    if (!route) return;
+    const points = route.points.map(toScreen);
+    marks.route(points);
+    if (points[0]) fx.pulse(points[0], 90, PALETTE.inkRim);
+  },
+  inkErase: (event, { marks }) => {
+    marks.ink(event.tiles);
   },
   // A Snuffer's breath of ink strips the towers around it.
   dispel: (event, { fx }) => {

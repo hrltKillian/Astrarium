@@ -4,6 +4,8 @@ import type { EnemyStat, TraitDef } from './definitions';
 import { layoutChanged } from './layout';
 import { spawnGroup } from './spawn';
 import { findVial } from './systems/vials';
+import { INK_ERASE, OPEN_BREACH } from './bossTraits';
+import { every, type Behaviour } from './traitClock';
 import type { Modifier } from './stats';
 import { addHook } from './triggers';
 import type { Enemy, World } from './world';
@@ -13,23 +15,6 @@ import type { Enemy, World } from './world';
  * They act each tick (with a clock of their own), when their enemy dies (through the
  * TriggerBus), and through the enemy's stats and the damage it takes.
  */
-type Trait<K extends TraitDef['type']> = Extract<TraitDef, { type: K }>;
-
-/** Where a trait acts this tick: its enemy, and how long the trait has been active. */
-interface TraitTick {
-  world: World;
-  enemy: Enemy;
-  /** Ticks since the trait became active. */
-  clock: number;
-}
-
-interface Behaviour<K extends TraitDef['type']> {
-  tick?: (at: TraitTick, trait: Trait<K>) => void;
-  onDeath?: (world: World, enemy: Enemy, trait: Trait<K>) => void;
-}
-
-const every = (clock: number, seconds: number): boolean =>
-  clock > 0 && clock % secondsToTicks(seconds) === 0;
 
 /** Silences the given towers for a while; they show it on screen. */
 function silence(towers: World['towers'], seconds: number): void {
@@ -116,6 +101,8 @@ const BEHAVIOURS: { readonly [K in TraitDef['type']]: Behaviour<K> } = {
       world.fx.push({ type: 'dispel', at: enemy.position, radius: trait.radius });
     },
   },
+  openBreach: OPEN_BREACH,
+  inkErase: INK_ERASE,
   carrier: {
     onDeath: (world, enemy, trait) => {
       if (!findVial(world)) world.found.push(trait.rarity);
