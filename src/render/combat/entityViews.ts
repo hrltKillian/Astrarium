@@ -11,7 +11,7 @@ import { createProjectileView, orientAlong } from '../projectileView';
 import type { TowerLook } from '../art/towerFrame';
 import type { HaloMotion } from '../towerHalo';
 import { createTowerView, type TowerView } from '../towerView';
-import { AVATAR_VISUALS, CREATURE_VISUALS, TOWER_VISUALS, visualFor } from '../visuals';
+import { AVATAR_VISUALS, CREATURE_VISUALS, towerVisual, visualFor } from '../visuals';
 import { createViewPool, type ViewPool } from './viewPool';
 
 /** Views of the simulated towers, creatures and projectiles, interpolated between ticks (GDD §14.4). */
@@ -48,7 +48,7 @@ function towerPool(
   const lookOf = options.lookOf ?? defaultLook;
   return createViewPool<Tower, TowerView, Frame>({
     create(tower) {
-      const visual = visualFor(TOWER_VISUALS, tower.def.visual);
+      const visual = towerVisual(tower.def);
       const view = createTowerView(visual, lookOf(tower), options.haloMotion);
       const center = toScreen(tower.position);
       standAt(view.view, { x: center.x, y: center.y + TOWER_FOOT });

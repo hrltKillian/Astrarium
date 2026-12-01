@@ -1,5 +1,6 @@
 import type { SchoolId } from '@/core/tokens';
 import type { Tile } from './grid';
+import type { Modifier } from './stats';
 
 /**
  * Shapes of the content the simulation runs on (GDD §14.6). Content files are plain data
@@ -101,36 +102,41 @@ export interface ChainDef {
   readonly falloff: number;
 }
 
-/** What fires projectiles: towers of the shooter archetype and the avatar (GDD §4.7). */
-export interface Weapon {
-  /** Tiles, measured from the shooter's position (a tower's tile centre, GDD §4.4). */
-  readonly range: number;
+/** What attacking towers and the avatar have in common (GDD §4.4, §4.7). */
+export interface Attack {
   /** Seconds between two attacks. */
   readonly cooldown: number;
   readonly onHit: readonly Action[];
-  /** Schoolless magic (the avatar, some spells) shines with starlight. */
-  readonly school?: SchoolId;
 }
 
-interface TowerBase extends Weapon {
+/** Tower stats that modifiers can change (GDD §14.6); `damage` multiplies the damage dealt. */
+export type TowerStat = 'range' | 'damage' | 'attackSpeed';
+
+interface TowerBase {
   readonly id: string;
   readonly school: SchoolId;
   /** Glimmer. */
   readonly cost: number;
+  /** Tiles, measured from the tile centre (GDD §4.4); a support's aura radius. */
+  readonly range: number;
   readonly visual: string;
 }
 
 /** A tower is data on one archetype (GDD §4.4): the archetype decides how it attacks. */
 export type TowerDef =
-  | (TowerBase & { readonly archetype: 'shooter'; readonly projectile: ProjectileDef })
-  | (TowerBase & { readonly archetype: 'chain'; readonly chain: ChainDef })
-  | (TowerBase & { readonly archetype: 'pulse' });
+  | (TowerBase & Attack & { readonly archetype: 'shooter'; readonly projectile: ProjectileDef })
+  | (TowerBase & Attack & { readonly archetype: 'chain'; readonly chain: ChainDef })
+  | (TowerBase & Attack & { readonly archetype: 'pulse' })
+  /** Supports never attack: they lend their modifiers to the towers within their range. */
+  | (TowerBase & { readonly archetype: 'support'; readonly buffs: readonly Modifier<TowerStat>[] });
 
 export type TowerArchetype = TowerDef['archetype'];
 
 /** The Astromancer on the map (GDD §4.7): walks where it is sent and shoots weakly on its own. */
-export interface AvatarDef extends Weapon {
+export interface AvatarDef extends Attack {
   readonly id: string;
+  /** Tiles. */
+  readonly range: number;
   /** Tiles per second. */
   readonly speed: number;
   readonly projectile: ProjectileDef;

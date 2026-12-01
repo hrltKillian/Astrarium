@@ -3,7 +3,7 @@ import { astromancer } from './avatars';
 import { ENEMIES } from './enemies';
 import { act1Trail } from './sanctuaries';
 import { SPELLS } from './spells';
-import { TOWERS } from './towers';
+import { TOWERS } from './registry';
 import { ACT1_WAVES } from './waves';
 
 /** The P1 grey-box combat (GDD §15): one sanctuary, ten waves, values from GDD §9. */

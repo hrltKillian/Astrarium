@@ -35,6 +35,7 @@ const SHOWCASE: readonly Showcase[] = [
   { tower: 'votive_rod', tile: [3, 7], stage: 'level3', rank: 2 },
   { tower: 'pale_moon_wolf', tile: [20, 10], stage: 'level1', rank: 1 },
   { tower: 'pale_moon_wolf', tile: [12, 10], stage: 'level2', rank: 3 },
+  { tower: 'wind_harp', tile: [14, 9], stage: 'level1', rank: 1 },
 ];
 
 /** Plenty of everything: the combat plays all its waves, then starts again. */

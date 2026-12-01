@@ -4,9 +4,9 @@ import type { Enemy, Tower, World } from '../../world';
 
 /** Chain archetype (GDD §4.4): an instant strike that jumps from enemy to enemy, weakening each time. */
 export function strikeChain(world: World, tower: Tower): boolean {
-  const { def } = tower;
+  const { def, stats } = tower;
   if (def.archetype !== 'chain') return false;
-  const first = firstInRange(world, tower.position, def.range);
+  const first = firstInRange(world, tower.position, stats.range);
   if (!first) return false;
   const links: Enemy[] = [first];
   for (let jump = 0; jump < def.chain.jumps; jump++) {
@@ -24,7 +24,7 @@ export function strikeChain(world: World, tower: Tower): boolean {
     towerId: tower.id,
     points: [tower.position, ...links.map((e) => e.position)],
   });
-  let factor = 1;
+  let factor = stats.damage;
   for (const enemy of links) {
     runActions(world, enemy, scaleDamage(def.onHit, factor));
     factor *= def.chain.falloff;

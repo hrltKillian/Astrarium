@@ -10,6 +10,7 @@ import { createCombatFx, type CombatFx } from './combatFx';
 import { createEntityViews, type EntityViewOptions, type EntityViews } from './entityViews';
 import { createInkTrail } from './inkTrail';
 import { createParticles, type Particles } from './particles';
+import { createSupportLinks } from './supportLinks';
 import { buildSanctuaryGround } from './sanctuaryGround';
 
 /**
@@ -131,9 +132,11 @@ export function createCombatScene(world: World, options: EntityViewOptions = {})
   const entityLayer = new Container({ sortableChildren: true });
   const fxLayer = new Container();
   const particles = createParticles();
+  const links = createSupportLinks();
   view.addChild(
     buildSanctuaryGround(world.path.map(toScreen)),
     trailLayer,
+    links.view,
     preview,
     entityLayer,
     particles.view,
@@ -151,6 +154,7 @@ export function createCombatScene(world: World, options: EntityViewOptions = {})
       }
     },
     render(current, frame) {
+      links.update(current);
       entities.sync(current, frame);
       trail.update(frame.deltaMs, entities.feet());
       fx.update(frame.deltaMs);

@@ -72,6 +72,12 @@ export function updateAvatar(world: World): void {
     y: (avatar.position.y - avatar.previous.y) * TICK_RATE,
   };
   attackWhenReady(avatar, avatar.def.cooldown, () =>
-    fireAt(world, { id: avatar.id, position: avatar.position, weapon: avatar.def }),
+    fireAt(world, {
+      id: avatar.id,
+      position: avatar.position,
+      range: avatar.def.range,
+      onHit: avatar.def.onHit,
+      projectile: avatar.def.projectile,
+    }),
   );
 }

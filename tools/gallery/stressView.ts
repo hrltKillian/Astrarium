@@ -2,7 +2,7 @@ import { Pane } from 'tweakpane';
 import { createCombatSession, type CombatSession } from '@/app/combatSession';
 import { ACT1_COMBAT } from '@/content/combat';
 import { prowler } from '@/content/enemies';
-import { penitentLantern } from '@/content/towers';
+import penitentLantern from '@/content/towers/penitentLantern';
 import { addPerfMonitor } from '@/dev/perfMonitor';
 import type { Container } from 'pixi.js';
 import { defineEnemy, defineTower, type CombatSetup } from '@/sim/definitions';
