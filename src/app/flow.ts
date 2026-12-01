@@ -14,6 +14,7 @@ import type { Game } from './game';
 import { saveNight, saveProfile } from './nightSave';
 import { letGo } from './playerHand';
 import { afterNight, isUnlocked } from '@/meta/profile';
+import { stardustOf } from '@/run/stardust';
 import type { Volumes } from '@/audio/audioService';
 import {
   publishCanContinue,
@@ -23,7 +24,9 @@ import {
   publishRitual,
   publishRun,
   publishScreen,
+  publishProfile,
   publishSpoils,
+  publishStardust,
   publishVisit,
 } from './uiBridge';
 
@@ -34,6 +37,8 @@ import {
  */
 export type Flow =
   | { screen: 'title' }
+  /** The Astrarium, between Nights (GDD §10). */
+  | { screen: 'hub' }
   /** The options, from the title (GDD §13). */
   | { screen: 'options' }
   /** Choosing the Astromancer of a new Night (GDD §7, §14.8). */
@@ -56,7 +61,7 @@ function clearScreen(game: Game): void {
 function enter(game: Game, flow: Flow): void {
   game.flow = flow;
   publishScreen(flow.screen);
-  if (flow.screen === 'title' || flow.screen === 'options' || flow.screen === 'characters') return;
+  if (!('run' in flow)) return;
   publishRun(flow.run);
   saveNight(game.runSlot, flow.run);
   publishCanContinue(flow.run.outcome === 'playing');
@@ -93,8 +98,18 @@ function showEnd(game: Game, run: RunState): void {
   clearScreen(game);
   game.root.addChild(game.mapView.view);
   enter(game, { screen: 'end', run });
-  game.profile = afterNight(game.profile);
+  const stardust = stardustOf(run);
+  publishStardust(stardust);
+  game.profile = afterNight(game.profile, { won: run.outcome === 'victory', stardust });
   saveProfile(game.profileSlot, game.profile);
+}
+
+/** The Astrarium: its stations over the turning clock (GDD §10). */
+export function showHub(game: Game): void {
+  clearScreen(game);
+  game.root.addChild(game.hubView.view);
+  publishProfile(game.profile);
+  enter(game, { screen: 'hub' });
 }
 
 export function showOptions(game: Game): void {

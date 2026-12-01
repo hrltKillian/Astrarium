@@ -71,6 +71,7 @@ export const TEST_RUN_SETUP: RunSetup = {
     { at: 100, divine: true },
   ],
   omenRange: 2,
+  stardust: { combat: 2, elite: 6, boss: 20, victory: 10 },
   fortune: { max: 100, commonFind: 5, reroll: 30 },
   prices: {
     reliquary: 50,

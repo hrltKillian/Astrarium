@@ -178,6 +178,16 @@ export function publishVolumes(volumes: VolumesView): void {
   publishIfChanged(flowView.volumes, { masterVolume, musicVolume, sfxVolume });
 }
 
+/** What the player keeps from Night to Night, as the hub shows it (GDD §10). */
+export function publishProfile(profile: { stardust: number; nightsWon: number }): void {
+  flowView.stardust.value = profile.stardust;
+}
+
+/** The Stardust the Night just brought (GDD §10). */
+export function publishStardust(stardust: number): void {
+  runView.stardust.value = stardust;
+}
+
 /** Whether a saved Night waits on the title screen. */
 export function publishCanContinue(canContinue: boolean): void {
   flowView.canContinue.value = canContinue;

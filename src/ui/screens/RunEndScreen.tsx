@@ -9,7 +9,8 @@ export function RunEndScreen({ actions }: { actions: UiActions }) {
   return (
     <div class={styles.center}>
       <h1 class={styles.title}>{t(won ? 'end.victory' : 'end.defeat')}</h1>
-      <button type="button" class={`interactive ${hud.button}`} onClick={actions.backToTitle}>
+      <span class={hud.gold}>{t('end.stardust', { stardust: runView.stardust.value })}</span>
+      <button type="button" class={`interactive ${hud.button}`} onClick={actions.enterHub}>
         {t('end.back')}
       </button>
     </div>

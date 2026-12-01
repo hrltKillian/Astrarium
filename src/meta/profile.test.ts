@@ -10,6 +10,11 @@ const later = defineCharacter({ id: 'later', avatar: AVATAR, grimoire, unlock: '
 describe('the profile', () => {
   it('unlocks the second Astromancer once a Night has ended', () => {
     expect([isUnlocked(NEW_PROFILE, first), isUnlocked(NEW_PROFILE, later)]).toEqual([true, false]);
-    expect(isUnlocked(afterNight(NEW_PROFILE), later)).toBe(true);
+    expect(isUnlocked(afterNight(NEW_PROFILE, { won: false, stardust: 0 }), later)).toBe(true);
+  });
+
+  it('keeps the Nights won and the Stardust they brought', () => {
+    const profile = afterNight(NEW_PROFILE, { won: true, stardust: 42 });
+    expect(profile).toEqual({ nightsEnded: 1, nightsWon: 1, stardust: 42 });
   });
 });

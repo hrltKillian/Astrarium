@@ -11,7 +11,8 @@ export type RunSave = Omit<RunState, 'setup'>;
 
 /**
  * Each migration upgrades a save of version `index + 1` (GDD §14.9: tested with fixtures).
- * Version 2 brought Aléa's Fortune, version 3 the vials; a save from before the Astromancers
+ * Version 2 brought Aléa's Fortune, version 3 the vials, version 4 the tally of fights won
+ * (for the Stardust); a save from before the Astromancers
  * names none, and plays on with the first one.
  */
 export const RUN_SLOT: SlotSpec = {
@@ -19,6 +20,7 @@ export const RUN_SLOT: SlotSpec = {
   migrations: [
     (data) => ({ fortune: 0, ...(data as object) }),
     (data) => ({ vials: [], ...(data as object) }),
+    (data) => ({ tally: { combats: 0, elites: 0, bosses: 0 }, ...(data as object) }),
   ],
 };
 

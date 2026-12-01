@@ -29,7 +29,7 @@ export function CharacterScreen({ actions }: { actions: UiActions }) {
           </button>
         ))}
       </div>
-      <button type="button" class={`interactive ${hud.button}`} onClick={actions.backToTitle}>
+      <button type="button" class={`interactive ${hud.button}`} onClick={actions.enterHub}>
         {t('characters.back')}
       </button>
     </div>

@@ -74,3 +74,32 @@
   gap: 1em;
   accent-color: var(--palette-gold);
 }
+
+/* The Astrarium: its stations on both sides of the clock (GDD §10). */
+.hub {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 2em 3em;
+  box-sizing: border-box;
+}
+
+.hubHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.stations {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+}
+
+.station {
+  display: grid;
+  gap: 0.6em;
+  padding: 1.2em;
+  min-width: 14em;
+}

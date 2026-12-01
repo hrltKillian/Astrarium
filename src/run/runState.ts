@@ -30,6 +30,8 @@ export interface RunState {
   fortune: number;
   /** Vials carried from combat to combat (GDD §8). */
   vials: string[];
+  /** Fights won over the Night, for its Stardust (GDD §9, §10). */
+  tally: { combats: number; elites: number; bosses: number };
   grimoire: Grimoire;
   /** Reliquaries opened since the last Epic or better (GDD §6: pity). */
   pity: number;
@@ -78,6 +80,7 @@ export function startRun(setup: RunSetup, seed: number, characterId?: string): R
     corruption: 0,
     fortune: 0,
     vials: [],
+    tally: { combats: 0, elites: 0, bosses: 0 },
     grimoire: character.grimoire,
     pity: 0,
     reliquaries: [],

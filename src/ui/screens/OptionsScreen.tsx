@@ -29,7 +29,7 @@ export function OptionsScreen({ actions }: { actions: UiActions }) {
           </span>
         </label>
       ))}
-      <button type="button" class={`interactive ${hud.button}`} onClick={actions.backToTitle}>
+      <button type="button" class={`interactive ${hud.button}`} onClick={actions.enterHub}>
         {t('options.back')}
       </button>
     </div>
