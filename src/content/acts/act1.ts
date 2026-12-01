@@ -1,0 +1,19 @@
+import { defineAct } from '@/run/definitions';
+
+/** Act 1, the Shepherd (GDD §2.1, §5.1): seven rows, two or three stars wide. */
+export default defineAct({
+  id: 'act1',
+  rows: 7,
+  width: [2, 3],
+  kinds: [
+    { kind: 'combat', weight: 45 },
+    { kind: 'elite', weight: 12, fromRow: 2 },
+    { kind: 'crypt', weight: 12 },
+    { kind: 'merchant', weight: 8 },
+    { kind: 'omen', weight: 15 },
+    { kind: 'altar', weight: 8 },
+  ],
+  restKinds: ['altar', 'merchant'],
+  influences: ['secondary_breach', 'ley_line', 'stone_altar', 'nebula', 'ink_rift', 'star_well'],
+  families: ['prowler', 'colossus', 'ink_crow', 'ink_swarm', 'splitter'],
+});
