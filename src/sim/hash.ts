@@ -9,6 +9,7 @@ export function stateHash(world: World): number {
     coreHp: world.coreHp,
     glimmer: world.glimmer,
     mana: world.mana,
+    rng: world.rng.state,
     avatar: [world.avatar.position.x, world.avatar.position.y],
     outcome: world.outcome,
     wave: world.waves.next,

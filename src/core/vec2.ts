@@ -17,6 +17,14 @@ export function lerp(from: Point, to: Point, t: number): Point {
   return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
 }
 
+/** Unit vector from `from` towards `to` (zero when they coincide). */
+export function unitVector(from: Point, to: Point): Point {
+  const length = distance(from, to);
+  return length === 0
+    ? { x: 0, y: 0 }
+    : { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
+}
+
 /**
  * Euclidean distance. Uses `Math.sqrt`, which is exactly rounded in every engine,
  * unlike `Math.hypot` (determinism, GDD §14.7).

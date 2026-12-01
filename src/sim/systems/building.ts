@@ -36,6 +36,8 @@ export function buildTower(world: World, request: BuildRequest): void {
     position: tileCenter(request.tile),
     cooldown: 0,
     stats: baseStats(def),
+    strike: [],
+    focus: null,
     boostedBy: [],
   };
   world.towers.push(tower);

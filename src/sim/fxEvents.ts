@@ -19,4 +19,8 @@ export type FxEvent =
   /** Two statuses met (radius 0 when it only strikes the enemy itself). */
   | { type: 'reaction'; reaction: string; at: Point; radius: number; schools: readonly SchoolId[] }
   | { type: 'discharge'; from: Point; to: Point; school: SchoolId }
+  | { type: 'crit'; at: Point }
+  | { type: 'explosion'; at: Point; radius: number; school?: SchoolId }
+  /** A breath from a tower towards `direction` (unit vector), `angle` degrees wide. */
+  | { type: 'cone'; towerId: number; direction: Point; range: number; angle: number }
   | { type: 'commandRejected'; reason: string };

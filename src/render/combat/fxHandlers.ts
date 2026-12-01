@@ -1,0 +1,120 @@
+import { dispatch, type Handlers } from '@/core/dispatch';
+import { magicColor, PALETTE, SCHOOL_COLORS } from '@/core/tokens';
+import type { FxEvent } from '@/sim/fxEvents';
+import type { Tower, World } from '@/sim/world';
+import { TILE_SIZE, toScreen } from '../layout';
+import type { CombatFx } from './combatFx';
+import type { EntityViews } from './entityViews';
+import type { Particles } from './particles';
+
+/**
+ * What each simulation event looks like (GDD §11: juice): flashes, rings, bolts and sparks,
+ * one handler per event, read from the world and never written back.
+ */
+export interface FxContext {
+  world: World;
+  fx: CombatFx;
+  particles: Particles;
+  entities: EntityViews;
+}
+
+function towerOf(world: World, id: number): Tower | undefined {
+  return world.towers.find((tower) => tower.id === id);
+}
+
+/** A tower's attack seen from its light: its flash, then the effect drawn from there. */
+function attackFrom(context: FxContext, id: number): Tower | undefined {
+  context.entities.tower(id)?.fire();
+  return towerOf(context.world, id);
+}
+
+const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
+  shot: (event, context) => {
+    attackFrom(context, event.sourceId);
+  },
+  hit: (event, { fx, particles }) => {
+    const at = toScreen(event.at);
+    fx.flash(at, 16, magicColor(event.school));
+    particles.burst({ at, count: 6, color: magicColor(event.school), speed: 90 });
+  },
+  fizzle: (event, { fx }) => {
+    fx.flash(toScreen(event.at), 7, magicColor(event.school));
+  },
+  // Two statuses met: a white flash, sparks of both schools, a ring when it strikes around.
+  reaction: (event, { fx, particles }) => {
+    const at = toScreen(event.at);
+    const radius = Math.max(event.radius * TILE_SIZE, 24);
+    fx.flash(at, radius, PALETTE.starlight);
+    for (const school of event.schools) {
+      particles.burst({ at, count: 18, color: SCHOOL_COLORS[school], speed: radius * 2.5 });
+    }
+    if (event.radius > 0) fx.pulse(at, radius, magicColor(event.schools[0]));
+  },
+  explosion: (event, { fx, particles }) => {
+    const at = toScreen(event.at);
+    const radius = event.radius * TILE_SIZE;
+    const color = magicColor(event.school);
+    fx.flash(at, radius, color);
+    fx.pulse(at, radius, color);
+    particles.burst({ at, count: 16, color, speed: radius * 2 });
+  },
+  crit: (event, { fx, particles }) => {
+    const at = toScreen(event.at);
+    fx.flash(at, 22, PALETTE.gold);
+    particles.burst({ at, count: 8, color: PALETTE.gold, speed: 120 });
+  },
+  cone: (event, context) => {
+    const tower = attackFrom(context, event.towerId);
+    if (!tower) return;
+    const at = context.entities.muzzleOf(tower.id, tower.position);
+    const breath = {
+      at,
+      direction: event.direction,
+      radius: event.range * TILE_SIZE,
+      angle: event.angle,
+    };
+    context.fx.cone(breath, SCHOOL_COLORS[tower.def.school]);
+  },
+  discharge: (event, { fx }) => {
+    fx.chain([toScreen(event.from), toScreen(event.to)], SCHOOL_COLORS[event.school]);
+  },
+  spell: (event, { fx, particles }) => {
+    const at = toScreen(event.at);
+    const radius = event.radius * TILE_SIZE;
+    const color = magicColor(event.school);
+    fx.flash(at, radius * 0.8, color);
+    fx.pulse(at, radius, color);
+    particles.burst({ at, count: 40, color, speed: radius * 2 });
+  },
+  // The Hollow dissolve into star dust (GDD §11).
+  death: (event, { fx, particles }) => {
+    const at = toScreen(event.at);
+    fx.flash(at, 14, PALETTE.inkRim);
+    particles.burst({ at, count: 12, color: PALETTE.starlight, speed: 70 });
+  },
+  leak: (event, { fx }) => {
+    fx.flash(toScreen(event.at), 40, PALETTE.alarm);
+  },
+  towerBuilt: (event, { world, fx }) => {
+    const tower = towerOf(world, event.towerId);
+    if (tower) fx.flash(toScreen(tower.position), 28, PALETTE.starlight);
+  },
+  chain: (event, context) => {
+    const tower = attackFrom(context, event.towerId);
+    if (!tower) return;
+    const [, ...links] = event.points.map(toScreen);
+    const muzzle = context.entities.muzzleOf(tower.id, tower.position);
+    context.fx.chain([muzzle, ...links], SCHOOL_COLORS[tower.def.school]);
+  },
+  pulse: (event, context) => {
+    const tower = attackFrom(context, event.towerId);
+    if (!tower) return;
+    const radius = event.radius * TILE_SIZE;
+    context.fx.pulse(toScreen(tower.position), radius, SCHOOL_COLORS[tower.def.school]);
+  },
+};
+
+/** Plays the events of the tick that just ran. */
+export function playFx(world: World, scene: Omit<FxContext, 'world'>): void {
+  for (const event of world.fx) dispatch(FX_HANDLERS, event, { ...scene, world });
+}

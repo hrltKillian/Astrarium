@@ -24,9 +24,30 @@ function starBolt(color: number): Container {
   return view;
 }
 
+/** A lance of ice: a long thin shard, its point ahead (drawn pointing up, like the flames). */
+function lance(color: number): Container {
+  const view = new Container();
+  const shard = new Graphics()
+    .poly([0, -11, 2.2, 0, 0, 7, -2.2, 0])
+    .fill({ color: PALETTE.starlight })
+    .stroke({ width: 0.8, color });
+  shard.rotation = Math.PI;
+  view.addChild(createGlow(7, color), shard);
+  return view;
+}
+
+/** A lobbed orb of embers or incense: a round glow with a bright heart. */
+function orb(color: number): Container {
+  const view = new Container();
+  view.addChild(createGlow(12, color), new Graphics().circle(0, 0, 3.5).fill({ color }));
+  return view;
+}
+
 const PROJECTILE_VISUALS: Readonly<Record<string, (color: number) => Container>> = {
   'projectile/ember': ember,
   'projectile/starBolt': starBolt,
+  'projectile/lance': lance,
+  'projectile/orb': orb,
 };
 
 export function hasProjectileVisual(visual: string): boolean {

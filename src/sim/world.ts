@@ -1,8 +1,9 @@
 import { dispatch, type Handlers } from '@/core/dispatch';
 import { pathLength } from '@/core/polyline';
+import { forkRng, type Rng } from '@/core/rng';
 import type { Point } from '@/core/vec2';
 import type { Command } from './commands';
-import type { CombatSetup, EnemyDef, TowerDef } from './definitions';
+import type { Action, CombatSetup, EnemyDef, TowerDef } from './definitions';
 import type { FxEvent } from './fxEvents';
 import { pathTileKeys, tileCenter, type Tile } from './grid';
 import type { StatusInstance } from './statuses';
@@ -14,6 +15,7 @@ import { resolveLeaks } from './systems/leaks';
 import { moveEnemies } from './systems/movement';
 import { updateProjectiles, type Projectile } from './systems/projectiles';
 import { castSpell, updateSpells } from './systems/spells';
+import { updateZones, type Zone } from './systems/zones';
 import { updateTowers } from './systems/towers';
 import { callNextWave, createWaveState, updateWaves, type WaveState } from './systems/waves';
 
@@ -47,6 +49,10 @@ export interface Tower {
   cooldown: number;
   /** Stats after modifiers (GDD §14.6), refreshed when the layout changes. */
   stats: TowerStats;
+  /** Its on-hit actions once its stats apply (damage scaled, critical chance attached). */
+  strike: readonly Action[];
+  /** The enemy it keeps attacking (beams ramp up on it), and since which tick. */
+  focus: { targetId: number; since: number } | null;
   /** Supports lending this tower their modifiers. */
   boostedBy: readonly number[];
 }
@@ -65,6 +71,9 @@ export interface World {
   enemies: Enemy[];
   towers: Tower[];
   projectiles: Projectile[];
+  zones: Zone[];
+  /** The combat's own random stream (critical hits…), seeded: replays stay identical. */
+  rng: Rng;
   avatar: Avatar;
   coreHp: number;
   glimmer: number;
@@ -79,7 +88,7 @@ export interface World {
 }
 
 /** The avatar starts at the Star Core (GDD §4.7). */
-export function createWorld(setup: CombatSetup): World {
+export function createWorld(setup: CombatSetup, seed = 1): World {
   const path = setup.sanctuary.path.map(tileCenter);
   const core = path.at(-1) ?? { x: 0, y: 0 };
   return {
@@ -92,6 +101,8 @@ export function createWorld(setup: CombatSetup): World {
     enemies: [],
     towers: [],
     projectiles: [],
+    zones: [],
+    rng: forkRng(seed, 'combat'),
     avatar: createAvatar(1, setup.avatar, core),
     coreHp: setup.rules.coreHp,
     glimmer: setup.rules.startingGlimmer,
@@ -160,8 +171,10 @@ export function stepWorld(world: World): void {
   updateTowers(world);
   updateAvatar(world);
   updateProjectiles(world);
+  updateZones(world);
   tickStatuses(world);
   updateSpells(world);
   world.enemies = world.enemies.filter((enemy) => enemy.alive);
   world.projectiles = world.projectiles.filter((projectile) => projectile.alive);
+  world.zones = world.zones.filter((zone) => zone.ticksLeft > 0);
 }

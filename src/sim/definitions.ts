@@ -67,9 +67,27 @@ export interface CombatRules {
 
 /** Shared effects, reused by towers, spells, reactions and later relics (GDD §4.4: actions). */
 export type Action =
-  | { readonly type: 'damage'; readonly amount: number }
+  /** A damage action may carry its striker's critical chance (rolled when it lands). */
+  | { readonly type: 'damage'; readonly amount: number; readonly crit?: Crit }
   /** Adds stacks (one by default) of a status of the content. */
   | { readonly type: 'applyStatus'; readonly status: string; readonly stacks?: number };
+
+/** Critical hits (GDD §4.5: the Tempest school): a chance to multiply the damage. */
+export interface Crit {
+  readonly chance: number;
+  readonly multiplier: number;
+}
+
+/** A lasting area on the ground (GDD §4.4: createZone), striking the enemies inside at a rhythm. */
+export interface ZoneDef {
+  /** Tiles. */
+  readonly radius: number;
+  /** Seconds. */
+  readonly duration: number;
+  /** Seconds between two strikes. */
+  readonly every: number;
+  readonly actions: readonly Action[];
+}
 
 /** Enemy stats that statuses (and later affixes) change through modifiers (GDD §14.6). */
 export type EnemyStat = 'speed' | 'armor' | 'damageTaken';
@@ -104,9 +122,12 @@ export interface ReactionDef {
   readonly radius?: number;
 }
 
-/** Projectiles (GDD §4.9): straight by default; homing is one motion among others. */
+/**
+ * Projectiles (GDD §4.9): straight by default; homing and lobbed are motions among others.
+ * A lobbed projectile touches nothing in flight and lands on the aimed point.
+ */
 export interface ProjectileDef {
-  readonly motion: 'straight' | 'homing';
+  readonly motion: 'straight' | 'homing' | 'lob';
   readonly aim: 'current' | 'lead';
   /** Tiles per second. */
   readonly speed: number;
@@ -114,7 +135,25 @@ export interface ProjectileDef {
   readonly persistence: number;
   /** Hit radius in tiles. */
   readonly radius: number;
+  /** Enemies it goes through after the first. */
+  readonly pierce?: number;
+  /** Strikes every enemy within this many tiles of where it hits or lands. */
+  readonly explosion?: number;
+  /** Leaves a lasting zone where it hits or lands. */
+  readonly zone?: ZoneDef;
   readonly visual: string;
+}
+
+/** Cone archetype (GDD §4.4): a breath towards the target, `angle` degrees wide. */
+export interface ConeDef {
+  readonly angle: number;
+}
+
+/** Beam archetype (GDD §4.4): its damage grows while it stays on the same enemy. */
+export interface BeamDef {
+  /** Extra damage multiplier gained per second on the same enemy. */
+  readonly rampPerSecond: number;
+  readonly maxRamp: number;
 }
 
 export interface ChainDef {
@@ -131,10 +170,11 @@ export interface Attack {
   /** Seconds between two attacks. */
   readonly cooldown: number;
   readonly onHit: readonly Action[];
+  readonly crit?: Crit;
 }
 
 /** Tower stats that modifiers can change (GDD §14.6); `damage` multiplies the damage dealt. */
-export type TowerStat = 'range' | 'damage' | 'attackSpeed';
+export type TowerStat = 'range' | 'damage' | 'attackSpeed' | 'critChance' | 'critMultiplier';
 
 interface TowerBase {
   readonly id: string;
@@ -148,9 +188,13 @@ interface TowerBase {
 
 /** A tower is data on one archetype (GDD §4.4): the archetype decides how it attacks. */
 export type TowerDef =
-  | (TowerBase & Attack & { readonly archetype: 'shooter'; readonly projectile: ProjectileDef })
+  /** Artillery fires like a shooter; its lobbed projectile makes the difference. */
+  | (TowerBase &
+      Attack & { readonly archetype: 'shooter' | 'artillery'; readonly projectile: ProjectileDef })
   | (TowerBase & Attack & { readonly archetype: 'chain'; readonly chain: ChainDef })
   | (TowerBase & Attack & { readonly archetype: 'pulse' })
+  | (TowerBase & Attack & { readonly archetype: 'cone'; readonly cone: ConeDef })
+  | (TowerBase & Attack & { readonly archetype: 'beam'; readonly beam: BeamDef })
   /** Supports never attack: they lend their modifiers to the towers within their range. */
   | (TowerBase & { readonly archetype: 'support'; readonly buffs: readonly Modifier<TowerStat>[] });
 

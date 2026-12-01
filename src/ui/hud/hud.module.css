@@ -61,8 +61,8 @@
   height: var(--hud-bottom-height);
   display: flex;
   align-items: center;
-  gap: 1em;
-  padding: 0 3em;
+  gap: 0.6em;
+  padding: 0 1.5em;
   box-sizing: border-box;
 }
 
@@ -71,6 +71,14 @@
   flex-direction: column;
   gap: 0.2em;
   min-width: 12em;
+}
+
+/* Every tower of the Grimoire shares the bar: the choices shrink to fit. */
+.buildBar .option {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.35em 0.4em;
+  font-size: 0.8em;
 }
 
 .option[data-unavailable='true'] {

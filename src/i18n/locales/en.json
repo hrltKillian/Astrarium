@@ -27,5 +27,10 @@
   "spell.star_rain.name": "Star Rain",
   "spell.frost_nova.name": "Frost Nova",
   "tower.wind_harp.name": "Wind Harp",
-  "tower.frost_vigil.name": "Frost Vigil"
+  "tower.frost_vigil.name": "Frost Vigil",
+  "tower.crowned_salamander.name": "Crowned Salamander",
+  "tower.drowned_sun_eye.name": "Eye of the Drowned Sun",
+  "tower.censer.name": "Censer",
+  "tower.thunderbird.name": "Thunderbird",
+  "tower.ice_lancer.name": "Ice Lancer"
 }
