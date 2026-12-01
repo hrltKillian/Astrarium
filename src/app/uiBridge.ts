@@ -80,6 +80,7 @@ export function publishCombat(world: World): void {
   publishIfChanged(combatView.resonances, resonances);
   publishRite(world);
   publishProphecy(world);
+  publishIfChanged(combatView.vials, [...world.vials]);
   const ability = world.avatar.def.ability;
   const cooldown = Math.ceil(world.abilityCooldown / TICK_RATE);
   publishIfChanged(combatView.ability, ability ? { id: ability.id, cooldown } : null);

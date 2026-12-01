@@ -1,5 +1,5 @@
 import { forkRng } from '@/core/rng';
-import type { CombatSetup, EnemyDef, RelicDef } from '@/sim/definitions';
+import type { CombatSetup, EnemyDef, RelicDef, VialDef } from '@/sim/definitions';
 import type { RiteDef, TerrainEffect } from '@/sim/sanctuaryDefinitions';
 import type { Star } from './constellation';
 import { characterOf, type RunState } from './runState';
@@ -23,6 +23,8 @@ export interface CombatContent {
   readonly influences: Readonly<Record<string, TerrainEffect>>;
   /** The Rite of each House, and of Harmony, at power 1 (GDD §5.2). */
   readonly rites: Readonly<Record<string, RiteDef>>;
+  /** Every vial, by id (GDD §8). */
+  readonly vials: Readonly<Record<string, VialDef>>;
 }
 
 /** The Corruption thickens the Hollow (GDD §5.2). */
@@ -68,6 +70,7 @@ export function combatFor(content: CombatContent, run: RunState, star: Star): Co
     terrain: terrainOf(run, influences),
     placed: run.sanctuary.towers,
     rite: riteFor(content, run, star),
+    vials: { pool: Object.values(content.vials), carried: run.vials, slots: run.setup.vials.slots },
     rules: { ...base.rules, startingGlimmer: run.sanctuary.glimmer },
   };
 }

@@ -34,6 +34,7 @@ import { moveEnemies } from './systems/movement';
 import { updateProjectiles, type Projectile } from './systems/projectiles';
 import { updateAbility, useAbility } from './systems/ability';
 import { invokeRite } from './systems/rite';
+import { useVial } from './systems/vials';
 import { castSpell, updateSpells } from './systems/spells';
 import { updateZones, type Zone } from './systems/zones';
 import { updateTowers } from './systems/towers';
@@ -156,6 +157,8 @@ export interface World extends Ground {
   found: string[];
   /** Spells' blessings on the towers, while they last (GDD §4.6). */
   blessings: Blessing[];
+  /** Vials carried, by slot (GDD §8). */
+  vials: string[];
   waves: WaveState;
   commands: Command[];
   /** Events of the last tick, for rendering and audio. */
@@ -197,6 +200,7 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     turn: 0,
     found: [],
     blessings: [],
+    vials: [...(setup.vials?.carried ?? [])],
     waves: createWaveState(setup.rules),
     commands: [],
     fx: [],
@@ -239,6 +243,9 @@ const COMMAND_HANDLERS: Handlers<Command, World> = {
   },
   useAbility: (command, world) => {
     useAbility(world, command.at);
+  },
+  useVial: (command, world) => {
+    useVial(world, command.slot);
   },
 };
 

@@ -88,7 +88,9 @@ export type RunEffect =
   | { readonly type: 'relic'; readonly id: string }
   | { readonly type: 'spell'; readonly id: string }
   /** Lifts this curse, or the oldest one when no id is given. */
-  | { readonly type: 'cleanse'; readonly id?: string };
+  | { readonly type: 'cleanse'; readonly id?: string }
+  /** A vial for a free slot (GDD §8). */
+  | { readonly type: 'vial'; readonly id: string };
 
 /** One choice of a star that is not fought; a cost is paid in Starshards. */
 export interface Choice {
@@ -128,6 +130,7 @@ export interface Prices {
   readonly reliquary: number;
   readonly item: Readonly<Record<Rarity, number>>;
   readonly cleanse: number;
+  readonly vial: number;
 }
 
 /** What reliquaries may hold, and how rare each item is (GDD §6). */
@@ -160,6 +163,8 @@ export interface RunSetup {
   /** Rows ahead whose omens can be read; farther ones are fogged (GDD §5.2). */
   readonly omenRange: number;
   readonly prices: Prices;
+  /** Vials (GDD §8): the ones that exist, and how many the Night may carry. */
+  readonly vials: { readonly ids: readonly string[]; readonly slots: number };
   /** Aléa's Fortune (GDD §7.2): its ceiling, what a common find brings, a reliquary's redraw. */
   readonly fortune: { readonly max: number; readonly commonFind: number; readonly reroll: number };
   readonly reliquaries: ReliquaryRules;

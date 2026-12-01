@@ -8,6 +8,7 @@ import { SelectionPanel } from './hud/SelectionPanel';
 import { SpellPanel } from './hud/SpellPanel';
 import { Toast } from './hud/Toast';
 import { TopBar } from './hud/TopBar';
+import { VialPanel } from './hud/VialPanel';
 import { CharacterScreen } from './screens/CharacterScreen';
 import { MapScreen } from './screens/MapScreen';
 import { OptionsScreen } from './screens/OptionsScreen';
@@ -25,6 +26,7 @@ function CombatHud({ actions }: { actions: UiActions }) {
         <SpellPanel actions={actions} />
         <AbilityButton actions={actions} />
         <ProphecyPanel />
+        <VialPanel actions={actions} />
         <SelectionPanel actions={actions} />
       </aside>
       <Toast />

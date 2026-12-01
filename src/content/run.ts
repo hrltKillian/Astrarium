@@ -7,6 +7,7 @@ import { INFLUENCES } from './influences';
 import { LOOT } from './loot';
 import { CHARACTERS, CURSES, RELICS } from './registry';
 import { RITES } from './rites';
+import { VIALS_BY_ID } from './vials';
 
 /**
  * The demo's Night (GDD §15, P3): act 1 only, with a provisional starting Grimoire until the
@@ -52,7 +53,9 @@ export const RUN_SETUP: RunSetup = {
     reliquary: 75,
     item: { common: 40, rare: 60, epic: 90, legendary: 140, divine: 200 },
     cleanse: 50,
+    vial: 30,
   },
+  vials: { ids: Object.keys(VIALS_BY_ID), slots: 3 },
   reliquaries: { pity: 8, duplicateStarshards: 25 },
   rewards: {
     combat: [15, 25],
@@ -70,4 +73,5 @@ export const RUN_COMBAT: CombatContent = {
   relics: { ...RELICS, ...CURSES },
   influences: INFLUENCES,
   rites: RITES,
+  vials: VIALS_BY_ID,
 };

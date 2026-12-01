@@ -58,3 +58,27 @@ describe('visits', () => {
     expect(run.grimoire.relics).toEqual([relic.slice('relics:'.length)]);
   });
 });
+
+describe('the Peddler’s vials', () => {
+  it('are sold while a slot is free, and carried by the Night', () => {
+    const run = startRun(TEST_RUN_SETUP, 6);
+    const shop = {
+      id: 'v',
+      row: 1,
+      x: 0,
+      kind: 'merchant' as const,
+      house: null,
+      influence: null,
+      families: [],
+      next: [],
+    };
+    run.starshards = 100;
+    expect(take(run, shop, 'vials:tonic')).toBe(true);
+    expect(run.vials).toEqual(['tonic']);
+    run.vials = ['tonic', 'tonic'];
+    run.taken = [];
+    expect(choicesAt(run, { ...shop, id: 'w' }).some((choice) => choice.id === 'vials:tonic')).toBe(
+      false,
+    );
+  });
+});

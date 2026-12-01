@@ -40,6 +40,15 @@ function itemOnSale(run: RunState, rng: Rng, kind: keyof typeof ITEM_EFFECT): Ch
   return [{ id: `${kind}:${id}`, cost: run.setup.prices.item[rarity], effects: [effect] }];
 }
 
+/** A vial, while a slot is free (one bought here stays in the stock). */
+function vialOnSale(run: RunState, rng: Rng): Choice[] {
+  const { ids, slots } = run.setup.vials;
+  const id = ids.length > 0 ? pickFrom(rng, ids) : undefined;
+  const bought = run.taken.includes(`vials:${id ?? ''}`);
+  if (!id || (run.vials.length >= slots && !bought)) return [];
+  return [{ id: `vials:${id}`, cost: run.setup.prices.vial, effects: [{ type: 'vial', id }] }];
+}
+
 function stockOf(run: RunState, star: Star): Choice[] {
   const rng = forkRng(run.seed, `shop:${star.id}`);
   const { prices } = run.setup;
@@ -47,6 +56,7 @@ function stockOf(run: RunState, star: Star): Choice[] {
     { id: 'reliquary', cost: prices.reliquary, effects: [{ type: 'reliquary', rarity: 'rare' }] },
     ...itemOnSale(run, rng, 'relics'),
     ...itemOnSale(run, rng, 'spells'),
+    ...vialOnSale(run, rng),
     ...run.grimoire.curses.map((id) => ({
       id: `cleanse:${id}`,
       cost: prices.cleanse,

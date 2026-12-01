@@ -13,6 +13,8 @@ export interface Burst {
   readonly mana?: number;
   /** Every spell ready again. */
   readonly refresh?: boolean;
+  /** Star Core points mended, never above its maximum. */
+  readonly heal?: number;
 }
 
 export function releaseBurst(world: World, burst: Burst, targets: readonly Enemy[]): void {
@@ -22,4 +24,5 @@ export function releaseBurst(world: World, burst: Burst, targets: readonly Enemy
   world.glimmer += burst.glimmer ?? 0;
   gainMana(world, burst.mana ?? 0);
   if (burst.refresh) world.spellCooldowns.clear();
+  if (burst.heal) world.coreHp = Math.min(world.setup.rules.coreHp, world.coreHp + burst.heal);
 }

@@ -1,5 +1,5 @@
 import type { SchoolId } from '@/core/tokens';
-import type { AvatarDef, SpellDef } from './castDefinitions';
+import type { AvatarDef, SpellDef, VialRules } from './castDefinitions';
 import type { LinkRules } from './links';
 import type { AuguryRules } from './prophecies';
 import type { PlacedTower, RiteDef, SanctuaryDef, Terrain } from './sanctuaryDefinitions';
@@ -66,7 +66,7 @@ export type TraitDef =
       readonly every: number;
       readonly duration: number;
     }
-  /** Slain, it leaves a reliquary of this rarity to the Night (Carrier). */
+  /** Slain, it leaves a vial while a slot is free, or else a reliquary of this rarity (Carrier). */
   | { readonly type: 'carrier'; readonly rarity: string };
 
 /** An affix (GDD §4.8): traits added to a normal enemy, which makes it an elite. */
@@ -408,6 +408,8 @@ export interface CombatSetup {
   readonly links?: LinkRules;
   /** Aléa's prophecies and Fortune, when Aléa plays (GDD §7.2). */
   readonly augury?: AuguryRules;
+  /** The vials carried into the combat, and those Carriers may leave (GDD §8). */
+  readonly vials?: VialRules;
   readonly rules: CombatRules;
 }
 
@@ -444,5 +446,5 @@ export function defineReaction(def: ReactionDef): ReactionDef {
   return def;
 }
 
-export type { AvatarDef, SpellDef } from './castDefinitions';
-export { defineAvatar, defineSpell } from './castDefinitions';
+export type { AvatarDef, SpellDef, VialDef, VialRules } from './castDefinitions';
+export { defineAvatar, defineSpell, defineVial } from './castDefinitions';

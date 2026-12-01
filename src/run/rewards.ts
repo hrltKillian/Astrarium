@@ -48,6 +48,8 @@ export interface CombatResult {
   readonly fortune: number;
   /** Rarities of the reliquaries slain Carriers left (GDD §4.8). */
   readonly found: readonly string[];
+  /** The vials still carried at the end (GDD §8). */
+  readonly vials: readonly string[];
   readonly coreHp: number;
   readonly towers: PlacedTower[];
   readonly glimmer: number;
@@ -61,6 +63,7 @@ export function settleCombat(run: RunState, star: Star, result: CombatResult): S
   run.coreHp = result.coreHp;
   keepSanctuary(run, { towers: result.towers, glimmer: result.glimmer });
   gainFortune(run, result.fortune);
+  run.vials = [...result.vials];
   if (!result.won) {
     run.outcome = 'defeat';
     return null;

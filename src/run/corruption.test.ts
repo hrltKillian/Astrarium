@@ -9,7 +9,7 @@ import { TEST_RUN_SETUP } from './testSetup';
 import { QUIET_SETUP } from '@/sim/testSetup';
 
 const fresh = () => startRun(TEST_RUN_SETUP, 5);
-const CONTENT = { base: QUIET_SETUP, relics: {}, influences: {}, rites: {} };
+const CONTENT = { base: QUIET_SETUP, relics: {}, influences: {}, rites: {}, vials: {} };
 
 function blackStarOf(run: ReturnType<typeof fresh>): Star {
   const star = run.map.stars.find((candidate) => candidate.kind === 'blackStar');

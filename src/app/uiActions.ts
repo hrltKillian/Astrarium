@@ -22,7 +22,10 @@ const SEAL_STEP = 2 ** (2 / 12);
 
 /** What the UI may ask of the game (GDD §14.8): the steps of the Night, then the combat. */
 type NightActions = Omit<UiActions, keyof CombatActions>;
-type CombatActions = Pick<UiActions, 'callWave' | 'invokeRite' | 'aim' | 'upgrade' | 'sell'>;
+type CombatActions = Pick<
+  UiActions,
+  'callWave' | 'invokeRite' | 'useVial' | 'aim' | 'upgrade' | 'sell'
+>;
 
 function nightActions(game: Game): NightActions {
   return {
@@ -78,6 +81,9 @@ function combatActions(game: Game): CombatActions {
     },
     invokeRite: () => {
       game.combat?.command({ type: 'invokeRite' }, game.loop.paused);
+    },
+    useVial: (slot) => {
+      game.combat?.command({ type: 'useVial', slot }, game.loop.paused);
     },
     aim: (aim) => {
       setAim(game, aim);

@@ -76,7 +76,9 @@ export const TEST_RUN_SETUP: RunSetup = {
     reliquary: 50,
     item: { common: 10, rare: 20, epic: 30, legendary: 40, divine: 50 },
     cleanse: 25,
+    vial: 15,
   },
+  vials: { ids: ['tonic'], slots: 2 },
   reliquaries: { pity: 8, duplicateStarshards: 25 },
   rewards: {
     combat: [10, 20],

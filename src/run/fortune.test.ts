@@ -47,9 +47,10 @@ describe('Fortune', () => {
     expect([run.fortune, run.reliquaries[0]?.rarity]).toEqual([10, 'legendary']);
   });
 
-  it('is brought to old saves by their migration', () => {
-    const [toV2] = RUN_SLOT.migrations;
+  it('is brought to old saves by their migration, and so are the vials', () => {
+    const [toV2, toV3] = RUN_SLOT.migrations;
     expect(toV2?.({ seed: 1 })).toEqual({ seed: 1, fortune: 0 });
     expect(toV2?.({ fortune: 12 })).toEqual({ fortune: 12 });
+    expect(toV3?.({ seed: 1 })).toEqual({ seed: 1, vials: [] });
   });
 });

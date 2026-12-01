@@ -459,5 +459,18 @@
   "prophecy.thunderclap.description": "Slay {count} Hollow while {status:stunned} before the next wave.",
   "prophecy.great_chorus.name": "Great Chorus",
   "prophecy.great_chorus.description": "Set off {count} reactions before the next wave.",
-  "effect.wound": "Lose {amount} Star Core"
+  "effect.wound": "Lose {amount} Star Core",
+  "vial.vial_of_embers.name": "Vial of Embers",
+  "vial.vial_of_embers.description": "Sets every Hollow {status:burn}.",
+  "vial.vial_of_frost.name": "Vial of Frost",
+  "vial.vial_of_frost.description": "Leaves every Hollow {status:frozen}.",
+  "vial.vial_of_light.name": "Vial of Light",
+  "vial.vial_of_light.description": "Brings 60 Glimmer at once.",
+  "vial.vial_of_stars.name": "Vial of Stars",
+  "vial.vial_of_stars.description": "Restores 50 mana and readies every spell.",
+  "vial.vial_of_mending.name": "Vial of Mending",
+  "vial.vial_of_mending.description": "Mends 3 points of the Star Core.",
+  "effect.vial": "Vial: {name}",
+  "combat.reject.noVial": "No vial in that slot",
+  "hud.vials": "Vials"
 }
