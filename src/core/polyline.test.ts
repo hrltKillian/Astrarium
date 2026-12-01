@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pathLength, pointAlong } from './polyline';
-import { distance } from './vec2';
+import { distance, segmentContact } from './vec2';
 
 const L_PATH = [
   { x: 0, y: 0 },
@@ -26,5 +26,17 @@ describe('polyline', () => {
 describe('distance', () => {
   it('measures straight-line distance', () => {
     expect(distance({ x: 0, y: 0 }, { x: 3, y: 4 })).toBe(5);
+  });
+});
+
+describe('segmentContact', () => {
+  const segment = { start: { x: 0, y: 0 }, end: { x: 10, y: 0 } };
+
+  it('finds a target crossed by the segment', () => {
+    expect(segmentContact(segment, { x: 5, y: 0.5 }, 1)).toBeCloseTo(0.5, 9);
+  });
+
+  it('ignores a target too far from the segment', () => {
+    expect(segmentContact(segment, { x: 5, y: 3 }, 1)).toBeUndefined();
   });
 });

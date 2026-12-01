@@ -697,8 +697,10 @@ src/
   main.ts       # point d'entrée : jetons CSS, jeu, interface, outils de dev
   app/          # game (câblage), settings, loopControls, uiBridge (état → signals) ; plus tard : GameFlow (machine à états)
   core/         # PUR : rng, fixedLoop, tokens, vec2, polyline, intercept (visée anticipée) ; plus tard : TypedEmitter, Pool, ids
-  sim/          # PUR et DÉTERMINISTE : world, grid, definitions (types du contenu), commands, fxEvents, hash ;
-                # systems/ : waves, movement (archétypes marcheur, volant), leaks ; à venir en P1-P2 :
+  sim/          # PUR et DÉTERMINISTE : world, grid, definitions (types du contenu), commands, fxEvents, hash,
+                # spawn, queries (ciblage), damage, actions (damage, applyStatus), statuses (brûlure, ralenti) ;
+                # systems/ : waves, movement (archétypes marcheur, volant), leaks, building, towers, projectiles ;
+                # archetypes/towers/ : shooter, chain, pulse ; à venir en P1-P2 :
     systems/    # spawn, movement, targeting, towerAttack, projectiles, status, avatar, spells, waves, economy, leak
     archetypes/
       towers/   # shooter, chain, beam, cone, pulse, artillery, support (un fichier par archétype, réutilisé par toutes les tours)
@@ -709,7 +711,7 @@ src/
     spatial/    # UniformGrid (le chemin, lui, utilise core/polyline)
   run/          # (P3) RunState, constellationGen, nodes, sanctuary, terrainMods, sigils, corruption, reliquaries+pity, merchant, prophecy, grimoire
   meta/         # (P8) profile, talents, unlocks, storyFlags, codex, circles, daily
-  content/      # PUR, données seules : enemies, sanctuaries, waves, combat (P1) ; plus tard : towers/ spells/ relics/ statuses/ characters/ events/ dialogues/
+  content/      # PUR, données seules : enemies, towers, sanctuaries, waves, combat (P1) ; plus tard : towers/ spells/ relics/ statuses/ characters/ events/ dialogues/
   render/       # createRenderer, layout (1920×1080, cases de 64 px, HUD, placement au sol), atlasBackground, constellationPath,
                 # towerView (corps + lumières), towerHalo (halo de rang animé), creatureView (Creux animés),
                 # effects (halo, flammes), flicker,
