@@ -38,6 +38,7 @@ const HEARING: Hearing = {
   spell: () => 'spell',
   reaction: () => 'reaction',
   sabotage: () => 'sabotage',
+  dispel: () => 'sabotage',
   bossPhase: () => 'bossPhase',
   relic: () => 'relic',
   rite: () => 'rite',

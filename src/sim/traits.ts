@@ -1,6 +1,7 @@
 import { secondsToTicks, TICK_RATE } from '@/core/fixedLoop';
 import { distance } from '@/core/vec2';
 import type { EnemyStat, TraitDef } from './definitions';
+import { layoutChanged } from './layout';
 import { spawnGroup } from './spawn';
 import type { Modifier } from './stats';
 import { addHook } from './triggers';
@@ -100,6 +101,24 @@ const BEHAVIOURS: { readonly [K in TraitDef['type']]: Behaviour<K> } = {
       if (!target) return;
       silence([target], trait.disable);
       world.fx.push({ type: 'sabotage', at: target.position, radius: 0.5 });
+    },
+  },
+  dispel: {
+    tick: ({ world, enemy, clock }, trait) => {
+      if (!every(clock, trait.every)) return;
+      const towers = towersAround(world, enemy, trait.radius);
+      if (towers.length === 0) return;
+      for (const tower of towers) {
+        tower.dispelled = Math.max(tower.dispelled, secondsToTicks(trait.duration));
+      }
+      layoutChanged(world);
+      world.fx.push({ type: 'dispel', at: enemy.position, radius: trait.radius });
+    },
+  },
+  carrier: {
+    onDeath: (world, enemy, trait) => {
+      world.found.push(trait.rarity);
+      world.fx.push({ type: 'relic', relic: 'carrier', at: enemy.position });
     },
   },
 };

@@ -62,6 +62,7 @@ function addTower(world: World, def: TowerDef, placed: PlacedTower): Tower {
     spent: placed.spent,
     builtWave: world.waves.next,
     disabled: 0,
+    dispelled: 0,
     tile: placed.tile,
     position: tileCenter(placed.tile),
     cooldown: 0,

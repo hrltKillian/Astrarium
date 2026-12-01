@@ -233,6 +233,7 @@ export function leaveCombat(game: Game): void {
   const result = {
     won: world.outcome === 'victory',
     fortune: world.fortune,
+    found: world.found,
     coreHp: world.coreHp,
     towers: placedTowers(world),
     glimmer: world.glimmer,

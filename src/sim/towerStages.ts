@@ -15,6 +15,8 @@ import type { Tower, World } from './world';
 export type TowerGrowth = Pick<Tower, 'base' | 'level' | 'branch'> & {
   readonly tile?: Tile;
   readonly id?: number;
+  /** Stripped by a Snuffer of what others lend it (supports, aura, lines). */
+  readonly dispelled?: number;
 };
 
 /** The stages a tower has gone through, in order: shared levels, its own levels, its branch. */

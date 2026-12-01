@@ -61,10 +61,13 @@ function links(index: number, width: number, nextWidth: number): number[] {
   return Array.from({ length: last - first + 1 }, (_, offset) => first + offset);
 }
 
-function families(rng: Rng, act: ActDef, kind: NodeKind): string[] {
-  if (kind === 'crypt' || kind === 'merchant' || kind === 'omen' || kind === 'altar') return [];
-  const first = pick(rng, act.families);
-  const second = pick(rng, act.families);
+function families(rng: Rng, act: ActDef, star: { kind: NodeKind; row: number }): string[] {
+  if (['crypt', 'merchant', 'omen', 'altar'].includes(star.kind)) return [];
+  const later = act.laterFamilies;
+  const pool =
+    later && star.row >= later.fromRow ? [...act.families, ...later.families] : act.families;
+  const first = pick(rng, pool);
+  const second = pick(rng, pool);
   return first === second ? [first] : [first, second];
 }
 
@@ -82,7 +85,7 @@ export function generateConstellation(act: ActDef, rng: Rng): Constellation {
         kind,
         house: kind === 'boss' ? null : pick(rng, HOUSES),
         influence: kind === 'boss' ? null : pick(rng, act.influences),
-        families: families(rng, act, kind),
+        families: families(rng, act, { kind, row }),
         next: nextWidth === 0 ? [] : links(index, width, nextWidth).map((to) => id(row + 1, to)),
       };
     }),
@@ -112,7 +115,7 @@ function withBlackStars(rng: Rng, act: ActDef, stars: Star[]): Star[] {
       kind: 'blackStar',
       house: pick(rng, HOUSES),
       influence: pick(rng, act.influences),
-      families: families(rng, act, 'blackStar'),
+      families: families(rng, act, { kind: 'blackStar', row }),
       next: [to.id],
     };
     result = [

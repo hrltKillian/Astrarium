@@ -89,8 +89,7 @@ function ownModifiers(world: World, tower: TowerGrowth): Modifier<TowerStat>[] {
     ...resonanceModifiers(world, tower),
     ...ownedTowerModifiers(world, tower),
     ...(tower.tile ? terrainTowerModifiers(world, tower.tile) : []),
-    ...auraModifiers(world, tower),
-    ...linkModifiers(world, tower.id),
+    ...(tower.dispelled ? [] : [...auraModifiers(world, tower), ...linkModifiers(world, tower.id)]),
   ];
 }
 
@@ -141,7 +140,7 @@ export function refreshTowerStats(world: World): void {
     refresh(support, ownModifiers(world, support), []);
   }
   for (const tower of world.towers.filter((candidate) => !isSupport(candidate))) {
-    const supports = supportsOf(world, tower);
+    const supports = tower.dispelled > 0 ? [] : supportsOf(world, tower);
     const lent = supports.flatMap((support) =>
       support.def.archetype === 'support' ? support.def.buffs : [],
     );

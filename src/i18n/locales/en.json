@@ -350,5 +350,19 @@
   "tower.tempest_bow.branchB.description": "Its arrows pierce a line of Hollow.",
   "status.stunned.name": "Stunned",
   "status.stunned.description": "Stands still for a moment.",
-  "fact.buff.echo": "+{value}% chance nearby to fire a shot twice"
+  "fact.buff.echo": "+{value}% chance nearby to fire a shot twice",
+  "enemy.veiled.name": "Veiled",
+  "enemy.veiled.description": "Hidden from the towers unless one, or the avatar, stands close.",
+  "enemy.carrier.name": "Carrier",
+  "enemy.carrier.description": "Flees fast with a reliquary on its back; slain, it leaves the reliquary to the Night.",
+  "enemy.cantor.name": "Cantor",
+  "enemy.cantor.description": "Its chant heals and shields the Hollow around it.",
+  "enemy.breaker.name": "Breaker",
+  "enemy.breaker.description": "Every few seconds, silences the nearest tower.",
+  "enemy.spectre.name": "Spectre",
+  "enemy.spectre.description": "Now and then fades out of reach of every blow.",
+  "enemy.snuffer.name": "Snuffer",
+  "enemy.snuffer.description": "Its breath strips the towers around it of what others lend them, and cuts the constellation lines.",
+  "enemy.ink_mother.name": "Ink Mother",
+  "enemy.ink_mother.description": "A swollen elite that keeps bringing forth swarms."
 }

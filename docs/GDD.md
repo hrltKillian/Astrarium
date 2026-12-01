@@ -352,6 +352,8 @@ Un **élite** est un ennemi normal auquel on ajoute des affixes : il n'existe pa
 - **Affixes** en données (`content/affixes.ts`) ; une vague donne des affixes à un groupe pour en faire des élites. À l'écran, un élite est teinté selon ses affixes, un Voilé est presque invisible, un Spectre vacille quand il est immunisé, et une tour réduite au silence s'assombrit.
 - **Contenu** : l'Essaim d'encre et le Scindeur s'ajoutent aux vagues de l'acte 1, avec des élites des vagues 6 à 10. Comme les tours, chaque ennemi a son fichier (`content/enemies/<id>.ts`), et chaque recette visuelle s'inscrit par son export par défaut.
 
+> **Fait en P7.2** : les douze Creux et le Berger existent, en données et recettes d'encre. Deux traits de plus : `dispel` (l'Éteigneur prive un moment les tours proches de ce que les autres leur prêtent — soutiens, aura, lignes de Merid — et coupe les lignes) et `carrier` (le Porteur tué laisse un reliquaire commun à la Nuit ; le mini-reliquaire ouvert sur place viendra avec les fioles). Les familles avancées (Voilé, Chantre, Briseur, Spectre, Éteigneur) n'arrivent qu'à partir de la troisième rangée (`laterFamilies`) ; la Mère-encre reste réservée aux élites.
+
 **Les douze ennemis de la démo :**
 
 1. **Rôdeur** : ennemi de base.
