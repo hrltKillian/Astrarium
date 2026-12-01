@@ -581,7 +581,7 @@ Ces trois principes **priment sur tout le reste**, performance comprise, sauf me
 - TypeScript strict (avec `noUncheckedIndexedAccess`), Vite, **PixiJS v8**, **pixi-filters** (bloom et rayons de lumière, sur la couche lumineuse uniquement).
 - **Preact** et **@preact/signals** pour l'interface DOM, en CSS modules avec des jetons de design (pas de Tailwind).
 - **Tone.js** pour la musique générative ; `OfflineAudioContext` pour pré-synthétiser les bruitages.
-- **idb-keyval** (IndexedDB) pour les sauvegardes, **d3-delaunay** (pavage des vitraux).
+- **localStorage** pour les sauvegardes (elles pèsent bien moins que le quota ; pas de couche IndexedDB, KISS), **d3-delaunay** (pavage des vitraux).
 - Outillage : **Tweakpane** (panneau de debug), **Vitest**, ESLint (typescript-eslint strict) et Prettier.
 
 ### 14.3 Arborescence
@@ -687,7 +687,7 @@ docs/               # GDD.md (ce document), art-bible.md, lore.md…
   - Format : une enveloppe `{ schemaVersion, contentVersion, savedAt, data }`, avec des migrations qui s'enchaînent de version en version.
   - Méta et run sont sauvegardées séparément, chacune en 2 copies tournantes. Le contenu est référencé par id texte.
   - Export et import en JSON.
-- **Plateforme :** interface `Platform { storage, achievements, openExternal, setFullscreen, locale }`. L'implémentation web utilise IndexedDB ; l'implémentation Electron arrivera plus tard (fichiers, Steam Auto-Cloud, succès via `steamworks.js`).
+- **Plateforme :** interface `Platform { storage, achievements, openExternal, setFullscreen, locale }`. L'implémentation web utilise localStorage (via un adaptateur `fromSyncStore` commun avec le stockage mémoire des tests) ; l'implémentation Electron arrivera plus tard (fichiers, Steam Auto-Cloud, succès via `steamworks.js`).
 
 ### 14.10 Pipeline d'art procédural
 

@@ -1,5 +1,5 @@
 import { h, render } from 'preact';
-import { createRenderer } from '@/render/createRenderer';
+import { startGame } from '@/app/game';
 import { App } from '@/ui/App';
 import { applyCssTokens } from '@/ui/applyCssTokens';
 import '@/ui/styles/global.css';
@@ -12,8 +12,12 @@ function getElement(id: string): HTMLElement {
 
 async function bootstrap(): Promise<void> {
   applyCssTokens(document.documentElement);
-  await createRenderer(getElement('game'));
+  const game = await startGame(getElement('game'));
   render(h(App, null), getElement('ui-root'));
+  if (import.meta.env.DEV) {
+    const { mountDebugPanel } = await import('@/dev/debugPanel');
+    mountDebugPanel(game);
+  }
 }
 
 bootstrap().catch((error: unknown) => {

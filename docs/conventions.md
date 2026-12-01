@@ -53,7 +53,7 @@ Le rendu, l'audio et l'interface **lisent** l'état de la simulation et lui envo
 
 - Code (identifiants, noms de fichiers) en **anglais** ; documentation en **français**.
 - Fichiers en `camelCase.ts`, composants Preact en `PascalCase.tsx`, styles en `*.module.css`.
-- Aucun texte affiché codé en dur : tout passe par `t('clé')` (i18n).
+- Aucun texte affiché au joueur codé en dur : tout passe par `t('clé')` (i18n). Seuls les outils de développement (`src/dev/`) en sont exemptés.
 - Identifiants de contenu en `snake_case` stables (`ember_lantern`), jamais réutilisés.
 
 ## 5. Git
