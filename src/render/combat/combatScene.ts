@@ -9,6 +9,7 @@ import { TILE_SIZE, toScreen } from '../layout';
 import { createCombatFx, type CombatFx } from './combatFx';
 import { createEntityViews, type EntityViewOptions, type EntityViews } from './entityViews';
 import { createInkTrail } from './inkTrail';
+import { createParticles, type Particles } from './particles';
 import { buildSanctuaryGround } from './sanctuaryGround';
 
 /**
@@ -40,11 +41,14 @@ export interface CombatScene {
   render(world: World, frame: CombatFrame): void;
   /** Cheap to call every frame: the preview is only redrawn when it changes. */
   setPreview(preview: AimPreview | null): void;
+  /** Sparks alive, for the performance overlay. */
+  particleCount(): number;
 }
 
 interface FxContext {
   world: World;
   fx: CombatFx;
+  particles: Particles;
   entities: EntityViews;
 }
 
@@ -62,20 +66,27 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
   shot: (event, context) => {
     attackFrom(context, event.sourceId);
   },
-  hit: (event, { fx }) => {
-    fx.flash(toScreen(event.at), 16, magicColor(event.school));
+  hit: (event, { fx, particles }) => {
+    const at = toScreen(event.at);
+    fx.flash(at, 16, magicColor(event.school));
+    particles.burst({ at, count: 6, color: magicColor(event.school), speed: 90 });
   },
   fizzle: (event, { fx }) => {
     fx.flash(toScreen(event.at), 7, magicColor(event.school));
   },
-  spell: (event, { fx }) => {
+  spell: (event, { fx, particles }) => {
     const at = toScreen(event.at);
     const radius = event.radius * TILE_SIZE;
-    fx.flash(at, radius * 0.8, magicColor(event.school));
-    fx.pulse(at, radius, magicColor(event.school));
+    const color = magicColor(event.school);
+    fx.flash(at, radius * 0.8, color);
+    fx.pulse(at, radius, color);
+    particles.burst({ at, count: 40, color, speed: radius * 2 });
   },
-  death: (event, { fx }) => {
-    fx.flash(toScreen(event.at), 14, PALETTE.inkRim);
+  // The Hollow dissolve into star dust (GDD §11).
+  death: (event, { fx, particles }) => {
+    const at = toScreen(event.at);
+    fx.flash(at, 14, PALETTE.inkRim);
+    particles.burst({ at, count: 12, color: PALETTE.starlight, speed: 70 });
   },
   leak: (event, { fx }) => {
     fx.flash(toScreen(event.at), 40, PALETTE.alarm);
@@ -119,11 +130,13 @@ export function createCombatScene(world: World, options: EntityViewOptions = {})
   const preview = new Graphics();
   const entityLayer = new Container({ sortableChildren: true });
   const fxLayer = new Container();
+  const particles = createParticles();
   view.addChild(
     buildSanctuaryGround(world.path.map(toScreen)),
     trailLayer,
     preview,
     entityLayer,
+    particles.view,
     fxLayer,
   );
   const entities = createEntityViews(entityLayer, options);
@@ -133,13 +146,15 @@ export function createCombatScene(world: World, options: EntityViewOptions = {})
   return {
     view,
     handleFx(current) {
-      for (const event of current.fx)
-        dispatch(FX_HANDLERS, event, { world: current, fx, entities });
+      for (const event of current.fx) {
+        dispatch(FX_HANDLERS, event, { world: current, fx, particles, entities });
+      }
     },
     render(current, frame) {
       entities.sync(current, frame);
       trail.update(frame.deltaMs, entities.feet());
       fx.update(frame.deltaMs);
+      particles.update(frame.deltaMs);
     },
     setPreview(next) {
       const key = JSON.stringify(next);
@@ -147,5 +162,6 @@ export function createCombatScene(world: World, options: EntityViewOptions = {})
       shownPreview = key;
       drawPreview(preview, next);
     },
+    particleCount: () => particles.count(),
   };
 }

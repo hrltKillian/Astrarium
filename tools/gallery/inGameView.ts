@@ -1,13 +1,13 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { createCombatSession, type CombatSession } from '@/app/combatSession';
 import { ACT1_COMBAT } from '@/content/combat';
-import { createFixedLoop } from '@/core/fixedLoop';
 import { PALETTE, SERIF_FONT } from '@/core/tokens';
 import type { Rank, TowerLook, TowerStage } from '@/render/art/towerFrame';
 import type { EntityViewOptions } from '@/render/combat/entityViews';
-import { fitToScreen, HUD_ZONES } from '@/render/layout';
+import { HUD_ZONES } from '@/render/layout';
 import type { CombatSetup } from '@/sim/definitions';
 import { tileKey, type Tile } from '@/sim/grid';
+import { playInLoop } from './playInLoop';
 import { haloMotion, type GallerySettings, type GalleryView, type MountView } from './settings';
 
 /** The real combat at in-game size (GDD §11), with every tower stage and rank on show. */
@@ -83,34 +83,8 @@ function viewOptions(settings: GallerySettings): EntityViewOptions {
 }
 
 export const mountInGame: MountView = (app, settings): GalleryView => {
-  const root = new Container();
-  const combatLayer = new Container();
-  root.addChild(combatLayer);
-  if (settings.showHud) root.addChild(drawHud());
-  app.stage.addChild(root);
   const options = viewOptions(settings);
-  const loop = { ...createFixedLoop(), speed: settings.speed, paused: !settings.animate };
-  let session = startShowcase(combatLayer, options);
-  const tick = (): void => {
-    if (session.world.outcome !== 'playing') {
-      session.destroy();
-      session = startShowcase(combatLayer, options);
-    }
-    session.frame(loop, app.ticker);
-  };
-  app.ticker.add(tick);
-  const fit = (): void => {
-    app.renderer.resize(window.innerWidth, window.innerHeight);
-    fitToScreen(root, app.screen);
-  };
-  fit();
-  window.addEventListener('resize', fit);
-  return {
-    destroy() {
-      window.removeEventListener('resize', fit);
-      app.ticker.remove(tick);
-      session.destroy();
-      root.destroy({ children: true });
-    },
-  };
+  const combat = playInLoop(app, settings, (layer) => startShowcase(layer, options));
+  if (settings.showHud) combat.root.addChild(drawHud());
+  return { destroy: combat.stop };
 };

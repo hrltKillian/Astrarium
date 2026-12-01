@@ -1,6 +1,7 @@
 import { Pane } from 'tweakpane';
 import type { Game } from '@/app/game';
 import type { Action } from '@/input/bindings';
+import { addPerfMonitor } from './perfMonitor';
 
 /** Developer-only panel (loaded with a dynamic import in DEV builds). Labels here are not player-facing. */
 const LOOP_BUTTONS: ReadonlyArray<[string, Action]> = [
@@ -12,12 +13,15 @@ const LOOP_BUTTONS: ReadonlyArray<[string, Action]> = [
 
 export function mountDebugPanel(game: Game): void {
   const pane = new Pane({ title: 'Debug' });
-  const stats = { fps: 0, tick: 0 };
+  addPerfMonitor(pane.addFolder({ title: 'Performance' }), game.app.ticker, {
+    frame: () => game.frameStats,
+    world: () => game.combat.world,
+    particles: () => game.combat.scene.particleCount(),
+  });
+  const stats = { tick: 0 };
   game.app.ticker.add(() => {
-    stats.fps = game.app.ticker.FPS;
     stats.tick = game.combat.world.tick;
   });
-  pane.addBinding(stats, 'fps', { readonly: true, view: 'graph', min: 0, max: 150 });
   pane.addBinding(stats, 'tick', { readonly: true, format: (value: number) => value.toFixed(0) });
   for (const [title, action] of LOOP_BUTTONS) {
     pane.addButton({ title }).on('click', () => {

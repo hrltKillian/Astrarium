@@ -1,0 +1,13 @@
+{
+  "name": "act 1, mixed towers",
+  "commands": [
+    { "tick": 0, "command": { "type": "build", "tower": "penitent_lantern", "tile": [15, 4] } },
+    { "tick": 0, "command": { "type": "build", "tower": "penitent_lantern", "tile": [12, 9] } },
+    { "tick": 1200, "command": { "type": "build", "tower": "votive_rod", "tile": [20, 7] } },
+    { "tick": 2400, "command": { "type": "build", "tower": "pale_moon_wolf", "tile": [10, 5] } },
+    { "tick": 3600, "command": { "type": "build", "tower": "penitent_lantern", "tile": [17, 5] } },
+    { "tick": 4800, "command": { "type": "build", "tower": "votive_rod", "tile": [12, 6] } },
+    { "tick": 6000, "command": { "type": "build", "tower": "penitent_lantern", "tile": [20, 10] } },
+    { "tick": 7200, "command": { "type": "build", "tower": "pale_moon_wolf", "tile": [6, 5] } }
+  ]
+}
