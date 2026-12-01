@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PALETTE, tokensToCssVars, toCssHex } from './tokens';
+import { mixColor, PALETTE, tokensToCssVars, toCssHex } from './tokens';
 
 describe('toCssHex', () => {
   it('pads short values to six digits', () => {
@@ -30,5 +30,16 @@ describe('tokensToCssVars', () => {
 
   it('uses kebab-case names', () => {
     expect(tokensToCssVars()['--palette-night-deep']).toBe('#03040d');
+  });
+});
+
+describe('mixColor', () => {
+  it('returns the ends of the mix', () => {
+    expect(mixColor(0x000000, 0xffffff, 0)).toBe(0x000000);
+    expect(mixColor(0x000000, 0xffffff, 1)).toBe(0xffffff);
+  });
+
+  it('mixes each channel independently', () => {
+    expect(mixColor(0xff0000, 0x0000ff, 0.5)).toBe(0x800080);
   });
 });

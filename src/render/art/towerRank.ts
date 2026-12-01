@@ -1,14 +1,16 @@
-import { PALETTE, RARITY_COLORS, SCHOOL_COLORS, type SchoolId } from '@/core/tokens';
+import { mixColor, PALETTE, RARITY_COLORS, SCHOOL_COLORS, type SchoolId } from '@/core/tokens';
 import { engrave, glow, sparkle } from './artKit';
-import type { Point } from '@/core/vec2';
+import type { Point, Rect } from '@/core/vec2';
 import { polar, TAU } from './geometry';
-import { drawGlassStar, drawRosette, stainedGlassPaint } from './stainedGlass';
+import { SCHOOL_EMBLEMS } from './emblems';
+import { drawGlassStar, drawStainedEmblem, stainedGlassPaint } from './stainedGlass';
 import type { Rank } from './towerFrame';
 import type { Ctx2D, VisualFrame } from './visual';
 
 /**
- * How a tower shows its fusion rank (GDD §4.4): silver engraving at ★1, gold at ★2,
- * stained-glass lines, halo and stars at ★3. Rank stars stay readable without colour.
+ * How a tower shows its fusion rank (GDD §4.4): silver engraving at ★1; gold, a gold ring and
+ * larger stars at ★2; stained-glass lines and stars plus the school emblem in stained glass at ★3.
+ * Rank stars stay readable without colour.
  */
 export interface Metal {
   color: number;
@@ -27,7 +29,7 @@ export function rankMetal(rank: Rank): number {
   return rank === 1 ? PALETTE.silver : PALETTE.gold;
 }
 
-/** Jewel palette shared by every stained-glass element of a tower (halo, stars, lines). */
+/** Jewel palette of the rank-3 lines and stars. */
 export function jewelColors(school: SchoolId): number[] {
   return [SCHOOL_COLORS[school], RARITY_COLORS.rare, RARITY_COLORS.epic, RARITY_COLORS.legendary];
 }
@@ -44,25 +46,49 @@ export function createMetal(ctx: Ctx2D, decor: RankDecor, frame: VisualFrame): M
   return { color, paint };
 }
 
-export function drawRankHalo(
-  ctx: Ctx2D,
-  decor: RankDecor,
-  halo: { center: Point; radius: number },
-): void {
-  if (decor.rank === 3) {
-    // The school colour is listed twice on purpose: it dominates the rosette.
-    const colors = [SCHOOL_COLORS[decor.school], ...jewelColors(decor.school)];
-    drawRosette(ctx, { ...halo, seed: decor.seed, colors, opacity: 0.42 });
-    return;
-  }
-  if (decor.rank !== 2) return;
-  const ring = new Path2D();
-  ring.arc(halo.center.x, halo.center.y, halo.radius, 0, TAU);
-  engrave(ctx, ring, { color: PALETTE.gold, width: 0.7, alpha: 0.55 });
+/** Glass of the school emblem: shades derived from the school colour alone (single source). */
+export function schoolGlass(school: SchoolId): number[] {
+  const base = SCHOOL_COLORS[school];
+  return [
+    base,
+    mixColor(base, PALETTE.starlight, 0.45),
+    mixColor(base, PALETTE.gold, 0.5),
+    mixColor(base, PALETTE.ink, 0.2),
+  ];
+}
+
+export interface HaloLayout {
+  /** Gold ring of rank 2. */
+  ring: { center: Point; radius: number };
+  /** Box of the rank-3 emblem: larger than the figure, so its outline shows around it (mandorla). */
+  emblem: Rect;
+}
+
+const EMBLEM_OPACITY = 0.85;
+
+function drawGoldRing(ctx: Ctx2D, ring: HaloLayout['ring']): void {
+  const path = new Path2D();
+  path.arc(ring.center.x, ring.center.y, ring.radius, 0, TAU);
+  engrave(ctx, path, { color: PALETTE.gold, width: 0.7, alpha: 0.55 });
   for (let i = 0; i < 8; i++) {
-    const mark = polar(halo.center, halo.radius, (i / 8) * TAU);
+    const mark = polar(ring.center, ring.radius, (i / 8) * TAU);
     sparkle(ctx, { ...mark, size: 2.6, color: PALETTE.gold, alpha: 0.8 });
   }
+}
+
+/** Halo behind the tower: nothing at rank 1, a gold ring at rank 2, the school emblem at rank 3. */
+export function drawRankHalo(ctx: Ctx2D, decor: RankDecor, layout: HaloLayout): void {
+  if (decor.rank === 2) drawGoldRing(ctx, layout.ring);
+  if (decor.rank !== 3) return;
+  const shape = SCHOOL_EMBLEMS[decor.school]?.(layout.emblem);
+  if (!shape) return;
+  drawStainedEmblem(ctx, {
+    shape,
+    bounds: layout.emblem,
+    seed: decor.seed,
+    colors: schoolGlass(decor.school),
+    opacity: EMBLEM_OPACITY,
+  });
 }
 
 interface StarContext {

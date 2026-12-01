@@ -1,42 +1,12 @@
 import { createRng, pick } from '@/core/rng';
 import { PALETTE, toCssHex } from '@/core/tokens';
 import { engrave, fillPath, glow } from './artKit';
-import type { Point } from '@/core/vec2';
+import type { Point, Rect } from '@/core/vec2';
 import { closedPath, polar, TAU } from './geometry';
+import { jitteredSites, voronoiCells } from './voronoi';
 import type { Ctx2D } from './visual';
 
-/** Stained glass, reserved for sacred moments and third-rank towers (GDD §11). */
-export interface RosetteSpec {
-  center: Point;
-  radius: number;
-  seed: number;
-  colors: readonly number[];
-  /** Glass opacity; kept low behind characters so they stay readable. */
-  opacity: number;
-}
-
-const HUB = 0.24;
-const RINGS = [
-  { inner: HUB, outer: 0.58, cells: 8 },
-  { inner: 0.58, outer: 0.86, cells: 16 },
-  { inner: 0.86, outer: 1, cells: 24 },
-] as const;
-
-interface Sector {
-  inner: number;
-  outer: number;
-  start: number;
-  end: number;
-}
-
-function sectorPath(center: Point, sector: Sector): Path2D {
-  const path = new Path2D();
-  path.arc(center.x, center.y, sector.outer, sector.start, sector.end);
-  path.arc(center.x, center.y, sector.inner, sector.end, sector.start, true);
-  path.closePath();
-  return path;
-}
-
+/** Stained glass, reserved for sacred moments and rank-3 towers (GDD §11). */
 interface Tint {
   color: number;
   opacity: number;
@@ -52,37 +22,6 @@ function paintPane(ctx: Ctx2D, path: Path2D, tint: Tint): void {
   ctx.lineWidth = tint.lead ?? 1.3;
   ctx.stroke(path);
   ctx.restore();
-}
-
-export function drawRosette(ctx: Ctx2D, spec: RosetteSpec): void {
-  const rng = createRng(spec.seed);
-  const { center, radius } = spec;
-  for (const ring of RINGS) {
-    for (let i = 0; i < ring.cells; i++) {
-      const sector = {
-        inner: ring.inner * radius,
-        outer: ring.outer * radius,
-        start: (i / ring.cells) * TAU,
-        end: ((i + 1) / ring.cells) * TAU,
-      };
-      paintPane(ctx, sectorPath(center, sector), {
-        color: pick(rng, spec.colors),
-        opacity: spec.opacity,
-      });
-    }
-  }
-  const hub = new Path2D();
-  hub.arc(center.x, center.y, HUB * radius, 0, TAU);
-  paintPane(ctx, hub, { color: PALETTE.starlight, opacity: spec.opacity });
-  glow(ctx, {
-    ...center,
-    radius: radius * 0.95,
-    color: PALETTE.starlight,
-    intensity: spec.opacity * 0.35,
-  });
-  const rim = new Path2D();
-  rim.arc(center.x, center.y, radius, 0, TAU);
-  engrave(ctx, rim, { color: PALETTE.gold, width: 1.4 });
 }
 
 export interface GlassStarSpec {
@@ -143,4 +82,35 @@ export function stainedGlassPaint(ctx: Ctx2D, spec: GlassPaintSpec): CanvasGradi
     gradient.addColorStop((band + 1) / spec.bands, color);
   }
   return gradient;
+}
+
+export interface StainedEmblemSpec {
+  shape: Path2D;
+  bounds: Rect;
+  seed: number;
+  colors: readonly number[];
+  opacity: number;
+}
+
+const EMBLEM_GRID = { columns: 4, rows: 6 } as const;
+
+/** Fills a silhouette with irregular panes of glass (Voronoi), then leads and gilds its outline. */
+export function drawStainedEmblem(ctx: Ctx2D, spec: StainedEmblemSpec): void {
+  const { shape, bounds } = spec;
+  const rng = createRng(spec.seed);
+  const sites = jitteredSites(bounds, { ...EMBLEM_GRID, seed: spec.seed });
+  ctx.save();
+  ctx.clip(shape);
+  for (const cell of voronoiCells(sites, bounds)) {
+    paintPane(ctx, closedPath(cell), { color: pick(rng, spec.colors), opacity: spec.opacity });
+  }
+  const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height * 0.6 };
+  glow(ctx, { ...center, radius: bounds.height * 0.6, color: PALETTE.starlight, intensity: 0.45 });
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle = toCssHex(PALETTE.ink);
+  ctx.lineWidth = 2.4;
+  ctx.stroke(shape);
+  ctx.restore();
+  engrave(ctx, shape, { color: PALETTE.gold, width: 1.1 });
 }
