@@ -22,6 +22,13 @@ export function formatNumber(value: number): string {
   return englishNumbers.format(value);
 }
 
+const englishList = new Intl.ListFormat('en', { style: 'short', type: 'unit' });
+
+/** A list as the locale writes it, e.g. "Comet, Black Candle, Comet Dust". */
+export function formatList(items: readonly string[]): string {
+  return englishList.format(items);
+}
+
 /** A change shown with its sign, e.g. +15 or −10. */
 export function signed(value: number): string {
   return signedNumbers.format(value);

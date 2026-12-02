@@ -18,7 +18,9 @@ export function listenToActions(
   onAction: (action: Action) => void,
 ): () => void {
   const handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.repeat || isTyping(event.target)) return;
+    // Browser shortcuts (Ctrl/Cmd+S, +R, +F…) stay the browser's: they never sell or aim.
+    const shortcut = event.ctrlKey || event.metaKey || event.altKey;
+    if (event.repeat || shortcut || isTyping(event.target)) return;
     const action = resolveAction(getBindings(), event.code);
     if (action === undefined) return;
     event.preventDefault();

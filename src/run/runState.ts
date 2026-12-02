@@ -44,6 +44,11 @@ export interface RunState {
   /** The run's random streams, one per concern, so loot never shifts the shop (GDD §14.7). */
   streams: { loot: Rng; shop: Rng; events: Rng };
   outcome: 'playing' | 'victory' | 'defeat';
+  /**
+   * What the Astrarium lent the Night when it began (GDD §10): talents learnt and milestones
+   * reached. A resumed Night keeps them, whatever was learnt since. Older saves have none.
+   */
+  boons?: { readonly talents: readonly string[]; readonly milestones: readonly string[] };
 }
 
 function actOf(setup: RunSetup, act: number): ActDef {

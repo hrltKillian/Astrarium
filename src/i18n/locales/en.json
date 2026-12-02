@@ -614,5 +614,6 @@
   "options.bloom.high": "High",
   "options.reduceFlashes": "Fewer flashes",
   "options.screenShake": "Screen shake",
-  "options.fastRitual": "Fast ritual"
+  "options.fastRitual": "Fast ritual",
+  "hud.abilityRoll": "{name} · {dice}"
 }

@@ -41,4 +41,19 @@ describe('the Night autosave', () => {
     await storage.set(RUN_SLOT.key, '{"schemaVersion": 99, "data": {}}');
     expect(await loadNight(runSlot)).toBeNull();
   });
+
+  it('resumes a Night with the boons it began with, not those learnt since', async () => {
+    const { slot: runSlot } = slot();
+    const run = startRun(RUN_SETUP, 5);
+    run.boons = { talents: ['bulwark'], milestones: [] };
+    saveNight(runSlot, run);
+    await Promise.resolve();
+    let asked: RunSave['boons'];
+    const resumed = await loadNight(runSlot, (save) => {
+      asked = save.boons;
+      return RUN_SETUP;
+    });
+    expect(resumed?.seed).toBe(5);
+    expect(asked).toEqual({ talents: ['bulwark'], milestones: [] });
+  });
 });

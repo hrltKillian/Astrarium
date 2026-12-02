@@ -20,37 +20,43 @@ function ManaGauge() {
   );
 }
 
+/** Past three spells, they sit two by two, so a full Grimoire stays within the panel. */
+const ONE_COLUMN = 3;
+
 export function SpellPanel({ actions }: { actions: UiActions }) {
   const mana = combatView.mana.value;
   const cooldowns = combatView.spellCooldowns.value;
+  const options = combatView.spellOptions.value;
   return (
     <>
       <ManaGauge />
-      {combatView.spellOptions.value.map((option, slot) => {
-        const cooldown = cooldowns[slot] ?? 0;
-        const detail =
-          cooldown > 0
-            ? t('hud.cooldown', { seconds: cooldown })
-            : t('hud.manaCost', { cost: option.cost });
-        return (
-          <AimButton
-            key={option.id}
-            aim={{ kind: 'spell', id: option.id }}
-            label={t(nameKey('spell', option.id))}
-            detail={detail}
-            unavailable={cooldown > 0 || option.cost > mana}
-            actions={actions}
-            tooltip={
-              <>
-                <span class={styles.tooltipTitle}>{t(nameKey('spell', option.id))}</span>
-                <RichText text={t(descriptionKey('spell', option.id))} />
-                <SpellFacts summary={option.summary} />
-              </>
-            }
-            tooltipSide="left"
-          />
-        );
-      })}
+      <div class={options.length > ONE_COLUMN ? styles.spellGrid : styles.spellList}>
+        {options.map((option, slot) => {
+          const cooldown = cooldowns[slot] ?? 0;
+          const detail =
+            cooldown > 0
+              ? t('hud.cooldown', { seconds: cooldown })
+              : t('hud.manaCost', { cost: option.cost });
+          return (
+            <AimButton
+              key={option.id}
+              aim={{ kind: 'spell', id: option.id }}
+              label={t(nameKey('spell', option.id))}
+              detail={detail}
+              unavailable={cooldown > 0 || option.cost > mana}
+              actions={actions}
+              tooltip={
+                <>
+                  <span class={styles.tooltipTitle}>{t(nameKey('spell', option.id))}</span>
+                  <RichText text={t(descriptionKey('spell', option.id))} />
+                  <SpellFacts summary={option.summary} />
+                </>
+              }
+              tooltipSide="left"
+            />
+          );
+        })}
+      </div>
     </>
   );
 }

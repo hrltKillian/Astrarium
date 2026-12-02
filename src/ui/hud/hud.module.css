@@ -289,3 +289,15 @@
   margin: 0;
   line-height: 1.4;
 }
+
+/* The spells of the Grimoire: one column, or two once there are more than three (GDD §4.6). */
+.spellList,
+.spellGrid {
+  display: grid;
+  gap: 1em;
+}
+
+.spellGrid {
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6em;
+}

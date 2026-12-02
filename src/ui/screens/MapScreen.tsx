@@ -1,4 +1,4 @@
-import { descriptionKey, nameKey, t } from '@/i18n/i18n';
+import { descriptionKey, formatList, nameKey, t } from '@/i18n/i18n';
 import hud from '../hud/hud.module.css';
 import { runView, type UiActions } from '../store';
 import { Ritual } from './Ritual';
@@ -11,7 +11,7 @@ import styles from './screens.module.css';
 function Omen() {
   const omen = runView.omen.value;
   if (!omen) return <span class={styles.muted}>{t('map.hint')}</span>;
-  const enemies = omen.families.map((id) => t(nameKey('enemy', id))).join(', ');
+  const enemies = formatList(omen.families.map((id) => t(nameKey('enemy', id))));
   return (
     <>
       <h2 class={styles.omenTitle}>{t(nameKey('star', omen.kind))}</h2>

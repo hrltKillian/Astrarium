@@ -1,4 +1,4 @@
-import { nameKey, t } from '@/i18n/i18n';
+import { formatList, nameKey, t } from '@/i18n/i18n';
 import hud from '../hud/hud.module.css';
 import { flowView, type AtlasEntryView, type LootView } from '../store';
 import styles from './screens.module.css';
@@ -33,7 +33,7 @@ function Sources({ loot }: { loot: LootView }) {
 function heldText(held: readonly AtlasEntryView[]): string {
   const met = held.filter((entry) => entry.open).map((entry) => t(nameKey(entry.kind, entry.id)));
   const unmet = held.length - met.length;
-  return [...met, ...(unmet > 0 ? [t('atlas.unmet', { count: unmet })] : [])].join(' · ');
+  return formatList([...met, ...(unmet > 0 ? [t('atlas.unmet', { count: unmet })] : [])]);
 }
 
 /** Each rarity that holds something: its seals, its choices, and its items. */

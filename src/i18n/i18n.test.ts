@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMessage, pseudoLocalize, t } from './i18n';
+import { formatList, formatMessage, pseudoLocalize, t } from './i18n';
 
 describe('formatMessage', () => {
   it('replaces named placeholders', () => {
@@ -34,6 +34,14 @@ describe('the pseudo-locale', () => {
   it('keeps placeholders and markup untouched', () => {
     expect(pseudoLocalize('{amount} Glimmer, {status:burn}')).toBe(
       '⟦{amount} Glîmmér, {status:burn}····⟧',
+    );
+  });
+});
+
+describe('formatList', () => {
+  it('joins names as the locale writes a list', () => {
+    expect(formatList(['Comet', 'Black Candle', 'Comet Dust'])).toBe(
+      'Comet, Black Candle, Comet Dust',
     );
   });
 });

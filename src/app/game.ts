@@ -86,12 +86,18 @@ const HAND_ACTIONS: Partial<Record<Action, (game: Game) => void>> = {
   sell: sellSelected,
 };
 
+/** Every key acts on the combat; away from it, keys do nothing (not even the next speed). */
 function handleAction(game: Game, action: Action): void {
+  if (!game.combat) return;
   const slot = SPELL_SLOTS[action];
   const hand = HAND_ACTIONS[action];
   if (slot !== undefined) aimSpell(game, slot);
   else if (hand) hand(game);
-  else applyLoopAction(game.loop, action);
+  else {
+    applyLoopAction(game.loop, action);
+    // The player takes the pause in hand: dismissing a hint no longer resumes for them.
+    if (game.hint) game.hint = { ...game.hint, paused: false };
+  }
   publishLoopState(game.loop);
   game.audio.playSfx('uiChime');
 }
@@ -99,10 +105,11 @@ function handleAction(game: Game, action: Action): void {
 /** The music follows the combat; away from it, the sky is calm. */
 const CALM = 0.05;
 
-/** What the frame loop keeps from one frame to the next. */
+/** What the frame loop keeps from one frame to the next; each combat has its own intensity. */
 interface FrameTools {
   input: CombatInput;
   intensity: IntensityDirector;
+  combat: CombatSession | null;
 }
 
 function frame(game: Game, ticker: Ticker, tools: FrameTools): void {
@@ -114,6 +121,10 @@ function frame(game: Game, ticker: Ticker, tools: FrameTools): void {
     game.audio.setMusicIntensity(CALM);
     return;
   }
+  if (tools.combat !== combat) {
+    tools.combat = combat;
+    tools.intensity = createIntensityDirector();
+  }
   combat.scene.setPreview(tools.input.preview());
   game.frameStats = combat.frame(game.loop, ticker);
   publishCombat(combat.world);
@@ -122,7 +133,7 @@ function frame(game: Game, ticker: Ticker, tools: FrameTools): void {
 }
 
 function startFrameLoop(game: Game, input: CombatInput): void {
-  const tools = { input, intensity: createIntensityDirector() };
+  const tools: FrameTools = { input, intensity: createIntensityDirector(), combat: null };
   game.app.stage.addChild(game.root);
   game.app.ticker.add((ticker) => {
     frame(game, ticker, tools);

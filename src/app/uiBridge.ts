@@ -123,6 +123,7 @@ function publishRite(world: World): void {
 export function publishCombatSetup(world: World): void {
   const { setup } = world;
   combatView.roll.value = null;
+  combatView.toast.value = null;
   combatView.coreMax.value = setup.rules.coreHp;
   combatView.manaMax.value = setup.rules.mana.max;
   combatView.waveCount.value = setup.waves.length;

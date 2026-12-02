@@ -117,7 +117,8 @@ function showMap(game: Game, run: RunState, visit: Star | null = null): void {
 }
 
 /** The end of a Night counts for the profile (GDD §10: Aléa unlocks after the first). */
-function showEnd(game: Game, run: RunState): void {
+/** `unlocked`: what the last combat already opened, shown with what the Night's end opens. */
+function showEnd(game: Game, run: RunState, unlocked: readonly string[]): void {
   clearScreen(game);
   game.root.addChild(game.mapView.view);
   enter(game, { screen: 'end', run });
@@ -127,25 +128,26 @@ function showEnd(game: Game, run: RunState): void {
   const character = characterOf(run.setup, run.character).id;
   game.profile = afterNight(game.profile, { won, stardust, character });
   saveProfile(game.profileSlot, game.profile);
-  progress(game, { kind: 'nightEnded', corruption: run.corruption });
+  const ended = progress(game, { kind: 'nightEnded', corruption: run.corruption });
+  publishUnlocked([...unlocked, ...ended]);
 }
 
 /**
  * The Night's setup with the Mechanism's talents learnt laid over it, and the loot the
  * milestones still lock taken out (GDD §10).
  */
-export function nightSetup(game: Game): RunSetup {
-  const talented = withTalents(RUN_SETUP, game.profile.talents, TALENTS);
-  return withUnlocks(talented, game.profile, MILESTONES);
+export function nightSetup(game: Game, boons: RunState['boons'] = game.profile): RunSetup {
+  const talented = withTalents(RUN_SETUP, boons.talents, TALENTS);
+  return withUnlocks(talented, { ...game.profile, milestones: boons.milestones }, MILESTONES);
 }
 
-/** Milestones a moment of play reaches: the profile keeps them, the player sees what opened. */
-function progress(game: Game, moment: Moment): void {
+/** Milestones a moment of play reaches: the profile keeps them; returns what they unlock. */
+function progress(game: Game, moment: Moment): string[] {
   const reached = reachedAt(game.profile, MILESTONES, moment);
-  if (reached.length === 0) return;
+  if (reached.length === 0) return [];
   game.profile = reach(game.profile, reached);
   saveProfile(game.profileSlot, game.profile);
-  publishUnlocked(reached.flatMap((milestone) => milestone.unlocks));
+  return reached.flatMap((milestone) => milestone.unlocks);
 }
 
 /** A new Night starts with the choice of its Astromancer; the locked ones show as such. */
@@ -164,12 +166,17 @@ export function chooseCharacter(game: Game, id: string): void {
     return;
   }
   publishSpoils(null);
-  showMap(game, startRun(nightSetup(game), Date.now() % 1_000_000_000, id));
+  publishUnlocked([]);
+  const run = startRun(nightSetup(game), Date.now() % 1_000_000_000, id);
+  const { talents, milestones } = game.profile;
+  run.boons = { talents, milestones };
+  showMap(game, run);
 }
 
 /** A saved Night resumes where it stood: on the map, at its visit, or at the start of its combat. */
 export function resumeNight(game: Game, run: RunState): void {
   publishSpoils(null);
+  publishUnlocked([]);
   const star = currentStar(run);
   if (!star || run.resolved) showMap(game, run);
   else if (isVisit(star)) showMap(game, run, star);
@@ -283,12 +290,12 @@ export function leaveCombat(game: Game): void {
     towers: placedTowers(world),
     glimmer: world.glimmer,
   };
-  publishUnlocked([]);
   publishSpoils(settleCombat(run, star, result));
   game.profile = discover(game.profile, sightings(world.met, run.grimoire));
   saveProfile(game.profileSlot, game.profile);
-  if (result.won)
-    progress(game, { kind: 'combatWon', schools: world.towers.map((tower) => tower.base.school) });
+  const schools = world.towers.map((tower) => tower.base.school);
+  const unlocked = result.won ? progress(game, { kind: 'combatWon', schools }) : [];
+  publishUnlocked(unlocked);
   if (run.outcome === 'playing') showMap(game, run);
-  else showEnd(game, run);
+  else showEnd(game, run, unlocked);
 }
