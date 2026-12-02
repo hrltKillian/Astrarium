@@ -10,14 +10,17 @@ import type { SaveSlot } from '@/save/saveSlot';
  * flow and cleared when the Night ends; the profile is kept apart. An unreadable save, or one
  * the content no longer fits, is ignored.
  */
-/** The saved Night laid over the game's setup (the base one unless the talents change it). */
+/**
+ * The saved Night laid over the game's setup: the base one, or the one its boons (talents and
+ * milestones of its start) make of it.
+ */
 export async function loadNight(
   slot: SaveSlot<RunSave>,
-  setup: RunSetup = RUN_SETUP,
+  setupOf: (save: RunSave) => RunSetup = () => RUN_SETUP,
 ): Promise<RunState | null> {
   try {
     const save = await slot.load();
-    const run = save && fromSave(save, setup);
+    const run = save && fromSave(save, setupOf(save));
     return run?.outcome === 'playing' ? run : null;
   } catch (error) {
     console.warn('Saved Night ignored', error);

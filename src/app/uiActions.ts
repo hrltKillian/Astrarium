@@ -90,7 +90,7 @@ function nightActions(game: Game): NightActions {
       chooseCharacter(game, id);
     },
     continueNight: () => {
-      void loadNight(game.runSlot, nightSetup(game)).then((run) => {
+      void loadNight(game.runSlot, (save) => nightSetup(game, save.boons)).then((run) => {
         if (run) resumeNight(game, run);
       });
     },

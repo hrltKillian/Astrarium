@@ -11,7 +11,8 @@ export function AbilityButton({ actions }: { actions: UiActions }) {
   const roll = combatView.roll.value;
   const name = t(nameKey('ability', ability.id));
   const ready = ability.cooldown === 0;
-  const label = roll ? `${name} · ${t('hud.dice', { first: roll[0], second: roll[1] })}` : name;
+  const dice = roll && t('hud.dice', { first: roll[0], second: roll[1] });
+  const label = dice ? t('hud.abilityRoll', { name, dice }) : name;
   return (
     <AimButton
       aim={{ kind: 'ability', id: ability.id }}
