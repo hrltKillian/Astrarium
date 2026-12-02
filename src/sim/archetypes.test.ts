@@ -123,11 +123,11 @@ describe('projectile properties', () => {
     const critter = defineTower({ ...SHOOTER, id: 'critter', crit: { chance: 1, multiplier: 3 } });
     const world = worldWith(critter, [2, 1]);
     const target = addEnemy(world, DUMMY, 2);
-    let crits = 0;
+    const crits: number[] = [];
     for (let i = 0; i < 20; i++) {
       stepWorld(world);
-      crits += world.fx.filter((fx) => fx.type === 'crit').length;
+      for (const fx of world.fx) if (fx.type === 'crit') crits.push(fx.amount);
     }
-    expect([lost(target), crits]).toEqual([12, 1]);
+    expect([lost(target), crits]).toEqual([12, [12]]);
   });
 });

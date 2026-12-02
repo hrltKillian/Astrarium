@@ -21,8 +21,8 @@ function applyStatus(world: World, enemy: Enemy, action: Action & { type: 'apply
 function strike(world: World, enemy: Enemy, action: Action & { type: 'damage' }): void {
   const { crit } = action;
   const critical = crit !== undefined && nextFloat(world.rng) < crit.chance;
-  if (critical) world.fx.push({ type: 'crit', at: enemy.position });
   const amount = critical ? action.amount * crit.multiplier : action.amount;
+  if (critical) world.fx.push({ type: 'crit', at: enemy.position, amount });
   dealDamage(world, enemy, { amount, direct: true, school: action.school });
 }
 

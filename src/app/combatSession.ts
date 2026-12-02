@@ -31,6 +31,9 @@ export interface FrameStats {
   renderMs: number;
 }
 
+/** On the boss's last blow, time slows a moment (GDD §11: juice). */
+const SLOW_MOTION = { ms: 1200, scale: 0.25 } as const;
+
 /** How the combat looks, and who listens to its events (the audio). */
 export type SessionOptions = SceneOptions & { listen?: (world: World) => void };
 
@@ -43,7 +46,9 @@ export function createCombatSession(
   const scene = createCombatScene(world, options);
   layer.addChild(scene.view);
   publishCombatSetup(world);
+  let slowMs = 0;
   const afterTick = (): void => {
+    if (world.fx.some((event) => event.type === 'death' && event.boss)) slowMs = SLOW_MOTION.ms;
     scene.handleFx(world);
     publishFx(world);
     options.listen?.(world);
@@ -59,14 +64,16 @@ export function createCombatSession(
     },
     frame(loop, ticker) {
       const started = performance.now();
-      const { ticks, alpha } = advanceFrame(loop, ticker.deltaMS);
+      const scale = slowMs > 0 ? SLOW_MOTION.scale : 1;
+      slowMs = Math.max(0, slowMs - ticker.deltaMS);
+      const { ticks, alpha } = advanceFrame(loop, ticker.deltaMS * scale);
       for (let i = 0; i < ticks; i++) {
         stepWorld(world);
         afterTick();
       }
       const simulated = performance.now();
       // Idle animations follow real time; combat effects follow game time (frozen while paused).
-      const deltaMs = loop.paused ? 0 : ticker.deltaMS * loop.speed;
+      const deltaMs = loop.paused ? 0 : ticker.deltaMS * loop.speed * scale;
       scene.render(world, { alpha, timeMs: ticker.lastTime, deltaMs });
       return { ticks, simMs: simulated - started, renderMs: performance.now() - simulated };
     },

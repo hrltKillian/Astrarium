@@ -17,6 +17,11 @@ export function formatMessage(template: string, params: MessageParams = {}): str
   });
 }
 
+/** A number as the locale writes it, e.g. 1,250. */
+export function formatNumber(value: number): string {
+  return englishNumbers.format(value);
+}
+
 /** A change shown with its sign, e.g. +15 or −10. */
 export function signed(value: number): string {
   return signedNumbers.format(value);

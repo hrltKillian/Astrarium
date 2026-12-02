@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defineEnemy } from './definitions';
+import { runActions } from './actions';
 import { addEnemy } from './spawn';
 import { outOfService } from './terrain';
 import { DUMMY, QUIET_SETUP } from './testSetup';
@@ -49,5 +50,15 @@ describe('the Ink Shepherd', () => {
     for (let i = 0; i < 31; i++) stepWorld(world);
     const tower = world.towers[0];
     expect(tower && outOfService(world, tower)).toBe(true);
+  });
+
+  it('says when it falls, for the slow motion of its last blow', () => {
+    const world = createWorld(QUIET_SETUP);
+    const shepherd = addEnemy(world, defineEnemy({ ...DUMMY, id: 'boss', archetype: 'boss' }), 1);
+    const prowler = addEnemy(world, DUMMY, 1);
+    runActions(world, prowler, [{ type: 'damage', amount: 1000 }]);
+    runActions(world, shepherd, [{ type: 'damage', amount: 1000 }]);
+    const deaths = world.fx.flatMap((fx) => (fx.type === 'death' ? [fx.boss] : []));
+    expect(deaths).toEqual([false, true]);
   });
 });
