@@ -8,6 +8,7 @@ import type { CombatFx } from './combatFx';
 import type { GroundMarks } from './groundMarks';
 import type { EntityViews } from './entityViews';
 import type { Particles } from './particles';
+import type { ScreenShake } from './screenShake';
 
 /**
  * What each simulation event looks like (GDD §11: juice): flashes, rings, bolts and sparks,
@@ -19,6 +20,7 @@ export interface FxContext {
   particles: Particles;
   entities: EntityViews;
   marks: GroundMarks;
+  shake: ScreenShake;
 }
 
 function towerOf(world: World, id: number): Tower | undefined {
@@ -56,16 +58,18 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
     }
     if (event.radius > 0) fx.pulse(at, radius, magicColor(event.schools[0]));
   },
-  explosion: (event, { fx, particles }) => {
+  explosion: (event, { fx, particles, shake }) => {
     const at = toScreen(event.at);
     const radius = event.radius * TILE_SIZE;
+    shake.kick(event.radius / 2);
     const color = magicColor(event.school);
     fx.flash(at, radius, color);
     fx.pulse(at, radius, color);
     particles.burst({ at, count: 16, color, speed: radius * 2 });
   },
   // The Ink Shepherd tears a second breach open and blots the ground out.
-  breach: (event, { world, marks, fx }) => {
+  breach: (event, { world, marks, fx, shake }) => {
+    shake.kick(10);
     const route = world.routes[event.route];
     if (!route) return;
     const points = route.points.map(toScreen);
@@ -86,17 +90,19 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
     fx.flash(at, radius * 0.6, PALETTE.alarm);
     fx.pulse(at, radius, PALETTE.alarm);
   },
-  bossPhase: (event, { fx, particles }) => {
+  bossPhase: (event, { fx, particles, shake }) => {
+    shake.kick(10);
     const at = toScreen(event.at);
     fx.flash(at, 90, PALETTE.starlight);
     fx.pulse(at, 140, PALETTE.inkRim);
     particles.burst({ at, count: 40, color: PALETTE.starlight, speed: 220 });
   },
   // The Knucklebones land: a gold ring, brighter on a double.
-  dice: (event, { fx, particles }) => {
+  dice: (event, { fx, particles, shake }) => {
     const at = toScreen(event.at);
     const radius = event.radius * TILE_SIZE;
     const double = event.faces[0] === event.faces[1];
+    shake.kick(double ? 6 : 2);
     fx.flash(at, radius * 0.6, PALETTE.gold);
     fx.pulse(at, radius, double ? PALETTE.starlight : PALETTE.gold);
     particles.burst({ at, count: double ? 40 : 14, color: PALETTE.gold, speed: radius * 2 });
@@ -105,7 +111,8 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
     fx.chain([toScreen(event.from), toScreen(event.to)], PALETTE.gold);
   },
   // The sigil burns over the whole sanctuary, from the Star Core.
-  rite: (_event, { world, fx, particles }) => {
+  rite: (_event, { world, fx, particles, shake }) => {
+    shake.kick(8);
     const at = toScreen(corePosition(world));
     fx.flash(at, 220, PALETTE.gold);
     fx.pulse(at, 900, PALETTE.gold);
@@ -155,7 +162,8 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
     fx.flash(at, 14, PALETTE.inkRim);
     particles.burst({ at, count: 12, color: PALETTE.starlight, speed: 70 });
   },
-  leak: (event, { fx }) => {
+  leak: (event, { fx, shake }) => {
+    shake.kick(5);
     fx.flash(toScreen(event.at), 40, PALETTE.alarm);
   },
   towerBuilt: (event, { world, fx }) => {

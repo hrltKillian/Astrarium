@@ -11,7 +11,8 @@ import { createBeams } from './beams';
 import { createTowerThreads } from './towerThreads';
 import { createZoneViews } from './zoneViews';
 import { createGroundMarks } from './groundMarks';
-import { createLightLayer } from './lightLayer';
+import { createLightLayer, type BloomQuality } from './lightLayer';
+import { createScreenShake } from './screenShake';
 import { buildSanctuaryGround } from './sanctuaryGround';
 
 /**
@@ -37,13 +38,32 @@ export interface CombatScene {
   particleCount(): number;
 }
 
-export function createCombatScene(world: World, options: EntityViewOptions = {}): CombatScene {
+/** How the combat looks, as the options set it (GDD §13). */
+export interface SceneLook {
+  bloom: BloomQuality;
+  /** Share of the sparks drawn, from 0.25 to 1. */
+  particles: number;
+  reduceFlashes: boolean;
+  screenShake: boolean;
+}
+
+export const FULL_LOOK: SceneLook = {
+  bloom: 'high',
+  particles: 1,
+  reduceFlashes: false,
+  screenShake: true,
+};
+
+export type SceneOptions = EntityViewOptions & { look?: SceneLook };
+
+export function createCombatScene(world: World, options: SceneOptions = {}): CombatScene {
+  const look = options.look ?? FULL_LOOK;
   const view = new Container();
   const trailLayer = new Container();
   const preview = createAimPreview();
   const entityLayer = new Container({ sortableChildren: true });
   const fxLayer = new Container();
-  const particles = createParticles();
+  const particles = createParticles(look.particles);
   const links = createTowerThreads();
   const zoneLayer = new Container();
   const beams = createBeams();
@@ -59,16 +79,17 @@ export function createCombatScene(world: World, options: EntityViewOptions = {})
     links.view,
     preview.view,
     entityLayer,
-    createLightLayer(beams.view, particles.view, fxLayer),
+    createLightLayer(look.bloom, beams.view, particles.view, fxLayer),
   );
   const zones = createZoneViews(zoneLayer);
   const entities = createEntityViews(entityLayer, options);
-  const fx = createCombatFx(fxLayer);
+  const fx = createCombatFx(fxLayer, look.reduceFlashes);
+  const shake = createScreenShake(view, look.screenShake);
   const trail = createInkTrail(trailLayer);
   return {
     view,
     handleFx(current) {
-      playFx(current, { fx, particles, entities, marks });
+      playFx(current, { fx, particles, entities, marks, shake });
     },
     render(current, frame) {
       links.update(current);
@@ -78,6 +99,7 @@ export function createCombatScene(world: World, options: EntityViewOptions = {})
       trail.update(frame.deltaMs, entities.feet());
       fx.update(frame.deltaMs);
       particles.update(frame.deltaMs);
+      shake.update(frame.timeMs);
     },
     setPreview: preview.set,
     particleCount: () => particles.count(),

@@ -207,3 +207,15 @@
   display: grid;
   gap: 0.2em;
 }
+
+/* A row of choices in the options, the chosen one greyed (GDD §13). */
+.choices {
+  display: flex;
+  gap: 0.4em;
+}
+
+.options {
+  display: grid;
+  gap: 0.8em;
+  padding: 1.5em 2em;
+}

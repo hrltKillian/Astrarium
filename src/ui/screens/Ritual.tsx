@@ -3,28 +3,30 @@ import { contentKey, descriptionKey, nameKey, t } from '@/i18n/i18n';
 import { RARITIES } from '@/run/reliquaries';
 import hud from '../hud/hud.module.css';
 import { RichText } from '../hud/RichText';
-import type { RitualView, UiActions } from '../store';
+import { flowView, type RitualView, type UiActions } from '../store';
 import choices from './choices.module.css';
 import styles from './ritual.module.css';
 
 /**
  * The unsealing ritual, v1 (GDD §6): the reliquary floats, its seals break one by one and its
  * glass climbs from rarity to rarity up to its own, then a flash shows the offers. A click
- * breaks every seal at once.
+ * breaks every seal at once; the fast ritual of the options breaks them three times faster.
  */
 const SEAL_MS = 650;
+const FAST_SEAL_MS = 220;
 
 function useBrokenSeals(ritual: RitualView): [number, () => void] {
   const [broken, setBroken] = useState(0);
+  const sealMs = flowView.options.value?.fastRitual ? FAST_SEAL_MS : SEAL_MS;
   useEffect(() => {
     setBroken(0);
     const timer = setInterval(() => {
       setBroken((count) => Math.min(ritual.seals + 1, count + 1));
-    }, SEAL_MS);
+    }, sealMs);
     return () => {
       clearInterval(timer);
     };
-  }, [ritual]);
+  }, [ritual, sealMs]);
   return [
     broken,
     () => {

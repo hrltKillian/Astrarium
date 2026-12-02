@@ -4,7 +4,7 @@ import { archived, hasNews, SPEAKERS, type DialogueLine } from '@/meta/dialogues
 import type { HintMoment } from '@/meta/hints';
 import type { Profile } from '@/meta/profile';
 import { canLearn } from '@/meta/talents';
-import { flowView, type VolumesView } from '@/ui/store';
+import { flowView, type OptionsView } from '@/ui/store';
 import { publishIfChanged } from './uiBridge';
 
 /** Publishes what the Astrarium shows between Nights (GDD §10) to the UI signals. */
@@ -14,9 +14,20 @@ export function publishCharacters(characters: readonly { id: string; unlocked: b
   publishIfChanged(flowView.characters, characters);
 }
 
-export function publishVolumes(volumes: VolumesView): void {
-  const { masterVolume, musicVolume, sfxVolume } = volumes;
-  publishIfChanged(flowView.volumes, { masterVolume, musicVolume, sfxVolume });
+/** The options, out of the settings (which also keep the key bindings). */
+export function publishOptions(settings: OptionsView): void {
+  const { masterVolume, musicVolume, sfxVolume, fastRitual } = settings;
+  const { bloom, particles, reduceFlashes, screenShake } = settings;
+  publishIfChanged(flowView.options, {
+    masterVolume,
+    musicVolume,
+    sfxVolume,
+    bloom,
+    particles,
+    reduceFlashes,
+    screenShake,
+    fastRitual,
+  });
 }
 
 /** What the player keeps from Night to Night, as the hub shows it. */

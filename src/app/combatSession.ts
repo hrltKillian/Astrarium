@@ -3,8 +3,11 @@ import { advanceFrame, type FixedLoop } from '@/core/fixedLoop';
 import type { Command } from '@/sim/commands';
 import type { CombatSetup } from '@/sim/definitions';
 import { applyCommandsNow, createWorld, queueCommand, stepWorld, type World } from '@/sim/world';
-import { createCombatScene, type CombatScene } from '@/render/combat/combatScene';
-import type { EntityViewOptions } from '@/render/combat/entityViews';
+import {
+  createCombatScene,
+  type CombatScene,
+  type SceneOptions,
+} from '@/render/combat/combatScene';
 import { publishCombatSetup, publishFx } from './uiBridge';
 
 /**
@@ -29,7 +32,7 @@ export interface FrameStats {
 }
 
 /** How the combat looks, and who listens to its events (the audio). */
-export type SessionOptions = EntityViewOptions & { listen?: (world: World) => void };
+export type SessionOptions = SceneOptions & { listen?: (world: World) => void };
 
 export function createCombatSession(
   setup: CombatSetup,

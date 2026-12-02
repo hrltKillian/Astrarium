@@ -19,6 +19,7 @@ import type { CombatSession, FrameStats } from './combatSession';
 import { chooseStar, hoverStar, showTitle, type Flow } from './flow';
 import { applyLoopAction } from './loopControls';
 import { letGo, sellSelected, setAim, upgradeSelected } from './playerHand';
+import { publishOptions } from './hubBridge';
 import { loadSettings, SETTINGS_SLOT, type Settings } from './settings';
 import type { HintMoment } from '@/meta/hints';
 import { loadNight, loadProfile } from './nightSave';
@@ -168,6 +169,7 @@ export async function startGame(host: HTMLElement): Promise<Game> {
   listenToActions(() => game.settings.bindings, game.dispatch);
   startFrameLoop(game, listenToCombatPointer(game));
   showTitle(game);
+  publishOptions(settings);
   void loadNight(runSlot).then((run) => {
     publishCanContinue(run !== null);
   });

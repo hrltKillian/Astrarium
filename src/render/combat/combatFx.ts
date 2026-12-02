@@ -9,9 +9,13 @@ interface Effect {
   ageMs: number;
   lifeMs: number;
   scale?: readonly [from: number, to: number];
+  /** Opacity at birth (1 by default). */
+  peak?: number;
 }
 
 const FLASH_MS = 220;
+/** With fewer flashes (GDD §11: accessibility), they stay dim and small. */
+const SOFT_FLASH = { alpha: 0.35, radius: 60 } as const;
 const CHAIN_MS = 180;
 const PULSE_MS = 400;
 /** Sideways jitter of a chain bolt between two links, in pixels. */
@@ -54,7 +58,7 @@ export interface CombatFx {
   update(deltaMs: number): void;
 }
 
-export function createCombatFx(layer: Container): CombatFx {
+export function createCombatFx(layer: Container, softFlashes = false): CombatFx {
   let effects: Effect[] = [];
   const add = (effect: Omit<Effect, 'ageMs'>): void => {
     layer.addChild(effect.view);
@@ -62,9 +66,10 @@ export function createCombatFx(layer: Container): CombatFx {
   };
   return {
     flash(at, radius, color) {
-      const view = createGlow(radius, color);
+      const view = createGlow(softFlashes ? Math.min(radius, SOFT_FLASH.radius) : radius, color);
       view.position.set(at.x, at.y);
-      add({ view, lifeMs: FLASH_MS, scale: [0.4, 1.4] });
+      const peak = softFlashes ? SOFT_FLASH.alpha : 1;
+      add({ view, lifeMs: FLASH_MS, scale: [0.4, 1.4], peak });
     },
     chain(points, color) {
       add({ view: bolt(points, color), lifeMs: CHAIN_MS });
@@ -83,7 +88,7 @@ export function createCombatFx(layer: Container): CombatFx {
       for (const effect of effects) {
         effect.ageMs += deltaMs;
         const progress = Math.min(1, effect.ageMs / effect.lifeMs);
-        effect.view.alpha = 1 - progress;
+        effect.view.alpha = (effect.peak ?? 1) * (1 - progress);
         if (effect.scale)
           effect.view.scale.set(effect.scale[0] + (effect.scale[1] - effect.scale[0]) * progress);
       }

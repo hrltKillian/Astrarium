@@ -1,16 +1,17 @@
-import type { Volumes } from '@/audio/audioService';
 import { DEFAULT_BINDINGS, type Bindings } from '@/input/bindings';
+import { FULL_LOOK } from '@/render/combat/combatScene';
 import type { SaveSlot, SlotSpec } from '@/save/saveSlot';
+import type { OptionsView } from '@/ui/store';
 
-export interface Settings extends Volumes {
-  bindings: Bindings;
-}
+export type Settings = OptionsView & { bindings: Bindings };
 
 export const DEFAULT_SETTINGS: Settings = {
   bindings: DEFAULT_BINDINGS,
   masterVolume: 0.8,
   musicVolume: 0.8,
   sfxVolume: 1,
+  ...FULL_LOOK,
+  fastRitual: false,
 };
 
 export const SETTINGS_SLOT: SlotSpec = { key: 'settings', migrations: [] };

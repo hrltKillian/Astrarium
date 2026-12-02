@@ -1,4 +1,3 @@
-import type { Volumes } from '@/audio/audioService';
 import { DIALOGUES } from '@/content/dialogues';
 import { TALENTS } from '@/content/talents';
 import { hasNews, hear, lineOf, type Speaker } from '@/meta/dialogues';
@@ -6,13 +5,14 @@ import { learn } from '@/meta/talents';
 import { clearScreen, enter } from './flow';
 import { publishAtlas } from './atlasBridge';
 import type { Game } from './game';
+import type { OptionsView } from '@/ui/store';
 import {
   publishArchives,
   publishMechanism,
   publishProfile,
   publishSpeech,
   publishVoices,
-  publishVolumes,
+  publishOptions,
 } from './hubBridge';
 import { saveProfile } from './nightSave';
 
@@ -68,15 +68,22 @@ export function learnTalent(game: Game, id: string): void {
 }
 
 export function showOptions(game: Game): void {
-  publishVolumes(game.settings);
+  publishOptions(game.settings);
   enter(game, { screen: 'options' });
 }
 
-/** A volume of the options changes: heard at once, saved with the settings (GDD §13). */
-export function setVolume(game: Game, change: { volume: keyof Volumes; value: number }): void {
-  game.settings = { ...game.settings, [change.volume]: Math.min(1, Math.max(0, change.value)) };
+/**
+ * An option changes, saved with the settings (GDD §13): volumes are heard at once, the look
+ * of the combat applies from the next combat.
+ */
+export function setOption<K extends keyof OptionsView>(
+  game: Game,
+  option: K,
+  value: OptionsView[K],
+): void {
+  game.settings = { ...game.settings, [option]: value };
   game.audio.setVolumes(game.settings);
-  publishVolumes(game.settings);
+  publishOptions(game.settings);
   game.settingsSlot.save(game.settings).catch((error: unknown) => {
     console.warn('Settings not saved', error);
   });
