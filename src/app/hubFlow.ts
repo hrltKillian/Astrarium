@@ -4,6 +4,7 @@ import { TALENTS } from '@/content/talents';
 import { hasNews, hear, lineOf, type Speaker } from '@/meta/dialogues';
 import { learn } from '@/meta/talents';
 import { clearScreen, enter } from './flow';
+import { publishAtlas } from './atlasBridge';
 import type { Game } from './game';
 import {
   publishArchives,
@@ -43,6 +44,12 @@ export function speak(game: Game, speaker: Speaker): void {
 export function showArchives(game: Game): void {
   publishArchives(game.profile);
   enter(game, { screen: 'archives' });
+}
+
+/** The Atlas: what was met, and the loot tables. */
+export function showAtlas(game: Game): void {
+  publishAtlas(game.profile);
+  enter(game, { screen: 'atlas' });
 }
 
 /** The Mechanism: a talent is learnt with Stardust. */

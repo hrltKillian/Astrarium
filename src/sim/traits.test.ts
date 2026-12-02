@@ -108,6 +108,7 @@ describe('traits that reach out', () => {
     addEnemy(world, carrying({ type: 'spawner', enemy: 'imp', every: 1, count: 3 }), 2);
     run(world, 1);
     expect(world.enemies.filter((enemy) => enemy.def.id === 'imp' && enemy.alive)).toHaveLength(5);
+    expect(world.met).toEqual([DUMMY.id, 'imp']);
   });
 
   it('silence towers when it explodes, or one by one when it sabotages', () => {

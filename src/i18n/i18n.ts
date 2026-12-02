@@ -54,7 +54,8 @@ export type ContentKind =
   | 'prophecy'
   | 'vial'
   | 'talent'
-  | 'speaker';
+  | 'speaker'
+  | 'rarity';
 
 /** Key of a content item's name, e.g. `tower.penitent_lantern.name`. */
 export function nameKey(kind: ContentKind, id: string): MessageKey {

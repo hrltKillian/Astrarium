@@ -65,6 +65,7 @@ export const RUN_SETUP: RunSetup = {
     blackStar: 120,
     eliteCorruption: 10,
     combatReliquary: 0.35,
+    reliquaries: { combat: 'common', elite: 'rare', boss: 'legendary', blackStar: 'legendary' },
   },
 };
 

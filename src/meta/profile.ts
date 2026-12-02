@@ -16,6 +16,8 @@ export interface Profile {
   readonly milestones: readonly string[];
   /** Dialogue lines already said in the hub (GDD §2.3). */
   readonly heard: readonly string[];
+  /** Entries of the Atlas opened, as `kind:id` (GDD §10). */
+  readonly atlas: readonly string[];
   /** How the last Night ended, and with whom: the hub's people speak of it. */
   readonly lastNight?: { readonly outcome: 'victory' | 'defeat'; readonly character: string };
 }
@@ -27,6 +29,7 @@ export const NEW_PROFILE: Profile = {
   talents: [],
   milestones: [],
   heard: [],
+  atlas: [],
 };
 
 export const PROFILE_SLOT: SlotSpec = { key: 'profile', migrations: [] };

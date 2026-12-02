@@ -1,3 +1,4 @@
+import type { ComponentType } from 'preact';
 import { AbilityButton } from './hud/AbilityButton';
 import { BuildBar } from './hud/BuildBar';
 import styles from './hud/hud.module.css';
@@ -10,6 +11,7 @@ import { Toast } from './hud/Toast';
 import { TopBar } from './hud/TopBar';
 import { VialPanel } from './hud/VialPanel';
 import { ArchivesScreen } from './screens/ArchivesScreen';
+import { AtlasScreen } from './screens/AtlasScreen';
 import { CharacterScreen } from './screens/CharacterScreen';
 import { HubScreen } from './screens/HubScreen';
 import { MapScreen } from './screens/MapScreen';
@@ -17,7 +19,7 @@ import { MechanismScreen } from './screens/MechanismScreen';
 import { OptionsScreen } from './screens/OptionsScreen';
 import { RunEndScreen } from './screens/RunEndScreen';
 import { TitleScreen } from './screens/TitleScreen';
-import { flowView, type UiActions } from './store';
+import { flowView, type Screen, type UiActions } from './store';
 
 function CombatHud({ actions }: { actions: UiActions }) {
   return (
@@ -38,26 +40,23 @@ function CombatHud({ actions }: { actions: UiActions }) {
   );
 }
 
+type ScreenView = ComponentType<{ actions: UiActions }>;
+
 /** One screen at a time, as the game flow says (GDD §14.8). */
+const SCREENS: Readonly<Record<Screen, ScreenView>> = {
+  title: TitleScreen,
+  hub: HubScreen,
+  mechanism: MechanismScreen,
+  archives: ArchivesScreen,
+  atlas: AtlasScreen,
+  options: OptionsScreen,
+  characters: CharacterScreen,
+  map: MapScreen,
+  combat: CombatHud,
+  end: RunEndScreen,
+};
+
 export function App({ actions }: { actions: UiActions }) {
-  switch (flowView.screen.value) {
-    case 'title':
-      return <TitleScreen actions={actions} />;
-    case 'hub':
-      return <HubScreen actions={actions} />;
-    case 'mechanism':
-      return <MechanismScreen actions={actions} />;
-    case 'archives':
-      return <ArchivesScreen actions={actions} />;
-    case 'options':
-      return <OptionsScreen actions={actions} />;
-    case 'characters':
-      return <CharacterScreen actions={actions} />;
-    case 'map':
-      return <MapScreen actions={actions} />;
-    case 'combat':
-      return <CombatHud actions={actions} />;
-    case 'end':
-      return <RunEndScreen actions={actions} />;
-  }
+  const View = SCREENS[flowView.screen.value];
+  return <View actions={actions} />;
 }

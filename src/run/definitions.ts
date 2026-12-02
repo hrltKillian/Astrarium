@@ -62,8 +62,10 @@ export interface Rewards {
   readonly blackStar: number;
   /** Corruption a red star adds. */
   readonly eliteCorruption: number;
-  /** Chance that a combat star also gives a common reliquary; elites and bosses always do. */
+  /** Chance that a combat star also gives a reliquary; the other fighting stars always do. */
   readonly combatReliquary: number;
+  /** Rarity of the reliquary each kind of fighting star gives (GDD §6). */
+  readonly reliquaries: Readonly<Record<'combat' | 'elite' | 'boss' | 'blackStar', Rarity>>;
 }
 
 /** What the player owns during a run (GDD §2.4): tower types and their ranks, spells, relics. */

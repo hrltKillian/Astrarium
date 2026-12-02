@@ -16,6 +16,7 @@ import {
   learnTalent,
   setVolume,
   showArchives,
+  showAtlas,
   showHub,
   showMechanism,
   showOptions,
@@ -36,6 +37,7 @@ type HubActions = Pick<
   | 'learnTalent'
   | 'speak'
   | 'openArchives'
+  | 'openAtlas'
   | 'openOptions'
   | 'setVolume'
   | 'backToTitle'
@@ -62,6 +64,9 @@ function hubActions(game: Game): HubActions {
     },
     openArchives: () => {
       showArchives(game);
+    },
+    openAtlas: () => {
+      showAtlas(game);
     },
     openOptions: () => {
       showOptions(game);

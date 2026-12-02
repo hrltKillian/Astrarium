@@ -23,19 +23,24 @@ export function spoilsOf(run: RunState, star: Star): Spoils {
   const roll = nextFloat(run.streams.loot);
   switch (star.kind) {
     case 'boss':
-      return { starshards: rewards.boss, corruption: 0, reliquary: 'legendary' };
+      return { starshards: rewards.boss, corruption: 0, reliquary: rewards.reliquaries.boss };
     case 'blackStar':
       return {
         starshards: rewards.blackStar,
         corruption: rewards.eliteCorruption,
-        reliquary: 'legendary',
+        reliquary: rewards.reliquaries.blackStar,
       };
     case 'elite':
-      return { starshards: rewards.elite, corruption: rewards.eliteCorruption, reliquary: 'rare' };
+      return {
+        starshards: rewards.elite,
+        corruption: rewards.eliteCorruption,
+        reliquary: rewards.reliquaries.elite,
+      };
     default: {
       const [least, most] = rewards.combat;
       const starshards = least + Math.floor(roll * (most - least + 1));
-      const reliquary = nextFloat(run.streams.loot) < rewards.combatReliquary ? 'common' : null;
+      const found = nextFloat(run.streams.loot) < rewards.combatReliquary;
+      const reliquary = found ? rewards.reliquaries.combat : null;
       return { starshards, corruption: 0, reliquary };
     }
   }

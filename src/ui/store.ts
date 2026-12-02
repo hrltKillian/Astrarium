@@ -6,6 +6,7 @@ import type { Offer, Outcome } from '@/run/reliquaries';
 import type { Spoils } from '@/run/rewards';
 import type { ActionsSummary, TowerSummary } from '@/sim/summary';
 import type { MessageKey } from '@/i18n/i18n';
+import type { AtlasKind } from '@/meta/atlas';
 import type { Speaker } from '@/meta/dialogues';
 
 /** UI-facing snapshot of the game. Only the app layer writes these signals; components only read them. */
@@ -117,7 +118,40 @@ export interface RiteView {
 
 /** The screens of the game flow (GDD §14.8). */
 export type Screen =
-  'title' | 'hub' | 'mechanism' | 'archives' | 'options' | 'characters' | 'map' | 'combat' | 'end';
+  | 'title'
+  | 'hub'
+  | 'mechanism'
+  | 'archives'
+  | 'atlas'
+  | 'options'
+  | 'characters'
+  | 'map'
+  | 'combat'
+  | 'end';
+
+/** An entry of the Atlas (GDD §10); a closed one shows nothing of what it holds. */
+export interface AtlasEntryView {
+  kind: AtlasKind;
+  id: string;
+  open: boolean;
+  /** Its rarity in the reliquaries, when they hold it. */
+  rarity: Rarity | null;
+}
+
+/** The loot tables, as the Atlas shows them (GDD §6: they are always open to read). */
+export interface LootView {
+  rarities: readonly { rarity: Rarity; seals: number; choices: number }[];
+  /** The reliquary each kind of fighting star gives, and its chance. */
+  sources: readonly {
+    star: 'combat' | 'elite' | 'boss' | 'blackStar';
+    rarity: Rarity;
+    chance: number;
+  }[];
+  /** Openings below Epic after which the next is Epic at least. */
+  pity: number;
+  /** Corruption thresholds from which a reliquary may rise one rarity. */
+  rises: readonly { at: number; chance: number; divine: boolean }[];
+}
 
 /** A line said in the hub (GDD §2.3), named by its id. */
 export interface SpeechView {
@@ -166,6 +200,8 @@ export const flowView = {
   speech: signal<SpeechView | null>(null),
   /** The story heard so far, oldest first (GDD §10: the Archives). */
   archives: signal<readonly SpeechView[]>([]),
+  atlas: signal<readonly AtlasEntryView[]>([]),
+  loot: signal<LootView | null>(null),
   /** The Astromancers of the choice screen (GDD §7). */
   characters: signal<readonly { id: string; unlocked: boolean }[]>([]),
 };
@@ -240,6 +276,7 @@ export interface UiActions {
   /** One of the hub's people says its line. */
   speak: (speaker: Speaker) => void;
   openArchives: () => void;
+  openAtlas: () => void;
   continueNight: () => void;
   openOptions: () => void;
   setVolume: (volume: keyof VolumesView, value: number) => void;
