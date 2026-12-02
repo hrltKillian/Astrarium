@@ -27,8 +27,49 @@ export function signed(value: number): string {
   return signedNumbers.format(value);
 }
 
+/**
+ * The dev pseudo-locale (GDD §14.9): every text is accented, a third longer and bracketed, so
+ * that a text not going through `t` and a text that would overflow in French both stand out.
+ */
+let pseudo = false;
+
+export function usePseudoLocale(on: boolean): void {
+  pseudo = on;
+}
+
+const ACCENTED: Readonly<Record<string, string>> = {
+  a: 'á',
+  e: 'é',
+  i: 'î',
+  o: 'ö',
+  u: 'ü',
+  c: 'ç',
+  n: 'ñ',
+  A: 'Å',
+  E: 'É',
+  O: 'Ø',
+  U: 'Û',
+};
+const BRACES = /(\{[^}]*\})/;
+
+/** Placeholders and tooltip markup (`{name}`, `{status:burn}`) are kept as they are. */
+export function pseudoLocalize(template: string): string {
+  const parts = template.split(BRACES);
+  const accented = parts
+    .map((part) =>
+      BRACES.test(part)
+        ? part
+        : part.replace(/[aeiouAEOUcn]/g, (letter) => ACCENTED[letter] ?? letter),
+    )
+    .join('');
+  const plainLength = parts.filter((part) => !BRACES.test(part)).join('').length;
+  // The padding breaks like words do, every five dots.
+  const padding = '·'.repeat(Math.ceil(plainLength / 3)).replace(/(·{5})(?=·)/g, '$1 ');
+  return `⟦${accented}${padding}⟧`;
+}
+
 export function t(key: MessageKey, params?: MessageParams): string {
-  return formatMessage(en[key], params);
+  return formatMessage(pseudo ? pseudoLocalize(en[key]) : en[key], params);
 }
 
 export function isMessageKey(key: string): key is MessageKey {

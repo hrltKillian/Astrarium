@@ -15,6 +15,8 @@ body {
   place-items: center;
   font-family: var(--font-serif);
   color: var(--palette-silver);
+  /* Long words (French has many) wrap rather than overflow their panel. */
+  overflow-wrap: break-word;
 }
 
 /* Letterboxed stage at the logical ratio (--stage-ratio, set from render/layout): canvas and UI share it. */

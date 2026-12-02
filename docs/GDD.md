@@ -951,7 +951,7 @@ src/
                 # applyCssTokens (jetons et zones du HUD en variables CSS), styles/ ; plus tard : screens/, components/, tooltips/
   audio/        # audioService (contexte, bruitages, musique), sfx (recettes), intensity (directeur d'intensité du combat),
                 # music/ : theme (mode et tonique par acte), layers (mixage selon l'intensité), generativeMusic (Tone.js)
-  i18n/         # i18n.ts (t(), nombres via Intl), locales/en.json (fr plus tard) ; plus tard : pluriels, markup, pseudo-locale
+  i18n/         # i18n.ts (t(), nombres via Intl, pseudo-locale de dev), locales/en.json (fr plus tard) ; plus tard : pluriels
   input/        # bindings (actions ↔ touches physiques : pause, vitesses, Échap, sorts Q W E R), keyboard (écoute du clavier) ; plus tard : contextes par écran
   save/         # saveSlot (enveloppe versionnée, migrations, copie de secours)
   platform/     # storage (interface + mémoire), web/localStorageBackend ; electron/ plus tard
@@ -1055,6 +1055,7 @@ Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
   - Les info-bulles affichent les **valeurs calculées en direct**.
   - Le markup de mots-clés est en place depuis P2 (`{status:id}`). Les textes de contenu ont leurs clés `<type>.<id>.name` et `.description`, vérifiées par les tests.
   - Une **pseudo-locale** de dev, 30 % plus longue, révèle le texte codé en dur et les débordements prévisibles en français.
+  - **Fait en P9.4** : `?locale=pseudo` (dev seulement) accentue chaque texte, l'allonge d'un tiers et le met entre ⟦ ⟧ ; les marqueurs `{…}` restent intacts. La passe a parcouru le titre, le hub et ses stations, le choix du personnage, la carte et ses présages, le HUD de combat, les info-bulles et le panneau de sélection : aucun texte en dur (le code de l'interface n'en contient pas non plus). Seul débordement trouvé : la description d'un personnage ; les mots longs passent désormais à la ligne partout (`overflow-wrap`).
   - Polices woff2 OFL **auto-hébergées**, couvrant `éèêàçœ`.
 - **Input :** `input/bindings.ts` associe les actions aux touches physiques (`KeyboardEvent.code`, raccourcis modifiables) et `input/keyboard.ts` écoute le clavier. Les contextes par écran viendront avec les écrans. Le menu contextuel est bloqué sur le canvas, et Espace ne fait pas défiler la page itch.
 - **Sauvegarde :**
