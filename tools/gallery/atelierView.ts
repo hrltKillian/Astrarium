@@ -6,7 +6,10 @@ import astromancer from '@/render/art/recipes/avatars/astromancer';
 import { createAvatarView } from '@/render/avatarView';
 import { createCreatureView } from '@/render/creatureView';
 import { createTowerView, type TowerView } from '@/render/towerView';
-import { CREATURE_VISUALS, towerVisual } from '@/render/visuals';
+import { CREATURE_VISUALS, TOWER_VISUALS, towerVisual } from '@/render/visuals';
+
+/** Shown when the URL names a tower that has no recipe. */
+const DEFAULT_TOWER = { id: 'penitent_lantern', visual: 'tower/penitent_lantern' };
 import { haloMotion, type GallerySettings, type GalleryView, type MountView } from './settings';
 
 /** Atelier: every state of one tower, then the animated creatures and the avatar, zoomable. */
@@ -35,7 +38,7 @@ function buildTowerGrid(settings: GallerySettings, towers: TowerView[]): Contain
     grid.addChild(label(`★${rank}`, { x: -16, y: HEADER + row * CELL.height + 60 }));
     TOWER_STAGES.forEach((stage, column) => {
       const look = { stage, rank, seed: settings.seed };
-      const visual = towerVisual({ id: settings.tower, visual: settings.tower });
+      const visual = TOWER_VISUALS[settings.tower] ?? towerVisual(DEFAULT_TOWER);
       const tower = createTowerView(visual, look, haloMotion(settings));
       tower.view.position.set((column + 0.5) * CELL.width, HEADER + row * CELL.height + 128);
       grid.addChild(tower.view);

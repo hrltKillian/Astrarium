@@ -72,7 +72,7 @@ function regularWave(spec: WaveSpec, wave: number): WaveDef {
 /** Distinct affixes: an elite with two never has the same one twice. */
 function affixesOf(spec: WaveSpec, count: number): string[] {
   const affixes: string[] = [];
-  while (affixes.length < Math.min(count, spec.act.affixes.length)) {
+  while (affixes.length < Math.min(count, new Set(spec.act.affixes).size)) {
     const affix = pickFrom(spec.rng, spec.act.affixes);
     if (!affixes.includes(affix)) affixes.push(affix);
   }

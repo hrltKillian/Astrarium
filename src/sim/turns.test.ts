@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defineTower } from './definitions';
 import { QUIET_SETUP, SHOOTER } from './testSetup';
+import { lendTowerModifiers } from './owned';
 import { emit } from './triggers';
 import { createWorld, queueCommand, stepWorld } from './world';
 
@@ -56,5 +57,24 @@ describe('turning towers', () => {
       emit(world, { type: 'waveStarted', wave });
       expect(world.schoolCounts.get('rime')).toBe(2);
     }
+  });
+
+  it("take the school relics' loans of the school they turned to", () => {
+    const frost = defineTower({ ...SHOOTER, id: 'frost', school: 'rime' });
+    const world = createWorld({
+      ...QUIET_SETUP,
+      towers: { wheel: WHEEL, frost },
+      rules: { ...QUIET_SETUP.rules, startingGlimmer: 1000 },
+    });
+    lendTowerModifiers(world, 'rime_charm', {
+      school: 'rime',
+      modifiers: [{ stat: 'range', op: 'add', value: 1 }],
+    });
+    queueCommand(world, { type: 'build', tower: 'wheel', tile: [2, 2] });
+    stepWorld(world);
+    emit(world, { type: 'waveStarted', wave: 1 });
+    const wheel = world.towers[0];
+    expect(wheel?.def.school).toBe('rime');
+    expect(wheel?.stats.range).toBe(WHEEL.range + 1);
   });
 });

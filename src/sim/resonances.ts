@@ -1,10 +1,10 @@
 import type { SchoolId } from '@/core/tokens';
 import { runActionsAround } from './actions';
-import type { ResonanceDef, ResonanceTier, TowerDef, TowerStat } from './definitions';
+import type { ResonanceDef, ResonanceTier, TowerStat } from './definitions';
 import type { Modifier } from './stats';
 import { addHook, removeByOwner } from './triggers';
 import type { TowerGrowth } from './towerStages';
-import { turned } from './turns';
+import { schoolOf } from './turns';
 import type { World } from './world';
 
 /**
@@ -15,11 +15,6 @@ import type { World } from './world';
 const OWNER = 'resonance';
 const TIERS = [2, 4, 6] as const;
 const LAST_TIER = 6;
-
-/** A tower counts for the school it fights with this wave (the Wheel turns, GDD §7.2). */
-function schoolOf(world: World, base: TowerDef): SchoolId {
-  return turned(world, base).school;
-}
 
 /** Towers of each school on the map. */
 function countSchools(world: World): Map<SchoolId, number> {
