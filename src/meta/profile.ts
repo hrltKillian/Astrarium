@@ -14,6 +14,10 @@ export interface Profile {
   readonly talents: readonly string[];
   /** Milestones reached, which unlock content (GDD §10). */
   readonly milestones: readonly string[];
+  /** Dialogue lines already said in the hub (GDD §2.3). */
+  readonly heard: readonly string[];
+  /** How the last Night ended, and with whom: the hub's people speak of it. */
+  readonly lastNight?: { readonly outcome: 'victory' | 'defeat'; readonly character: string };
 }
 
 export const NEW_PROFILE: Profile = {
@@ -22,6 +26,7 @@ export const NEW_PROFILE: Profile = {
   stardust: 0,
   talents: [],
   milestones: [],
+  heard: [],
 };
 
 export const PROFILE_SLOT: SlotSpec = { key: 'profile', migrations: [] };
@@ -31,9 +36,13 @@ export function isUnlocked(profile: Profile, character: CharacterDef): boolean {
 }
 
 /** A Night ended, won or lost, bringing its Stardust. */
-export function afterNight(profile: Profile, night: { won: boolean; stardust: number }): Profile {
+export function afterNight(
+  profile: Profile,
+  night: { won: boolean; stardust: number; character: string },
+): Profile {
   return {
     ...profile,
+    lastNight: { outcome: night.won ? 'victory' : 'defeat', character: night.character },
     nightsEnded: profile.nightsEnded + 1,
     nightsWon: profile.nightsWon + (night.won ? 1 : 0),
     stardust: profile.stardust + night.stardust,

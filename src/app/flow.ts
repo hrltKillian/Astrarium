@@ -14,42 +14,40 @@ import type { Game } from './game';
 import { saveNight, saveProfile } from './nightSave';
 import { letGo } from './playerHand';
 import { afterNight, isUnlocked } from '@/meta/profile';
-import { learn, withTalents } from '@/meta/talents';
+import { withTalents } from '@/meta/talents';
 import { reach, reachedAt, withUnlocks, type Moment } from '@/meta/milestones';
 import { MILESTONES } from '@/content/milestones';
 import { TALENTS } from '@/content/talents';
 import type { RunSetup } from '@/run/definitions';
 import { stardustOf } from '@/run/stardust';
-import type { Volumes } from '@/audio/audioService';
 import {
   publishCanContinue,
-  publishCharacters,
-  publishVolumes,
   publishOmen,
   publishRitual,
   publishRun,
   publishScreen,
-  publishMechanism,
-  publishProfile,
   publishSpoils,
   publishStardust,
   publishUnlocked,
   publishVisit,
 } from './uiBridge';
+import { publishCharacters } from './hubBridge';
 
 /**
  * The game flow (GDD §14.8), written by hand: Title, then a Night across the constellation,
- * a combat at each fighting star, and the end of the Night. Hub and character choice come
- * with their phases.
+ * a combat at each fighting star, and the end of the Night. The hub's own screens are in
+ * hubFlow.
  */
 export type Flow =
   | { screen: 'title' }
   /** The Astrarium, between Nights (GDD §10). */
   | { screen: 'hub' }
-  /** The options, from the title (GDD §13). */
+  /** The options, from the hub (GDD §13). */
   | { screen: 'options' }
   /** The Mechanism's talents, from the hub (GDD §10). */
   | { screen: 'mechanism' }
+  /** The story heard so far, from the hub (GDD §10). */
+  | { screen: 'archives' }
   /** Choosing the Astromancer of a new Night (GDD §7, §14.8). */
   | { screen: 'characters' }
   /** On the map, maybe visiting a star that is not fought (GDD §5.1). */
@@ -57,7 +55,7 @@ export type Flow =
   | { screen: 'combat'; run: RunState; star: Star }
   | { screen: 'end'; run: RunState };
 
-function clearScreen(game: Game): void {
+export function clearScreen(game: Game): void {
   letGo(game);
   game.combat?.destroy();
   game.combat = null;
@@ -67,7 +65,7 @@ function clearScreen(game: Game): void {
 }
 
 /** Each step of a Night is saved; its end clears the save (GDD §14.9). */
-function enter(game: Game, flow: Flow): void {
+export function enter(game: Game, flow: Flow): void {
   game.flow = flow;
   publishScreen(flow.screen);
   if (!('run' in flow)) return;
@@ -109,7 +107,8 @@ function showEnd(game: Game, run: RunState): void {
   enter(game, { screen: 'end', run });
   const stardust = stardustOf(run);
   publishStardust(stardust);
-  game.profile = afterNight(game.profile, { won: run.outcome === 'victory', stardust });
+  const won = run.outcome === 'victory';
+  game.profile = afterNight(game.profile, { won, stardust, character: run.character });
   saveProfile(game.profileSlot, game.profile);
   progress(game, { kind: 'nightEnded', corruption: run.corruption });
 }
@@ -130,44 +129,6 @@ function progress(game: Game, moment: Moment): void {
   game.profile = reach(game.profile, reached);
   saveProfile(game.profileSlot, game.profile);
   publishUnlocked(reached.flatMap((milestone) => milestone.unlocks));
-}
-
-/** The Mechanism: a talent is learnt with Stardust (GDD §10). */
-export function showMechanism(game: Game): void {
-  publishMechanism(game.profile);
-  enter(game, { screen: 'mechanism' });
-}
-
-export function learnTalent(game: Game, id: string): void {
-  const talent = TALENTS.find((candidate) => candidate.id === id);
-  if (!talent) return;
-  game.profile = learn(game.profile, talent);
-  saveProfile(game.profileSlot, game.profile);
-  publishProfile(game.profile);
-  publishMechanism(game.profile);
-}
-
-/** The Astrarium: its stations over the turning clock (GDD §10). */
-export function showHub(game: Game): void {
-  clearScreen(game);
-  game.root.addChild(game.hubView.view);
-  publishProfile(game.profile);
-  enter(game, { screen: 'hub' });
-}
-
-export function showOptions(game: Game): void {
-  publishVolumes(game.settings);
-  enter(game, { screen: 'options' });
-}
-
-/** A volume of the options changes: heard at once, saved with the settings. */
-export function setVolume(game: Game, change: { volume: keyof Volumes; value: number }): void {
-  game.settings = { ...game.settings, [change.volume]: Math.min(1, Math.max(0, change.value)) };
-  game.audio.setVolumes(game.settings);
-  publishVolumes(game.settings);
-  game.settingsSlot.save(game.settings).catch((error: unknown) => {
-    console.warn('Settings not saved', error);
-  });
 }
 
 /** A new Night starts with the choice of its Astromancer; the locked ones show as such. */

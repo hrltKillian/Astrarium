@@ -6,6 +6,7 @@ import type { Offer, Outcome } from '@/run/reliquaries';
 import type { Spoils } from '@/run/rewards';
 import type { ActionsSummary, TowerSummary } from '@/sim/summary';
 import type { MessageKey } from '@/i18n/i18n';
+import type { Speaker } from '@/meta/dialogues';
 
 /** UI-facing snapshot of the game. Only the app layer writes these signals; components only read them. */
 export const loopView = {
@@ -114,9 +115,15 @@ export interface RiteView {
   mana: number;
 }
 
-/** The screens of the game flow (GDD §14.8); the hub comes later. */
+/** The screens of the game flow (GDD §14.8). */
 export type Screen =
-  'title' | 'hub' | 'mechanism' | 'options' | 'characters' | 'map' | 'combat' | 'end';
+  'title' | 'hub' | 'mechanism' | 'archives' | 'options' | 'characters' | 'map' | 'combat' | 'end';
+
+/** A line said in the hub (GDD §2.3), named by its id. */
+export interface SpeechView {
+  speaker: Speaker;
+  line: string;
+}
 
 /** A talent of the Mechanism, as its screen shows it (GDD §10). */
 export interface TalentView {
@@ -153,6 +160,12 @@ export const flowView = {
   /** The Stardust the player owns (GDD §10). */
   stardust: signal(0),
   talents: signal<readonly TalentView[]>([]),
+  /** The hub's people, and whether each has something new to say (GDD §2.3). */
+  voices: signal<readonly { speaker: Speaker; news: boolean }[]>([]),
+  /** The line just said in the hub. */
+  speech: signal<SpeechView | null>(null),
+  /** The story heard so far, oldest first (GDD §10: the Archives). */
+  archives: signal<readonly SpeechView[]>([]),
   /** The Astromancers of the choice screen (GDD §7). */
   characters: signal<readonly { id: string; unlocked: boolean }[]>([]),
 };
@@ -224,6 +237,9 @@ export interface UiActions {
   enterHub: () => void;
   openMechanism: () => void;
   learnTalent: (id: string) => void;
+  /** One of the hub's people says its line. */
+  speak: (speaker: Speaker) => void;
+  openArchives: () => void;
   continueNight: () => void;
   openOptions: () => void;
   setVolume: (volume: keyof VolumesView, value: number) => void;

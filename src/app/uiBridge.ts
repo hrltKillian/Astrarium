@@ -11,9 +11,6 @@ import { previewTower } from '@/sim/towerStats';
 import type { Star } from '@/run/constellation';
 import { corruptionTier } from '@/run/corruption';
 import { RUN_SETUP } from '@/content/run';
-import { TALENTS } from '@/content/talents';
-import type { Profile } from '@/meta/profile';
-import { canLearn } from '@/meta/talents';
 import { canReroll, usesFortune } from '@/run/fortune';
 import { outcomeOf, sealsOf } from '@/run/reliquaries';
 import { sigilOf } from '@/run/sigil';
@@ -30,7 +27,6 @@ import {
   type OmenView,
   type Screen,
   type SelectionView,
-  type VolumesView,
 } from '@/ui/store';
 
 /** Publishes the game state to the UI signals (the UI never reads game objects directly). */
@@ -47,7 +43,7 @@ function countdownSeconds(world: World): number | null {
 }
 
 /** Objects are new every frame: they only reach the signal when their content changed. */
-function publishIfChanged<T>(target: Signal<T>, value: T): void {
+export function publishIfChanged<T>(target: Signal<T>, value: T): void {
   if (JSON.stringify(value) !== JSON.stringify(target.value)) target.value = value;
 }
 
@@ -170,33 +166,6 @@ export function publishSelection(world: World, towerId: number | null): void {
 
 export function publishScreen(screen: Screen): void {
   flowView.screen.value = screen;
-}
-
-/** The Astromancers to choose from, and whether each is playable yet. */
-export function publishCharacters(characters: readonly { id: string; unlocked: boolean }[]): void {
-  publishIfChanged(flowView.characters, characters);
-}
-
-export function publishVolumes(volumes: VolumesView): void {
-  const { masterVolume, musicVolume, sfxVolume } = volumes;
-  publishIfChanged(flowView.volumes, { masterVolume, musicVolume, sfxVolume });
-}
-
-/** What the player keeps from Night to Night, as the hub shows it (GDD §10). */
-export function publishProfile(profile: { stardust: number; nightsWon: number }): void {
-  flowView.stardust.value = profile.stardust;
-}
-
-/** The Mechanism's talents: learnt, within reach, or out of it (GDD §10). */
-export function publishMechanism(profile: Profile): void {
-  const talents = TALENTS.map((talent) => ({
-    id: talent.id,
-    branch: talent.branch,
-    cost: talent.cost,
-    learnt: profile.talents.includes(talent.id),
-    available: canLearn(profile, talent),
-  }));
-  publishIfChanged(flowView.talents, talents);
 }
 
 const LOOT_KINDS = [
