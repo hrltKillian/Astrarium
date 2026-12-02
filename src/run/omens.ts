@@ -16,6 +16,13 @@ export function visibleMap(run: RunState): Constellation {
   return { ...run.map, stars };
 }
 
+/** The Hollow a star's omen names: its families, and for a red or black star the act's elites. */
+export function omenFamilies(run: RunState, star: Star): readonly string[] {
+  const elites = run.setup.acts[run.act]?.elites ?? [];
+  const elite = star.kind === 'elite' || star.kind === 'blackStar';
+  return elite ? [...star.families, ...elites] : star.families;
+}
+
 export function isFogged(run: RunState, star: Star): boolean {
   const row = currentStar(run)?.row ?? -1;
   return star.row > row + run.setup.omenRange;

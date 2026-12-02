@@ -4,7 +4,7 @@ import { combatFor } from '@/run/combatSetup';
 import { rerollReliquary } from '@/run/fortune';
 import { openReliquary } from '@/run/reliquaries';
 import { corruptionTier } from '@/run/corruption';
-import { isFogged, visibleMap } from '@/run/omens';
+import { isFogged, omenFamilies, visibleMap } from '@/run/omens';
 import { resultOf, settleCombat } from '@/run/rewards';
 import { isVisit, leave, staysOpen, take } from '@/run/visits';
 import {
@@ -271,7 +271,9 @@ export function hoverStar(game: Game, starId: string | null): void {
       reachable,
       fogged: true,
     });
-  } else publishOmen({ ...star, reachable, fogged: false });
+  } else {
+    publishOmen({ ...star, families: omenFamilies(flow.run, star), reachable, fogged: false });
+  }
 }
 
 /** A finished combat: the Star Core and the sanctuary carry on, won or lost. */
@@ -284,7 +286,8 @@ export function leaveCombat(game: Game): void {
   publishSpoils(settleCombat(run, star, result));
   game.profile = discover(game.profile, sightings(world.met, run.grimoire));
   saveProfile(game.profileSlot, game.profile);
-  const schools = world.towers.map((tower) => tower.base.school);
+  // Each tower counts for the school it fought with (the Wheel of Augurs turns).
+  const schools = world.towers.map((tower) => tower.def.school);
   const unlocked = result.won ? progress(game, { kind: 'combatWon', schools }) : [];
   publishUnlocked(unlocked);
   if (run.outcome === 'playing') showMap(game, run);

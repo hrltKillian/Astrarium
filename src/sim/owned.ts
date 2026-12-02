@@ -3,6 +3,7 @@ import type { EnemyStat, TowerDef, TowerStat } from './definitions';
 import type { Modifier } from './stats';
 import { removeByOwner } from './triggers';
 import type { TowerGrowth } from './towerStages';
+import { schoolOf } from './turns';
 import type { World } from './world';
 
 /**
@@ -39,7 +40,7 @@ export function createOwnedEffects(): OwnedEffects {
 
 export function ownedTowerModifiers(world: World, tower: TowerGrowth): Modifier<TowerStat>[] {
   return [...world.owned.towerModifiers.values()].flatMap((loan) => {
-    const school = loan.school === undefined || loan.school === tower.base.school;
+    const school = loan.school === undefined || loan.school === schoolOf(world, tower.base);
     const type = loan.towers === undefined || loan.towers.includes(tower.base.id);
     return school && type ? loan.modifiers : [];
   });

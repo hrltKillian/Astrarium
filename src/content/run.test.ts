@@ -52,9 +52,11 @@ describe('run content', () => {
     }
   });
 
-  it('gives each act a boss and affixes that exist', () => {
+  it('gives each act a boss, elites and distinct affixes that exist', () => {
     for (const act of RUN_SETUP.acts) {
       expect(ACT1_COMBAT.enemies[act.boss], act.boss).toBeDefined();
+      for (const id of act.elites ?? []) expect(ACT1_COMBAT.enemies[id], id).toBeDefined();
+      expect(new Set(act.affixes).size).toBe(act.affixes.length);
       for (const affix of act.affixes) expect(ACT1_COMBAT.affixes[affix], affix).toBeDefined();
     }
   });

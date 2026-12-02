@@ -1,4 +1,5 @@
 import { nextFloat } from '@/core/rng';
+import type { SchoolId } from '@/core/tokens';
 import type { TowerDef, TowerTurn } from './definitions';
 import { layoutChanged } from './layout';
 import { addHook } from './triggers';
@@ -21,6 +22,11 @@ export function turnsOf(world: World, def: TowerDef): readonly TowerTurn[] {
   );
   const open = turns.filter((turn) => schools.has(turn.school));
   return open.length > 0 ? open : turns;
+}
+
+/** The school a tower fights with this wave: its own, or the turn it took (GDD §7.2). */
+export function schoolOf(world: World, def: TowerDef): SchoolId {
+  return def.turns ? turned(world, def).school : def.school;
 }
 
 /** The tower as it fights this wave. */
