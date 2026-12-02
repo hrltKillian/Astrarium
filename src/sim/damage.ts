@@ -30,7 +30,8 @@ function harm(world: World, enemy: Enemy, amount: number): void {
   enemy.alive = false;
   world.glimmer += enemy.def.reward;
   gainMana(world, world.setup.rules.mana.perKill);
-  world.fx.push({ type: 'death', enemyId: enemy.id, at: enemy.position });
+  const boss = enemy.def.archetype === 'boss';
+  world.fx.push({ type: 'death', enemyId: enemy.id, at: enemy.position, boss });
   emit(world, { type: 'enemyKilled', enemy });
 }
 

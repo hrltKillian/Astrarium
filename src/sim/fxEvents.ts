@@ -8,7 +8,7 @@ import type { Point } from '@/core/vec2';
 export type FxEvent =
   | { type: 'waveStart'; wave: number }
   | { type: 'leak'; enemyId: number; at: Point }
-  | { type: 'death'; enemyId: number; at: Point }
+  | { type: 'death'; enemyId: number; at: Point; boss: boolean }
   | { type: 'towerBuilt'; towerId: number }
   | { type: 'towerUpgraded'; towerId: number }
   | { type: 'towerSold'; at: Point }
@@ -22,7 +22,7 @@ export type FxEvent =
   /** Two statuses met (radius 0 when it only strikes the enemy itself). */
   | { type: 'reaction'; reaction: string; at: Point; radius: number; schools: readonly SchoolId[] }
   | { type: 'discharge'; from: Point; to: Point; school: SchoolId }
-  | { type: 'crit'; at: Point }
+  | { type: 'crit'; at: Point; amount: number }
   /** Towers silenced by a saboteur or an explosion (radius in tiles). */
   | { type: 'sabotage'; at: Point; radius: number }
   | { type: 'dispel'; at: Point; radius: number }

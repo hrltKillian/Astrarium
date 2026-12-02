@@ -13,6 +13,7 @@ import { createZoneViews } from './zoneViews';
 import { createGroundMarks } from './groundMarks';
 import { createLightLayer, type BloomQuality } from './lightLayer';
 import { createScreenShake } from './screenShake';
+import { createFloatingNumbers } from './floatingNumbers';
 import { buildSanctuaryGround } from './sanctuaryGround';
 
 /**
@@ -56,6 +57,12 @@ export const FULL_LOOK: SceneLook = {
 
 export type SceneOptions = EntityViewOptions & { look?: SceneLook };
 
+/** The sanctuary's ground, drawn once: its paths and its terrain. */
+function groundOf(world: World): Container {
+  const paths = world.routes.map((route) => route.points.map(toScreen));
+  return buildSanctuaryGround(paths, world.setup.terrain);
+}
+
 export function createCombatScene(world: World, options: SceneOptions = {}): CombatScene {
   const look = options.look ?? FULL_LOOK;
   const view = new Container();
@@ -68,11 +75,9 @@ export function createCombatScene(world: World, options: SceneOptions = {}): Com
   const zoneLayer = new Container();
   const beams = createBeams();
   const marks = createGroundMarks();
+  const numbers = createFloatingNumbers();
   view.addChild(
-    buildSanctuaryGround(
-      world.routes.map((route) => route.points.map(toScreen)),
-      world.setup.terrain,
-    ),
+    groundOf(world),
     marks.view,
     trailLayer,
     zoneLayer,
@@ -80,6 +85,7 @@ export function createCombatScene(world: World, options: SceneOptions = {}): Com
     preview.view,
     entityLayer,
     createLightLayer(look.bloom, beams.view, particles.view, fxLayer),
+    numbers.view,
   );
   const zones = createZoneViews(zoneLayer);
   const entities = createEntityViews(entityLayer, options);
@@ -89,7 +95,7 @@ export function createCombatScene(world: World, options: SceneOptions = {}): Com
   return {
     view,
     handleFx(current) {
-      playFx(current, { fx, particles, entities, marks, shake });
+      playFx(current, { fx, particles, entities, marks, shake, numbers });
     },
     render(current, frame) {
       links.update(current);
@@ -100,6 +106,7 @@ export function createCombatScene(world: World, options: SceneOptions = {}): Com
       fx.update(frame.deltaMs);
       particles.update(frame.deltaMs);
       shake.update(frame.timeMs);
+      numbers.update(frame.deltaMs);
     },
     setPreview: preview.set,
     particleCount: () => particles.count(),

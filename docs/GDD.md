@@ -787,6 +787,7 @@ Tout est généré en code, sans aucun fichier image.
   - Impacts : flash, nombres de dégâts, léger tremblement d'écran (désactivable).
   - Morts : les ennemis se dissolvent en gouttes d'encre et en poussières d'étoile.
   - Ralenti sur le coup fatal d'un boss.
+  - **Fait en P9.3** : les coups critiques font monter leur montant au-dessus de l'ennemi (`render/combat/floatingNumbers.ts`, textes bitmap tirés d'une réserve de 48) ; le coup fatal du boss ralentit le temps au quart pendant 1,2 s (`app/combatSession.ts`), simulation comprise. Le tremblement d'écran est fait en P9.1.
 - **Accessibilité :** option de réduction des flashs, tremblement d'écran désactivable, rareté lisible sans les couleurs (nombre de sceaux, formes).
 - **Outillage :** une **galerie visuelle** de développement, `/tools/gallery/` avec `npm run dev`, hors du build de prod. Elle a deux vues :
   - **En jeu (taille réelle)** : le vrai combat (simulation et scène du jeu) sur le sanctuaire de l'acte 1, avec les zones du HUD. Des tours sont posées d'office, à tous les stades et rangs, en ligne, en colonne et en bloc 2×2 pour juger leurs chevauchements ; les vagues s'enchaînent en boucle ;

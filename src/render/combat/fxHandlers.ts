@@ -7,6 +7,7 @@ import { TILE_SIZE, toScreen } from '../layout';
 import type { CombatFx } from './combatFx';
 import type { GroundMarks } from './groundMarks';
 import type { EntityViews } from './entityViews';
+import type { FloatingNumbers } from './floatingNumbers';
 import type { Particles } from './particles';
 import type { ScreenShake } from './screenShake';
 
@@ -21,6 +22,7 @@ export interface FxContext {
   entities: EntityViews;
   marks: GroundMarks;
   shake: ScreenShake;
+  numbers: FloatingNumbers;
 }
 
 function towerOf(world: World, id: number): Tower | undefined {
@@ -128,8 +130,9 @@ const FX_HANDLERS: Handlers<FxEvent, FxContext> = {
     fx.flash(at, 30, PALETTE.gold);
     particles.burst({ at, count: 10, color: PALETTE.gold, speed: 80 });
   },
-  crit: (event, { fx, particles }) => {
+  crit: (event, { fx, particles, numbers }) => {
     const at = toScreen(event.at);
+    numbers.show(at, event.amount, PALETTE.gold);
     fx.flash(at, 22, PALETTE.gold);
     particles.burst({ at, count: 8, color: PALETTE.gold, speed: 120 });
   },
