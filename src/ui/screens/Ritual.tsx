@@ -73,7 +73,7 @@ function OfferCard({ offer, starshards, onChoose }: OfferCardProps) {
       <span class={choices.hint}>{t(contentKey(`ritual.kind.${offer.kind}`))}</span>
       <span class={choices.cardTitle}>{t(nameKey(offer.kind, offer.id))}</span>
       <span style={{ color: `var(--rarity-${offer.rarity})` }}>
-        {t(contentKey(`rarity.${offer.rarity}.name`))}
+        {t(nameKey('rarity', offer.rarity))}
       </span>
       <RichText text={t(descriptionKey(offer.kind, offer.id))} />
       <span class={hud.gold}>{note}</span>

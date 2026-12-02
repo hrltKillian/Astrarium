@@ -38,6 +38,11 @@ const CHOICES: Readonly<Record<Rarity, number>> = {
   divine: 2,
 };
 
+/** How many offers a reliquary of this rarity shows (GDD §6). */
+export function choicesOf(rarity: Rarity): number {
+  return CHOICES[rarity];
+}
+
 const rank = (rarity: Rarity): number => RARITIES.indexOf(rarity);
 
 /** Every item the run may still find: owned relics are left out, they cannot be doubled. */

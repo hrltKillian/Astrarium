@@ -17,8 +17,7 @@ const EFFECT_TEXT: { readonly [K in RunEffect['type']]: (effect: EffectOf<K>) =>
   corruption: ({ amount }) => t('effect.corruption', { amount: signed(amount) }),
   heal: ({ amount }) =>
     amount < 0 ? t('effect.wound', { amount: -amount }) : t('effect.heal', { amount }),
-  reliquary: ({ rarity }) =>
-    t('effect.reliquary', { rarity: t(contentKey(`rarity.${rarity}.name`)) }),
+  reliquary: ({ rarity }) => t('effect.reliquary', { rarity: t(nameKey('rarity', rarity)) }),
   curse: () => t('effect.curse'),
   rankUp: () => t('effect.rankUp'),
   relic: ({ id }) => t('effect.relic', { name: t(nameKey('relic', id)) }),

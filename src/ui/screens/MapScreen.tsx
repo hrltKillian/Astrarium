@@ -1,4 +1,4 @@
-import { contentKey, descriptionKey, nameKey, t } from '@/i18n/i18n';
+import { descriptionKey, nameKey, t } from '@/i18n/i18n';
 import hud from '../hud/hud.module.css';
 import { runView, type UiActions } from '../store';
 import { Ritual } from './Ritual';
@@ -39,9 +39,7 @@ function SpoilsLine() {
       <span class={hud.gold}>{t('map.spoils', { starshards })}</span>
       {corruption > 0 && <span>{t('map.spoilsCorruption', { corruption })}</span>}
       {reliquary && (
-        <span>
-          {t('map.spoilsReliquary', { rarity: t(contentKey(`rarity.${reliquary}.name`)) })}
-        </span>
+        <span>{t('map.spoilsReliquary', { rarity: t(nameKey('rarity', reliquary)) })}</span>
       )}
     </section>
   );

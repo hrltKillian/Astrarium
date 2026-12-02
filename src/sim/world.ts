@@ -155,6 +155,8 @@ export interface World extends Ground {
   turn: number;
   /** Rarities of the reliquaries slain Carriers leave to the Night (GDD §4.8, §6). */
   found: string[];
+  /** Kinds of enemy that came onto the sanctuary, for the Atlas (GDD §10). */
+  met: string[];
   /** Spells' blessings on the towers, while they last (GDD §4.6). */
   blessings: Blessing[];
   /** Vials carried, by slot (GDD §8). */
@@ -199,6 +201,7 @@ export function createWorld(setup: CombatSetup, seed = 1): World {
     fortune: 0,
     turn: 0,
     found: [],
+    met: [],
     blessings: [],
     vials: [...(setup.vials?.carried ?? [])],
     waves: createWaveState(setup.rules),

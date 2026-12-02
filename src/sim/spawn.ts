@@ -54,6 +54,7 @@ export function addEnemy(world: World, def: EnemyDef, arrival: Arrival | number 
     alive: true,
   };
   world.enemies.push(enemy);
+  if (!world.met.includes(def.id)) world.met.push(def.id);
   return enemy;
 }
 

@@ -14,6 +14,7 @@ import type { Game } from './game';
 import { saveNight, saveProfile } from './nightSave';
 import { letGo } from './playerHand';
 import { afterNight, isUnlocked } from '@/meta/profile';
+import { discover, sightings } from '@/meta/atlas';
 import { withTalents } from '@/meta/talents';
 import { reach, reachedAt, withUnlocks, type Moment } from '@/meta/milestones';
 import { MILESTONES } from '@/content/milestones';
@@ -48,6 +49,8 @@ export type Flow =
   | { screen: 'mechanism' }
   /** The story heard so far, from the hub (GDD §10). */
   | { screen: 'archives' }
+  /** The codex of what was met, and the loot tables, from the hub (GDD §10). */
+  | { screen: 'atlas' }
   /** Choosing the Astromancer of a new Night (GDD §7, §14.8). */
   | { screen: 'characters' }
   /** On the map, maybe visiting a star that is not fought (GDD §5.1). */
@@ -261,6 +264,8 @@ export function leaveCombat(game: Game): void {
   };
   publishUnlocked([]);
   publishSpoils(settleCombat(run, star, result));
+  game.profile = discover(game.profile, sightings(world.met, run.grimoire));
+  saveProfile(game.profileSlot, game.profile);
   if (result.won)
     progress(game, { kind: 'combatWon', schools: world.towers.map((tower) => tower.base.school) });
   if (run.outcome === 'playing') showMap(game, run);

@@ -159,3 +159,51 @@
   overflow-y: auto;
   padding: 1.5em;
 }
+
+/* The Atlas: its pages, its entries in a grid, and the loot tables (GDD §10). */
+.pages {
+  display: flex;
+  gap: 0.5em;
+}
+
+.entries {
+  display: grid;
+  grid-template-columns: repeat(4, 15em);
+  gap: 0.7em;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.entry {
+  display: grid;
+  align-content: start;
+  gap: 0.3em;
+  padding: 0.8em;
+  font-size: 0.9em;
+}
+
+.loot {
+  display: grid;
+  gap: 1em;
+  width: 52em;
+  max-height: 62vh;
+  overflow-y: auto;
+  padding: 1.5em;
+}
+
+.rules {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 0.3em;
+}
+
+.rarities {
+  display: grid;
+  gap: 0.8em;
+}
+
+.rarities section {
+  display: grid;
+  gap: 0.2em;
+}
