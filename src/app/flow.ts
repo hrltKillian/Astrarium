@@ -171,6 +171,7 @@ function startCombat(game: Game, run: RunState, star: Star): void {
   clearScreen(game);
   const setup = combatFor(RUN_COMBAT, run, star);
   game.combat = createCombatSession(setup, game.root, {
+    look: game.settings,
     listen: (world) => {
       game.audio.hear(world);
       for (const moment of hintsOf(world)) hint(game, moment);

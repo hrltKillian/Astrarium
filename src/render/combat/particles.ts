@@ -84,7 +84,8 @@ function age(spark: Spark, deltaMs: number): boolean {
   return true;
 }
 
-export function createParticles(): Particles {
+/** `density` is the share of each burst's sparks drawn (GDD §13: particle density). */
+export function createParticles(density = 1): Particles {
   const view = new ParticleContainer({ dynamicProperties: { position: true, color: true } });
   view.blendMode = 'add';
   const sparks = createSparks(view);
@@ -93,7 +94,8 @@ export function createParticles(): Particles {
   return {
     view,
     burst(burst) {
-      for (let i = 0; i < burst.count; i++) {
+      const count = Math.max(1, Math.round(burst.count * density));
+      for (let i = 0; i < count; i++) {
         const spark = sparks[next];
         if (spark) launch(spark, burst);
         next = (next + 1) % PARTICLE_CAPACITY;

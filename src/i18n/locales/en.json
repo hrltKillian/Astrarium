@@ -606,5 +606,13 @@
   "hint.leak": "A Hollow reached the Star Core and wounded it. The wound lasts the whole Night; Altars can mend it.",
   "hint.reliquary": "You won a reliquary. Unseal it from the map: its seals break one by one, then you keep one of its offers. A tower you already own climbs a rank instead.",
   "hint.visit": "Not every star is a fight. Crypts, Altars, Omens and the Peddler trade with your Night; leave when you are done.",
-  "hint.corruption": "Your Corruption rises. Past each threshold the Hollow grow stronger, and the reliquaries richer. Altars can lower it."
+  "hint.corruption": "Your Corruption rises. Past each threshold the Hollow grow stronger, and the reliquaries richer. Altars can lower it.",
+  "options.particles": "Sparks",
+  "options.bloom": "Glow",
+  "options.bloom.off": "Off",
+  "options.bloom.low": "Low",
+  "options.bloom.high": "High",
+  "options.reduceFlashes": "Fewer flashes",
+  "options.screenShake": "Screen shake",
+  "options.fastRitual": "Fast ritual"
 }

@@ -18,10 +18,16 @@ const BLOOM = {
   resolution: 0.5,
 } as const;
 
-export function createLightLayer(...children: Container[]): Container {
+/** The options trade the bloom's finesse for speed, or turn it off (GDD §13, §17). */
+export type BloomQuality = 'off' | 'low' | 'high';
+
+const LOW_BLOOM = { ...BLOOM, quality: 2, resolution: 0.25 } as const;
+
+export function createLightLayer(quality: BloomQuality, ...children: Container[]): Container {
   const layer = new Container();
   layer.addChild(...children);
-  layer.filters = [new AdvancedBloomFilter(BLOOM)];
+  if (quality === 'off') return layer;
+  layer.filters = [new AdvancedBloomFilter(quality === 'high' ? BLOOM : LOW_BLOOM)];
   layer.filterArea = new Rectangle(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
   return layer;
 }

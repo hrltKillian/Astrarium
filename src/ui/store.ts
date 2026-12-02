@@ -5,8 +5,10 @@ import type { House, NodeKind, Rarity, RunEffect } from '@/run/definitions';
 import type { Offer, Outcome } from '@/run/reliquaries';
 import type { Spoils } from '@/run/rewards';
 import type { ActionsSummary, TowerSummary } from '@/sim/summary';
+import type { Volumes } from '@/audio/audioService';
 import type { MessageKey } from '@/i18n/i18n';
 import type { AtlasKind } from '@/meta/atlas';
+import type { SceneLook } from '@/render/combat/combatScene';
 import type { Speaker } from '@/meta/dialogues';
 import type { HintMoment } from '@/meta/hints';
 
@@ -169,12 +171,11 @@ export interface TalentView {
   available: boolean;
 }
 
-/** The three volumes of the options, from 0 to 1 (GDD §13). */
-export interface VolumesView {
-  masterVolume: number;
-  musicVolume: number;
-  sfxVolume: number;
-}
+/**
+ * The options (GDD §13): the volumes, from 0 to 1; how the combat looks; the ritual's pace
+ * (GDD §6: a fast ritual).
+ */
+export type OptionsView = Volumes & SceneLook & { fastRitual: boolean };
 
 /** A star of the constellation under the pointer, with its omen (GDD §5.2). */
 export interface OmenView {
@@ -191,7 +192,7 @@ export const flowView = {
   screen: signal<Screen>('title'),
   /** A saved Night can be resumed (GDD §14.9). */
   canContinue: signal(false),
-  volumes: signal<VolumesView>({ masterVolume: 0, musicVolume: 0, sfxVolume: 0 }),
+  options: signal<OptionsView | null>(null),
   /** The Stardust the player owns (GDD §10). */
   stardust: signal(0),
   talents: signal<readonly TalentView[]>([]),
@@ -283,7 +284,7 @@ export interface UiActions {
   openAtlas: () => void;
   continueNight: () => void;
   openOptions: () => void;
-  setVolume: (volume: keyof VolumesView, value: number) => void;
+  setOption: <K extends keyof OptionsView>(option: K, value: OptionsView[K]) => void;
   chooseCharacter: (id: string) => void;
   /** Leaves a finished combat: back to the map, or to the end of the Night. */
   leaveCombat: () => void;

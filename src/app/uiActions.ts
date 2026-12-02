@@ -14,7 +14,7 @@ import {
 } from './flow';
 import {
   learnTalent,
-  setVolume,
+  setOption,
   showArchives,
   showAtlas,
   showHub,
@@ -40,7 +40,7 @@ type HubActions = Pick<
   | 'openArchives'
   | 'openAtlas'
   | 'openOptions'
-  | 'setVolume'
+  | 'setOption'
   | 'backToTitle'
 >;
 type NightActions = Omit<UiActions, keyof CombatActions | keyof HubActions>;
@@ -72,8 +72,8 @@ function hubActions(game: Game): HubActions {
     openOptions: () => {
       showOptions(game);
     },
-    setVolume: (volume, value) => {
-      setVolume(game, { volume, value });
+    setOption: (option, value) => {
+      setOption(game, option, value);
     },
     backToTitle: () => {
       showTitle(game);
