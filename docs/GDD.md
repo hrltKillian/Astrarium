@@ -207,7 +207,7 @@ L'historique des écarts par rapport à la v1 est au §19.
 - **Les ennemis suivent exactement le même modèle** : des archétypes de base, des données et des traits partagés (voir §4.8).
 - **On n'écrit du nouveau code que pour un nouvel archétype ou un nouvel effet réellement nécessaire,** jamais pour une tour en particulier. Ajouter une tour revient à ajouter un fichier de données, une recette visuelle et des clés i18n.
   - Chaque fichier de `content/towers/` (et de `content/enemies/`) s'inscrit tout seul dans le registre (`content/registry.ts`), et chaque recette visuelle par son export par défaut (`render/visuals.ts`).
-  - Une tour qui n'a pas encore sa recette s'affiche en obélisque provisoire aux couleurs de son école, jusqu'à P7.
+  - Chaque tour a sa recette (P5.4) ; une recette manquante fait échouer les tests de contenu.
   - Un Soutien ne tire pas : il prête ses modificateurs aux tours qui attaquent dans son rayon, et des fils de constellation montrent ces liens. Exemple : la Harpe des Vents donne +25 % de cadence.
   - L'Artillerie tire comme un Tireur : c'est son projectile en cloche, avec explosion et zone en option, qui fait la différence (un seul code de tir).
   - Le Cône frappe tous les ennemis dans son angle, orienté vers le premier ennemi. Le Rayon reste sur un ennemi et monte en puissance jusqu'à un plafond ; il repart du bas s'il change de cible.
@@ -308,7 +308,7 @@ Il y a 6 écoles au total, dont 3 dans la démo.
 | **Essaim**   | Groupe de petites unités qui apparaissent ensemble et se déplacent en nuée                      | Taille du groupe, dispersion                            | Essaim d'encre                                                                              |
 | **Boss**     | Enchaîne des phases décrites en données : chaque seuil de PV active des traits ou des capacités | Liste des phases                                        | Berger d'Encre                                                                              |
 
-**Traits partagés.** Un trait est une seule implémentation dans `sim/traits/`, combinable sur n'importe quel archétype :
+**Traits partagés.** Un trait est une seule implémentation dans `sim/traits.ts`, combinable sur n'importe quel archétype :
 
 - `invisible` : Voilé
 - `phase` : Spectre
@@ -466,7 +466,7 @@ Un **élite** est un ennemi normal auquel on ajoute des affixes : il n'existe pa
 >   - élite : 40 Éclats, +10 de Corruption et un reliquaire rare ;
 >   - boss : 100 Éclats et un reliquaire légendaire.
 >     La carte montre le butin du dernier combat.
-> - Une **Étoile noire** par acte, ajoutée au bout d'une rangée du milieu : un détour depuis la rangée d'avant vers celle d'après. Cachée et inaccessible sous 50 de Corruption. Ses vagues se battent comme deux rangées plus loin, avec des élites à deux affixes. Elle rapporte 120 Éclats, de la Corruption et un reliquaire légendaire (divin quand les fragments divins existeront, P7).
+> - Une **Étoile noire** par acte, ajoutée au bout d'une rangée du milieu : un détour depuis la rangée d'avant vers celle d'après. Cachée et inaccessible sous 50 de Corruption. Ses vagues se battent comme deux rangées plus loin, avec des élites à deux affixes. Elle rapporte 120 Éclats, de la Corruption et un reliquaire légendaire (divin quand les fragments divins existeront, après la démo).
 > - Les étoiles qui ne se combattent pas (`run/visits.ts`) proposent des choix, tous décrits par une même liste d'**effets de run** en données (`run/effects.ts` : Éclats, Corruption, soin du Cœur, reliquaire, malédiction, rang de tour, relique, sort, levée de malédiction). Un choix peut coûter des Éclats. On peut toujours repartir sans rien prendre.
 >   - Crypte : reliquaire rare, ou sceau interdit (reliquaire épique, malédiction, +15 de Corruption).
 >   - Autel : soigner 10 PV du Cœur, purifier (−15 de Corruption et la plus ancienne malédiction levée) ou méditer (un rang pour une tour du Grimoire).
@@ -599,7 +599,7 @@ Trois actes, plus un acte secret. Chaque acte a une **carte-constellation** (env
   - un éclat révèle les cartes ;
   - un clic brise tous les sceaux d'un coup.
 - Le reliquaire maudit est le sceau interdit de la Crypte : rareté +1, malédiction et Corruption, exprimés en effets de run (§5.1).
-- Pas encore là : l'option « Rituel rapide » (P9), les fragments divins (P7) et les mini-reliquaires des Porteurs (P7).
+- Fait depuis : le rituel rapide (P9.1) et les trouvailles des Porteurs (P7). Pas encore là : les fragments divins, reportés après la démo.
 
 ---
 
@@ -680,7 +680,7 @@ Chaque personnage a un passif, éventuellement une ressource propre, un avatar (
   - Dent de Creux : chaque fuite rapporte de la Lueur.
 - **Consommables :** des fioles à usage unique en combat, souvent lâchées par les Porteurs. Environ 5 dans la démo.
   - **Fait en P7.5** (`content/vials.ts`, `sim/systems/vials.ts`) : cinq fioles (braises, givre, lumière, étoiles, soin), chacune une rafale sur tous les Creux (la même donnée que le Rite). La Nuit en porte trois au plus, d'un combat à l'autre ; un bouton par fiole dans le panneau de droite. Un Porteur tué laisse une fiole tant qu'un emplacement est libre, sinon un reliquaire commun. Le Colporteur en vend une (30 Éclats). La sauvegarde passe en version 3.
-- **Fait en P7.4** : vingt reliques. Celles qui ne font que prêter des modificateurs tiennent en une ligne grâce à deux fabriques (`towerRelic`, `hollowRelic` dans `sim/relics.ts`) : Couronne de braises, Lanterne de givre, Verre d'orage, Compas stellaire, Cœur de verre, Miroir de lune (écho), Voile de deuil, Racine de fer, Bougie noire (deux prêts). Les autres passent par le TriggerBus : Écailles dorées (Lueur à chaque vague), Encrier (mana par victime), Halo brisé (Lueur par réaction), Cloche du pèlerin (première fuite de chaque vague épargnée), Poussière de comète (toutes les 20 victimes, frappe tous les Creux). Les reliques d'effet de run (Astrolabe fêlé, Dé pipé) viendront avec leurs points d'extension.
+- **Fait en P7.4** : vingt reliques. Celles qui ne font que prêter des modificateurs tiennent en une ligne grâce à deux fabriques (`towerRelic`, `hollowRelic` dans `sim/relics.ts`) : Couronne de braises, Lanterne de givre, Verre d'orage, Compas stellaire, Cœur de verre, Miroir de lune (écho), Voile de deuil, Racine de fer, l'Œil du cartographe ; la Bougie noire fait deux prêts à la main. Les autres passent par le TriggerBus : Écailles dorées (Lueur à chaque vague), Encrier (mana par victime), Halo brisé (Lueur par réaction), Cloche du pèlerin (première fuite de chaque vague épargnée), Poussière de comète (toutes les 20 victimes, frappe tous les Creux). Les reliques d'effet de run (Astrolabe fêlé, Dé pipé) viendront avec leurs points d'extension.
 - **Malédictions :** effets négatifs persistants, retirables chez le Colporteur ou à un Autel.
   - **Fait en P3** (`content/curses/`, une par fichier) : elles se portent en combat comme des reliques (même `defineRelic`, mêmes points d'extension). Trois pour l'instant : Lentille fêlée (−10 % de portée des tours), Ténèbres agitées (Creux +10 % de vitesse), Lourd tribut (chaque fuite coûte 1 PV de plus). La barre de la run les affiche, avec leur effet au survol.
 
@@ -789,7 +789,7 @@ Tout est généré en code, sans aucun fichier image.
   - Ralenti sur le coup fatal d'un boss.
   - **Fait en P9.3** : les coups critiques font monter leur montant au-dessus de l'ennemi (`render/combat/floatingNumbers.ts`, textes bitmap tirés d'une réserve de 48) ; le coup fatal du boss ralentit le temps au quart pendant 1,2 s (`app/combatSession.ts`), simulation comprise. Le tremblement d'écran est fait en P9.1.
 - **Accessibilité :** option de réduction des flashs, tremblement d'écran désactivable, rareté lisible sans les couleurs (nombre de sceaux, formes).
-- **Outillage :** une **galerie visuelle** de développement, `/tools/gallery/` avec `npm run dev`, hors du build de prod. Elle a deux vues :
+- **Outillage :** une **galerie visuelle** de développement, `/tools/gallery/` avec `npm run dev`, hors du build de prod. Elle a trois vues :
   - **En jeu (taille réelle)** : le vrai combat (simulation et scène du jeu) sur le sanctuaire de l'acte 1, avec les zones du HUD. Des tours sont posées d'office, à tous les stades et rangs, en ligne, en colonne et en bloc 2×2 pour juger leurs chevauchements ; les vagues s'enchaînent en boucle ;
   - **Atelier** : tous les états d'une recette (tours, puis chaque Creux et l'avatar), avec zoom (`?view=atelier&zoom=4`) ;
   - **Stress** : la scène de stress fixe avec l'overlay de performance (`?view=stress`, voir §14.12 et `docs/perf-log.md`).
@@ -863,7 +863,7 @@ Ces trois principes **priment sur tout le reste**, performance comprise, sauf me
   - Les jetons de design (palette, rayons, durées d'animation) sont définis une seule fois en TS, et exportés vers les variables CSS au démarrage pour être partagés entre Pixi et l'interface.
   - Une abstraction est créée **dès qu'un deuxième usage réel apparaît**, jamais par anticipation. C'est ainsi que KISS et DRY cohabitent.
 - **SRP (une responsabilité par module) :**
-  - Un fichier ou une fonction n'a qu'une raison de changer. Par exemple, `targeting.ts` choisit les cibles et ne touche jamais aux dégâts ; une recette visuelle dessine et ne connaît pas les statistiques ; un écran Preact affiche et passe des commandes, sans aucune règle de jeu.
+  - Un fichier ou une fonction n'a qu'une raison de changer. Par exemple, `sim/queries.ts` choisit les cibles et ne touche jamais aux dégâts ; une recette visuelle dessine et ne connaît pas les statistiques ; un écran Preact affiche et passe des commandes, sans aucune règle de jeu.
   - Les couches (`core`, `sim`, `run`, `meta`, `content` d'un côté ; `app`, `render`, `ui`, `audio`, `input`, `platform`, `dev` de l'autre) ont des frontières vérifiées par le lint.
 - **Contrôles automatiques dans le job CI `check` :**
   - ESLint : taille des fichiers et des fonctions, complexité, profondeur, nombre de paramètres (au-delà, on passe un objet), frontières entre couches et déterminisme des couches pures. Les seuils vivent dans `eslint.config.js`, seule source de vérité.
@@ -891,74 +891,58 @@ Ces trois principes **priment sur tout le reste**, performance comprise, sauf me
 
 ```
 src/
-  main.ts       # point d'entrée : jetons CSS, jeu, interface, outils de dev
-  app/          # game (câblage, boucle de frame), flow (titre, carte, combat, fin de Nuit), combatSession (monde + scène d'un combat),
-                # combatInput (souris → commandes),
-                # playerHand (ce que tient le joueur : visée ou tour sélectionnée ; amélioration et vente),
-                # settings, loopControls, uiBridge (état → signals) ; plus tard : GameFlow (machine à états)
-  core/         # PUR : rng, fixedLoop, tokens, vec2, polyline, intercept (visée anticipée), dispatch (tables de handlers typées), gridPath (A* sur la grille),
-                # trig (cosinus déterministe) ;
-                # plus tard : TypedEmitter, Pool, ids
-  sim/          # PUR et DÉTERMINISTE : world, grid, definitions (types du contenu), commands, fxEvents, hash,
-                # spawn, queries (ciblage), damage (pipeline : armure, dégâts subis, décharge ; mana des kills),
-                # actions (damage, applyStatus, zone), statuses (piles, durée, transformation), reactions (par paire de statuts),
-                # enemyStats (stats des ennemis modifiées par leurs statuts),
-                # cooldown (rythme d'attaque partagé par tours et avatar), headless (combat joué depuis un script de commandes),
-                # stats (modificateurs, §14.6), towerStats (stats dérivées des tours, recalculées quand la disposition change),
-                # towerStages (stade et définition effective d'une tour, rang de son type), towerProgress (amélioration, vente, rang),
-                # resonances (paliers d'école), triggers (TriggerBus), layout (layoutChanged : résonances puis stats),
-                # traits (traits d'ennemis, affixes et phases de boss), owned (effets possédés : modificateurs globaux,
-                # transformations de tours, compteurs), relics (équiper, retirer) ;
-                # systems/ : waves, movement (archétypes marcheur, volant), leaks, building, towers, projectiles,
-                # avatar (déplacement A*, tir partagé avec le Tireur), spells (mana, temps de recharge, sorts de zone) ;
-                # systems/zones (zones persistantes) ; archetypes/towers/ : shooter (et artillery, qui tire pareil
-                # avec un projectile en cloche), chain, pulse, cone, beam ; à venir en P2 :
-    systems/    # spawn, movement, targeting, towerAttack, projectiles, status, avatar, spells, waves, economy, leak
+  main.ts       # point d'entrée : jetons CSS, pseudo-locale de dev, jeu, interface, outils de dev
+  app/          # câblage : game (boucle de frame, touches), flow (titre → Nuit → combat → fin) et hubFlow (hub, Mécanisme,
+                # Atlas, Archives, options), hints (consignes de l'Horlogère), combatSession (monde + scène d'un combat, ralenti),
+                # combatInput (souris → commandes), playerHand (visée, sélection, amélioration, vente), uiActions,
+                # uiBridge / hubBridge / atlasBridge (état → signals), nightSave, settings, loopControls
+  core/         # PUR : rng (flux nommés), fixedLoop, tokens, vec2, polyline, intercept (visée anticipée), dispatch, gridPath (A*),
+                # trig (cosinus déterministe)
+  sim/          # PUR et DÉTERMINISTE : world (pas de simulation), definitions (+ castDefinitions, sanctuaryDefinitions),
+                # grid, commands, fxEvents, hash, headless, queries (ciblage), actions (effets partagés), damage (pipeline, mana,
+                # soin du Cœur), statuses, reactions, enemyStats, stats (modificateurs), towerStats / towerStages /
+                # towerProgress, resonances, links (lignes de Merid), turns (Roue des Augures), prophecies, blessings, burst,
+                # terrain (influences, encre, brèche), layout (layoutChanged), triggers (TriggerBus), owned (effets possédés),
+                # relics, traits + traitClock + bossTraits (traits d'ennemis, affixes, phases du boss), spawn, summary (info-bulles)
+    systems/    # waves, movement, leaks, building, towers, projectiles, avatar, ability, spells, zones, rite, vials
     archetypes/
-      towers/   # shooter, chain, beam, cone, pulse, artillery, support (un fichier par archétype, réutilisé par toutes les tours)
-      enemies/  # walker, flyer, swarm, boss (un fichier par archétype, réutilisé par tous les ennemis)
-    actions/    # effets partagés : damage, applyStatus, createZone, chain, knockback, spawn, modifyStats
-    traits/     # traits d'ennemis combinables, affixes compris : invisible, phase, split, aura, saboteur, dispel, carrier, spawner, openBreach, inkErase, regen…
-    effects/    # stats+modifiers, statuses, reactions, damagePipeline, triggerBus, derived (résonances, liens, auras)
-    spatial/    # UniformGrid (le chemin, lui, utilise core/polyline)
-  run/          # PUR (P3) : definitions (actes, Grimoire, récompenses), constellation (génération de la carte), runState (Nuit,
-                # déplacements), combatSetup (combat d'une étoile), waves (vagues d'une étoile), rewards (butin),
-                # reliquaries (contenu, garantie, fusions) ;
-                # à venir : nodes, sanctuary, terrainMods, sigils, corruption, reliquaries+pity, merchant, prophecy
-  meta/         # (P8) profile, talents, unlocks, storyFlags, codex, circles, daily
-  content/      # PUR, données seules : towers/, enemies/ et relics/ (un fichier chacun, inscrit tout seul via registry.ts), affixes,
-                # acts/ (constellations des actes), run (Grimoire de départ),
-                # progression, statuses, reactions, resonances, avatars, spells,
-                # sanctuaries, waves, combat ; plus tard : towers/ spells/ relics/ statuses/ characters/ events/ dialogues/
-  render/       # createRenderer, layout (1920×1080, cases de 64 px, HUD, placement au sol), atlasBackground, constellationPath,
-                # towerView (corps + lumières), towerHalo (halo de rang animé), creatureView (Creux animés),
-                # avatarView, projectileView, visuals (id de visuel du contenu → recette ; obélisque provisoire pour une tour
-                # sans recette propre), effects (halo, flammes), flicker ;
-                # plus tard : layers, shaders/, filters/
-    map/        # constellationView (carte de l'acte, étoiles cliquables)
-    combat/     # combatScene (assemblage, FxEvent → effets), sanctuaryGround (terrain, chemin, Brèche, Cœur),
-                # entityViews + viewPool (une vue par entité simulée, interpolée), combatFx (éclats, chaînes, ondes), inkTrail,
-                # particles (étincelles et poussière d'étoile : un ParticleContainer, pool fixe en anneau),
-                # supportLinks (fils de constellation entre un Soutien et les tours qu'il renforce), fxHandlers (événement → effet),
-                # aimPreview (aperçu de visée), beams (rayons), zoneViews (zones au sol)
-    art/        # artKit (gravure, hachures, shadeVolume, halo, étoiles), visual, bake, textureCache,
-                # towerFrame (socle, lumières), towerRank (métal, halo, étoiles de rang), inkCreature,
-                # motifs, stainedGlass, emblems, voronoi, noise, geometry
-      recipes/  # towers/ (penitentLantern, penitentLanternHead, penitentLanternShape ; greyboxTower, provisoire jusqu'en P7),
-                # enemies/ (prowler, colossus, inkCrow), avatars/ (astromancer, provisoire jusqu'en P4), fx
-  ui/           # Preact : App, hud/ (TopBar, ResonanceChips, BuildBar, SpellPanel, SelectionPanel, AimButton, Tooltip, RichText, Facts, Toast,
-                # OutcomeOverlay, LoopIndicator), store (signals, UiActions),
-                # applyCssTokens (jetons et zones du HUD en variables CSS), styles/ ; plus tard : screens/, components/, tooltips/
-  audio/        # audioService (contexte, bruitages, musique), sfx (recettes), intensity (directeur d'intensité du combat),
-                # music/ : theme (mode et tonique par acte), layers (mixage selon l'intensité), generativeMusic (Tone.js)
-  i18n/         # i18n.ts (t(), nombres via Intl, pseudo-locale de dev), locales/en.json (fr plus tard) ; plus tard : pluriels
-  input/        # bindings (actions ↔ touches physiques : pause, vitesses, Échap, sorts Q W E R), keyboard (écoute du clavier) ; plus tard : contextes par écran
+      towers/   # shooter (et artillerie), chain, pulse, cone, beam ; le Soutien n'a pas de tir, il prête des modificateurs
+  run/          # PUR : definitions, constellation, runState, omens (présages, brouillard), visits (Crypte, Autel, Présage,
+                # Colporteur), effects (effets de run), combatSetup (combat d'une étoile, sa graine), waves, rewards,
+                # reliquaries (contenu, garantie, Corruption), corruption, sigil, sanctuary (persistance, Reflux), fortune,
+                # stardust, save (format et migrations)
+  meta/         # PUR : profile, talents (Mécanisme), milestones (jalons), dialogues, atlas, hints (tutoriel)
+  content/      # PUR, données seules : towers/, enemies/, relics/, curses/, characters/ (un fichier chacun, inscrit via
+                # registry.ts), acts/, dialogues/ (un fichier par personnage), combat, run, loot, spells, statuses, reactions,
+                # resonances, affixes, progression, influences, sanctuaries, rites, events, prophecies, vials, talents,
+                # milestones, avatars, waves
+  render/       # createRenderer, layout (1920×1080, cases de 64 px, zones du HUD), visuals (id de visuel → recette),
+                # towerView, towerHalo, creatureView, avatarView, projectileView, atlasBackground, constellationPath,
+                # effects, embers, flicker
+    map/        # constellationView (carte de l'acte), houseGlyphs (glyphes des Maisons)
+    hub/        # astrariumView (l'horloge du hub)
+    combat/     # combatScene, sanctuaryGround, terrainView, groundMarks, entityViews + viewPool, fxHandlers, combatFx,
+                # particles, lightLayer (bloom), screenShake, floatingNumbers, beams, zoneViews, statusAuras,
+                # towerThreads (fils des Soutiens et lignes de Merid), inkTrail, aimPreview
+    art/        # artKit, bake, textureCache, visual, towerFrame, towerRank, inkCreature, motifs, stainedGlass, emblems,
+                # voronoi, noise, geometry
+      recipes/  # towers/ (une recette par tour, kit de statues commun), enemies/, avatars/, fx
+  ui/           # Preact : App, store (signals, UiActions), applyCssTokens, styles/ ;
+    hud/        # TopBar, BuildBar, SpellPanel, AbilityButton, RiteButton, ProphecyPanel, VialPanel, SelectionPanel,
+                # ResonanceChips, Tooltip, RichText, Facts, Toast, HintPanel, OutcomeOverlay, LoopIndicator, AimButton
+    screens/    # TitleScreen, HubScreen + HubVoices, MechanismScreen, AtlasScreen + LootTables, ArchivesScreen,
+                # OptionsScreen, CharacterScreen, MapScreen, Visit, Ritual, RunStatus, Unlocked, RunEndScreen
+  audio/        # audioService (bus et volumes), synth (synthèse paramétrique), sounds (catalogue), voices (limites, hauteur),
+                # fxSounds (événement → bruitage), intensity ; music/ : theme, layers, generativeMusic (Tone.js)
+  i18n/         # i18n.ts (t(), nombres et listes via Intl, pseudo-locale de dev), locales/en.json (fr plus tard)
+  input/        # bindings (actions ↔ touches physiques), keyboard (écoute du clavier)
   save/         # saveSlot (enveloppe versionnée, migrations, copie de secours)
-  platform/     # storage (interface + mémoire), web/localStorageBackend ; electron/ plus tard
-  dev/          # debugPanel (DEV uniquement, import dynamique), perfMonitor (overlay de performance) ; plus tard : replay
+  platform/     # storage (interface + mémoire), web/localStorageBackend
+  dev/          # debugPanel (DEV uniquement, import dynamique), perfMonitor
+electron/         # main.cjs (coquille Electron et smoke test)
 tools/gallery/    # galerie visuelle (page Vite séparée, hors build de prod) : vues « En jeu », « Atelier » et « Stress »
-tools/sim-runner/ # simulation headless pour l'équilibrage : main (CLI vite-node), report (CSV par vague), builds/ (scripts JSON)
-docs/             # GDD.md (ce document), conventions.md, perf-log.md ; plus tard : art-bible.md, lore.md…
+tools/sim-runner/ # pilote automatique headless : main (CLI), night (Nuits entières), report (CSV par vague), builds/
+docs/             # GDD.md (ce document), conventions.md, perf-log.md, itch-page.md
 ```
 
 Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
@@ -1026,7 +1010,7 @@ Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
   - Chaque tour décrit son projectile **par stade**, en données : `{ motion, aim: 'current' | 'lead', speed, persistence, pierce, onHit: actions[], visual }`. Niveaux, branche et rang ★3 surchargent seulement les champs qui changent.
   - Les propriétés ajoutées par reliques et sorts sont des modificateurs sur ces champs.
   - La visée anticipée est calculée par `core/intercept.ts` (testé), qui n'utilise que `sqrt` pour rester déterministe.
-- **Contenu :** des fonctions `defineTower`, `defineEnemy`, `defineSpell`, `defineRelic`, `defineCharacter`, `defineTerrainMod`, `defineSigil` et `defineEvent`, typées avec `satisfies`. Elles ne contiennent **aucun texte** : les clés i18n sont dérivées de l'id. Un test `content.validate` vérifie l'unicité des ids, la présence des clés i18n, l'existence des recettes visuelles et sonores, et la cohérence des réactions.
+- **Contenu :** des fonctions `defineTower`, `defineEnemy`, `defineSpell`, `defineRelic`, `defineCharacter`, `defineAct`, `defineAffix`, `defineStatus`, `defineReaction`, `defineResonance`, `defineAvatar` et `defineVial` ; présages, prophéties, talents, jalons et répliques sont des données typées sans fonction propre. Le contenu ne contient **aucun texte** : les clés i18n sont dérivées de l'id. Les tests de contenu (`content/*.test.ts`, `render/visuals.test.ts`) vérifient la présence des clés i18n, l'existence des recettes visuelles, des statuts, des affixes et des ennemis cités, la cohérence des réactions, et que chaque tour peut être obtenue. Ils vérifient aussi l'unicité des ids : un fichier par entrée dans chaque registre, des répliques toutes distinctes.
 
 ### 14.7 Aléatoire déterministe
 
@@ -1056,7 +1040,7 @@ Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
   - Le markup de mots-clés est en place depuis P2 (`{status:id}`). Les textes de contenu ont leurs clés `<type>.<id>.name` et `.description`, vérifiées par les tests.
   - Une **pseudo-locale** de dev, 30 % plus longue, révèle le texte codé en dur et les débordements prévisibles en français.
   - **Fait en P9.4** : `?locale=pseudo` (dev seulement) accentue chaque texte, l'allonge d'un tiers et le met entre ⟦ ⟧ ; les marqueurs `{…}` restent intacts. La passe a parcouru le titre, le hub et ses stations, le choix du personnage, la carte et ses présages, le HUD de combat, les info-bulles et le panneau de sélection : aucun texte en dur (le code de l'interface n'en contient pas non plus). Seul débordement trouvé : la description d'un personnage ; les mots longs passent désormais à la ligne partout (`overflow-wrap`).
-  - Polices woff2 OFL **auto-hébergées**, couvrant `éèêàçœ`.
+  - Polices : pour l'instant la serif du système (`Georgia`, jeton `SERIF_FONT`). Des woff2 OFL auto-hébergées, couvrant `éèêàçœ`, viendront avec la traduction française.
 - **Input :** `input/bindings.ts` associe les actions aux touches physiques (`KeyboardEvent.code`, raccourcis modifiables) et `input/keyboard.ts` écoute le clavier. Les contextes par écran viendront avec les écrans. Le menu contextuel est bloqué sur le canvas, et Espace ne fait pas défiler la page itch.
 - **Sauvegarde :**
   - Format : une enveloppe `{ schemaVersion, data }` (version entière ≥ 1), avec des migrations qui s'enchaînent de version en version. `contentVersion` et `savedAt` seront ajoutés avec leur premier usage (rapports de bug).
@@ -1131,7 +1115,7 @@ Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
 
 ### 14.11 Audio
 
-- **Bruitages :** synthétisés **au chargement** dans des `AudioBuffer`, puis simplement rejoués en jeu (variation de hauteur, limite de voix par catégorie). `NullAudio` sert en headless.
+- **Bruitages :** synthétisés **au chargement** dans des `AudioBuffer`, puis simplement rejoués en jeu (variation de hauteur, limite de voix par catégorie). Le headless n'a pas d'audio : le pilote automatique ne crée pas de service audio.
   - **Fait en P6.1** (`audio/synth.ts`, `audio/sounds.ts`, `audio/voices.ts`, `audio/fxSounds.ts`) : un synthétiseur paramétrique (voix sinus, triangle, carré, dent de scie ou bruit, enveloppe, glissement de hauteur, filtre) rend une trentaine de bruitages en données dans des tampons au déverrouillage de l'audio. Chacun a une catégorie (tir, impact, mort, magie, événement, interface) avec sa limite de voix, et une variation de hauteur. L'audio n'écoute que les événements de la simulation : tir selon l'école de la tour (lumière stellaire pour l'avatar), impacts, morts, fuites, vagues, constructions, chaînes, ondes, souffles, sorts, réactions, Rite, capacités, dés, prophéties, refus. Bruitages et musique ont chacun leur bus de volume.
 - **Musique :** Tone.js. Couches génératives (drone, nappe, cloches, pulsation, percussions) mixées selon une **intensité** de 0 à 1, calculée depuis la pression ennemie, le boss et les fuites, puis lissée. Gammes phrygienne ou éolienne, avec une graine par acte.
   - **Fait en P6.2** : quatre niveaux d'intensité (calme hors combat, montée entre les vagues, vague selon la pression, boss qui fait jouer toutes les couches dès qu'un boss est sur le terrain), plus le sursaut des fuites. Pendant le rituel, chaque sceau brisé sonne un ton plus haut que le précédent, puis un accord ouvre le reliquaire.
@@ -1148,8 +1132,9 @@ Les tests (`*.test.ts`) sont placés à côté du module qu'ils testent.
 - **Vitest :** RNG, empilement des modificateurs, pipeline de dégâts, réactions, garantie de rareté, invariants de la carte (connexité, boss atteignable), migrations, validation du contenu, et **test de déterminisme** (même graine et mêmes commandes donnent le même hash d'état).
 - **Simulation headless** : `npm run sim -- --build tools/sim-runner/builds/x.json --out report/x.csv` (vite-node). Un build est un script de commandes datées au tick (`sim/headless.ts`), le même format que les tests de déterminisme.
   - Le rapport donne, vague par vague, la Lueur et le Cœur au départ, puis les kills et les fuites : c'est la courbe de Lueur. Les 10 vagues de l'acte 1 se simulent en environ 60 ms.
-  - À venir avec leur premier usage : le DPS par tour et le temps pour tuer (attribution des dégâts), plusieurs parties par build et `worker_threads` (quand la simulation aura de l'aléatoire), le choix des vagues.
-- **Panneau de debug** (DEV uniquement) : faire apparaître des ennemis, donner des ressources, sauter une vague, forcer une rareté ou une prophétie, ajouter une relique, afficher portées et grille. Il inclut un **inspecteur « pourquoi cette stat »** et l'export ou le rejeu d'un replay.
+  - `npm run sim -- --nights N [--character alea]` joue des Nuits entières avec le pilote automatique, une par graine.
+  - À venir avec leur premier usage : le DPS par tour et le temps pour tuer (attribution des dégâts), plusieurs parties par build (le combat tire dans son propre flux aléatoire : un build ne joue qu'une graine) et `worker_threads`, le choix des vagues.
+- **Panneau de debug** (DEV uniquement) : aujourd'hui la performance, la pause et les vitesses, un son de test, la remise à zéro des réglages, un reliquaire rare offert, Corruption +25, les rangs des tours et les reliques à équiper. Prévus avec leur premier usage : faire apparaître des ennemis, sauter une vague, forcer une rareté ou une prophétie, un **inspecteur « pourquoi cette stat »** et l'export ou le rejeu d'un replay.
 - **Overlay de performance** (`dev/perfMonitor.ts`) : FPS, ms de simulation par tick, ms de rendu, nombre d'entités et de particules. Il est dans le panneau de debug du jeu et dans la vue « Stress » de la galerie. Cette **scène de stress** fixe est rejouée à chaque phase : les ennemis ne meurent pas et sont répartis sur un long chemin en lacets, sous des rangées de tours qui tirent très vite. Les chiffres vont dans `docs/perf-log.md`.
 - **Galerie visuelle** (`tools/gallery/`, voir §11) : elle utilise les mêmes modules que le jeu (la session de combat, la scène, les vues, les recettes). Ce qu'on y valide est donc fidèle au rendu en jeu.
   - Depuis P1, sa vue « En jeu » fait tourner la vraie simulation : il ne reste plus de logique de démonstration dans `tools/`.
@@ -1241,7 +1226,7 @@ Les durées sont des estimations pour un développeur à temps plein.
 | **P4 Astromanciens** ✅     | fait (PR #35 à #38) | Merid (liens, aura, Tracé, le Méridien) et Aléa (prophéties, Fortune, Osselets, Roue). Les deux se jouent de façon nettement différente, ce que confirment les tests headless : `npm run sim -- --nights 10 --character alea` ; test `tools/sim-runner/night.test.ts` (Merid gagne par ses lignes, Aléa par ses prophéties et sa Fortune). Choix de l'Astromancien, Aléa débloquée après une première Nuit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | **P5 Art complet** ✅       | fait (PR #39 à #43) | Couche lumineuse avec bloom doux, projectiles qui grandissent avec leur tour (traînée, gerbe, liseré vitrail ★3), balancement des lanternes et braises, une recette par tour de la démo (kit de statues commun), emblèmes vitrail du Givre, de l'Orage et de l'Aube, glyphes des Maisons sur la carte. Les six Creux de la démo avaient déjà leur recette. Reste pour plus tard : le hub (P8), les emblèmes du Sang et du Vide, la traînée d'encre en `RenderTexture` (pas nécessaire au stress test).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | **P6 Audio** ✅             | fait (PR #44 à #46) | Une trentaine de bruitages synthétisés en données (rendus une fois, variation de hauteur, limite de voix par catégorie), musique générative sur quatre niveaux d'intensité (calme, montée, vague, boss), motif montant des sceaux du rituel, volumes général, musique et bruitages dans les options. Le thème propre au boss et un ducking pourront venir au polish (P9).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| **P7 Contenu** ✅           | fait (PR #47 à #52) | 15 tours et 2 tours uniques, 12 ennemis et le Berger d'Encre complet, 8 sorts, 20 reliques, 12 Présages, 15 prophéties, 5 fioles. Équilibrage headless : le pilote simple gagne l'acte 1 environ 9 fois sur 10, avec Merid comme avec Aléa (chaque combat a sa propre graine depuis l'audit). Restent pour plus tard : prophéties risquées, reliques d'effet de run (Astrolabe fêlé, Dé pipé), effets d'Éveil (★3), biais d'Aléa. Reste à faire par toi : **playtest externe n° 2.**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **P7 Contenu** ✅           | fait (PR #47 à #52) | 15 tours et 2 tours uniques, 12 ennemis et le Berger d'Encre complet, 8 sorts, 20 reliques, 12 Présages, 15 prophéties, 5 fioles. Équilibrage headless : le pilote simple gagne l'acte 1 environ 9 fois sur 10, avec Merid comme avec Aléa (chaque combat a sa propre graine depuis l'audit). Restent pour plus tard : prophéties risquées, reliques d'effet de run (Astrolabe fêlé, Dé pipé), effets d'Éveil (★3), biais d'Aléa, fragments divins (sans eux, aucun reliquaire ne monte au rang divin), PV de l'avatar et Briseur qui l'attaque, niveaux de sort gagnés sur un doublon, mini-reliquaire du double six, avatar propre à chaque Astromancien. Reste à faire par toi : **playtest externe n° 2.**                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **P8 Méta et hub** ✅       | fait (PR #53 à #57) | Astrarium et Poussière d'étoile, douze talents du Mécanisme, six jalons qui débloquent du butin, 53 répliques à conditions et les Archives, l'Atlas (codex à la première rencontre et tables de butin).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **P9 Polish de la démo** ✅ | fait (PR #58 à #62) | Options d'affichage et d'accessibilité (lueur, étincelles, flashs, tremblement, rituel rapide), tutoriel de l'Horlogère, chiffres des critiques et ralenti du boss, passe pseudo-locale, correctifs, texte de la page itch (`docs/itch-page.md`), version 0.1.0. Reste à faire par toi : publier avec `npm run deploy:itch`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
@@ -1351,6 +1336,6 @@ Ces points ne bloquent pas le démarrage :
 | Galerie                         | Une page d'atelier                                                            | Vues « En jeu (taille réelle) » et « Atelier », paramètres d'URL                                                                                                                                                                                                                                                                                            | Juger l'art en situation                                                                          |
 | Audit KISS/DRY/SRP (v2)         | —                                                                             | Géométrie pure dans `core` (`vec2`, `polyline`, `intercept`) ; Creux animés et effets partagés dans `render` (`creatureView`, `effects`, placement `standAt`) ; lint des couches pures renforcé (chemins relatifs, maths approximées, `**`) ; démarrage robuste si le stockage est bloqué ; la doc renvoie aux constantes au lieu de recopier leurs valeurs | Respect des principes du §14.0                                                                    |
 | Pont simulation → interface     | Échantillonnage de la simulation à 10–15 Hz                                   | Valeurs primitives publiées à chaque frame ; les signals ne redessinent que ce qui change                                                                                                                                                                                                                                                                   | Plus simple, même coût (KISS)                                                                     |
-| Simulation headless             | `--runs 500` sur `worker_threads`, DPS par tour                               | Une partie par build (pas encore d'aléatoire), rapport par vague (courbe de Lueur, kills, fuites)                                                                                                                                                                                                                                                           | KISS : le reste vient avec son premier usage                                                      |
+| Simulation headless             | `--runs 500` sur `worker_threads`, DPS par tour                               | Une partie par build (une seule graine), Nuits entières au pilote automatique, rapport par vague (courbe de Lueur, kills, fuites)                                                                                                                                                                                                                           | KISS : le reste vient avec son premier usage                                                      |
 | Grille spatiale (`UniformGrid`) | Prévue dès P1 pour le ciblage                                                 | Reportée : 2,2 ms par tick à 500 ennemis et 1 280 projectiles avec des recherches linéaires                                                                                                                                                                                                                                                                 | KISS, mesuré dans `docs/perf-log.md`                                                              |
 | Statuts                         | `defineStatus` avec des hooks `onApply`/`onTick`/`onExpire`, Fragilisé à part | Statuts en pure donnée (piles, modificateurs, dégâts par seconde, transformation, décharge) ; Fragilisé fondu dans Gelé                                                                                                                                                                                                                                     | KISS : un hook viendra quand un statut ne s'exprimera pas en données                              |

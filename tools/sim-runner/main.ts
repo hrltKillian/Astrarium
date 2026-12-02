@@ -12,7 +12,7 @@ import { playAndReport, toCsv } from './report';
  * Without --out the CSV goes to the standard output; the summary always goes to stderr.
  *   npm run sim -- --nights 20 --character alea
  * plays whole Nights with the autopilot, one per seed (Merid unless named), and sums them up.
- * The simulation has no randomness yet, so one run per build is enough.
+ * A build plays one seed: the combat draws from its own random stream, seeded once.
  */
 interface Build {
   name: string;

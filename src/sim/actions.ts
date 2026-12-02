@@ -7,7 +7,7 @@ import { triggerReaction } from './reactions';
 import { addStatus } from './statuses';
 import type { Enemy, World } from './world';
 
-/** Shared effects (GDD §4.4): towers, spells, reactions and later relics all apply them here. */
+/** Shared effects (GDD §4.4): towers, spells, reactions, relics and Rites all apply them here. */
 function applyStatus(world: World, enemy: Enemy, action: Action & { type: 'applyStatus' }): void {
   const applied = addStatus(world, enemy, action);
   const reaction = applied && triggerReaction(world, enemy, applied);

@@ -21,7 +21,7 @@ Ces règles priment sur toute autre considération technique (GDD §14.0). Une P
 ### SRP — une responsabilité par module
 
 - Un fichier, une fonction : une seule raison de changer.
-- Exemples : `targeting` choisit des cibles et ne touche pas aux dégâts ; une recette visuelle dessine et ignore les statistiques ; un écran Preact affiche et envoie des commandes, sans règle de jeu.
+- Exemples : `sim/queries` choisit des cibles et ne touche pas aux dégâts ; une recette visuelle dessine et ignore les statistiques ; un écran Preact affiche et envoie des commandes, sans règle de jeu.
 
 ## 2. Garde-fous automatiques (job CI `check`)
 

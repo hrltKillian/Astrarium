@@ -101,7 +101,7 @@ export const glimmerTide = defineSpell({
   glimmer: 70,
 });
 
-/** Spell slots, in order (Q, W… by physical position). */
+/** The demo's eight spells; the Grimoire's first four sit on Q, W, E, R (by physical position). */
 export const SPELLS = [
   starRain,
   frostNova,

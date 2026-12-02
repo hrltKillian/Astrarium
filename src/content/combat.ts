@@ -10,7 +10,7 @@ import { ENEMIES, TOWERS } from './registry';
 import { STATUSES } from './statuses';
 import { ACT1_WAVES } from './waves';
 
-/** The P1 grey-box combat (GDD §15): one sanctuary, ten waves, values from GDD §9. */
+/** Act 1's combat content (GDD §4, §9): its sanctuary, towers, enemies, spells and rules. */
 export const ACT1_COMBAT: CombatSetup = {
   sanctuary: act1Trail,
   towers: TOWERS,

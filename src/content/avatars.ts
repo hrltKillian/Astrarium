@@ -1,6 +1,6 @@
 import { defineAvatar } from '@/sim/definitions';
 
-/** The P1 avatar (GDD §4.7): a plain Astromancer until the playable characters arrive (P4). */
+/** The avatar every Astromancer wears on the map (GDD §4.7); each brings their own aura and ability. */
 export const astromancer = defineAvatar({
   id: 'astromancer',
   speed: 3,

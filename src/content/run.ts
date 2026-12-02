@@ -10,8 +10,7 @@ import { RITES } from './rites';
 import { VIALS_BY_ID } from './vials';
 
 /**
- * The demo's Night (GDD §15, P3): act 1 only, with a provisional starting Grimoire until the
- * Astromancers arrive (P4).
+ * The demo's Night (GDD §5, §15): act 1 only; each Astromancer brings their own Grimoire.
  */
 export const RUN_SETUP: RunSetup = {
   acts: [act1],
