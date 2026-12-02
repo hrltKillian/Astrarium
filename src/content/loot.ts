@@ -1,27 +1,13 @@
 import type { LootTable } from '@/run/definitions';
+import { TOWER_RARITIES } from './registry';
 
 /**
- * What the act 1 reliquaries may hold, and how rare each item is (GDD §6). The starting
- * towers are common; the others climb with their power.
+ * What the act 1 reliquaries may hold, and how rare each item is (GDD §6). Each tower names
+ * its own rarity in its file (the Astromancers' own towers name none: no reliquary holds
+ * them); spells and relics are listed here. The starting towers are common.
  */
 export const LOOT: LootTable = {
-  towers: {
-    penitent_lantern: 'common',
-    frost_vigil: 'common',
-    votive_rod: 'common',
-    pale_moon_wolf: 'rare',
-    wind_harp: 'rare',
-    thunderbird: 'rare',
-    ice_lancer: 'rare',
-    crowned_salamander: 'epic',
-    censer: 'epic',
-    drowned_sun_eye: 'legendary',
-    frozen_bell: 'epic',
-    boreal_mirror: 'epic',
-    comet_maker: 'epic',
-    storm_drum: 'rare',
-    tempest_bow: 'rare',
-  },
+  towers: TOWER_RARITIES,
   spells: {
     star_rain: 'common',
     frost_nova: 'rare',

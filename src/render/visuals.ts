@@ -1,7 +1,6 @@
-import { PALETTE, SCHOOL_COLORS, type SchoolId } from '@/core/tokens';
+import { PALETTE, SCHOOL_COLORS } from '@/core/tokens';
 import type { CreatureVisual } from './art/inkCreature';
 import type { AvatarVisual } from './art/recipes/avatars/astromancer';
-import { greyboxTower } from './art/recipes/towers/greyboxTower';
 import type { TowerVisual } from './art/towerFrame';
 
 /**
@@ -16,20 +15,15 @@ function byId<T extends { id: string }>(
   return Object.fromEntries(visuals.map((visual) => [visual.id, visual]));
 }
 
-/** Towers drawn with their own recipe; the others stand as grey boxes until P7. */
+/** Every tower is drawn with its own recipe (the content tests check none is missing). */
 export const TOWER_VISUALS = byId(
   import.meta.glob<{ default?: TowerVisual }>('./art/recipes/towers/*.ts', { eager: true }),
 );
 
-const greyboxes = new Map<string, TowerVisual>();
-
-/** A tower's recipe, or a grey-box obelisk of its school while it has none of its own. */
-export function towerVisual(tower: { visual: string; school: SchoolId }): TowerVisual {
-  const dedicated = TOWER_VISUALS[tower.visual];
-  if (dedicated) return dedicated;
-  const greybox = greyboxes.get(tower.visual) ?? greyboxTower(tower.visual, tower.school);
-  greyboxes.set(tower.visual, greybox);
-  return greybox;
+export function towerVisual(tower: { id: string; visual: string }): TowerVisual {
+  const visual = TOWER_VISUALS[tower.visual];
+  if (!visual) throw new Error(`No recipe for the tower "${tower.id}"`);
+  return visual;
 }
 
 /** Elites are ink tinted by their affixes (GDD §4.8); schools keep their own colour. */

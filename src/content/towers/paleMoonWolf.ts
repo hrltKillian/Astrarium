@@ -1,9 +1,13 @@
+import type { Rarity } from '@/run/definitions';
 import { defineTower } from '@/sim/definitions';
 
 /**
  * Pale Moon Wolf (pulse): a howl around it that wounds a little and slows.
  * Branch A, Frost Howl: chills twice as hard. Branch B, Pack Howl: wider and fiercer.
  */
+/** How rare it is in the reliquaries (GDD §6). */
+export const rarity: Rarity = 'rare';
+
 export default defineTower({
   id: 'pale_moon_wolf',
   archetype: 'pulse',

@@ -19,6 +19,7 @@ export default defineAct({
   sanctuaries: [act1Trail],
   families: ['prowler', 'colossus', 'ink_crow', 'ink_swarm', 'splitter', 'carrier'],
   laterFamilies: { fromRow: 2, families: ['veiled', 'cantor', 'breaker', 'spectre', 'snuffer'] },
+  elites: ['ink_mother'],
   boss: 'ink_shepherd',
   affixes: ['armored', 'hasty', 'regenerating', 'ghostly', 'explosive', 'enraged'],
   blackStars: 1,

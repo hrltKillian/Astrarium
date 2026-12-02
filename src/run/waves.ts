@@ -79,11 +79,14 @@ function affixesOf(spec: WaveSpec, count: number): string[] {
   return affixes;
 }
 
-/** A red or black star's last wave brings elites: its own enemies with one or two affixes. */
+/**
+ * A red or black star's last wave brings elites: its own enemies, or the act's elite-only ones,
+ * with one or two affixes.
+ */
 function withElites(spec: WaveSpec, wave: WaveDef): WaveDef {
   const row = rowOf(spec.star);
   const elites = {
-    enemy: pickFrom(spec.rng, familiesOf(spec)),
+    enemy: pickFrom(spec.rng, [...familiesOf(spec), ...(spec.act.elites ?? [])]),
     count: 1 + Math.floor(row / 3),
     every: 3,
     delay: 2,

@@ -35,7 +35,7 @@ function buildTowerGrid(settings: GallerySettings, towers: TowerView[]): Contain
     grid.addChild(label(`★${rank}`, { x: -16, y: HEADER + row * CELL.height + 60 }));
     TOWER_STAGES.forEach((stage, column) => {
       const look = { stage, rank, seed: settings.seed };
-      const visual = towerVisual({ visual: settings.tower, school: 'pyre' });
+      const visual = towerVisual({ id: settings.tower, visual: settings.tower });
       const tower = createTowerView(visual, look, haloMotion(settings));
       tower.view.position.set((column + 0.5) * CELL.width, HEADER + row * CELL.height + 128);
       grid.addChild(tower.view);

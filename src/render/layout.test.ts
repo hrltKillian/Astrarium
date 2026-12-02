@@ -6,8 +6,9 @@ import {
   LOGICAL_WIDTH,
   MAP_AREA,
   tileCenter,
-  toTile,
+  toSimulation,
 } from './layout';
+import { tileUnder } from '@/sim/grid';
 
 describe('layout', () => {
   it('keeps the map inside the stage and clear of the HUD', () => {
@@ -21,7 +22,7 @@ describe('layout', () => {
   });
 
   it('finds the tile under a screen point', () => {
-    expect(toTile(tileCenter(5, 3))).toEqual([5, 3]);
+    expect(tileUnder(toSimulation(tileCenter(5, 3)))).toEqual([5, 3]);
   });
 
   it('fits the stage at scale 1 on a 1080p screen', () => {

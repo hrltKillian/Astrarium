@@ -1,3 +1,4 @@
+import type { Rarity } from '@/run/definitions';
 import { defineTower, type ProjectileDef, type ZoneDef } from '@/sim/definitions';
 
 /**
@@ -21,6 +22,9 @@ const incense: ProjectileDef = {
   zone: pool,
   visual: 'projectile/orb',
 };
+
+/** How rare it is in the reliquaries (GDD §6). */
+export const rarity: Rarity = 'epic';
 
 export default defineTower({
   id: 'censer',

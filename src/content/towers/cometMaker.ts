@@ -1,3 +1,4 @@
+import type { Rarity } from '@/run/definitions';
 import { defineTower, type ProjectileDef } from '@/sim/definitions';
 
 /**
@@ -14,6 +15,9 @@ const comet: ProjectileDef = {
   explosion: 1.2,
   visual: 'projectile/orb',
 };
+
+/** How rare it is in the reliquaries (GDD §6). */
+export const rarity: Rarity = 'epic';
 
 export default defineTower({
   id: 'comet_maker',

@@ -1,3 +1,4 @@
+import type { Rarity } from '@/run/definitions';
 import { defineTower } from '@/sim/definitions';
 
 /**
@@ -6,6 +7,9 @@ import { defineTower } from '@/sim/definitions';
  * Northern Lights: reaches further and sharpens the shots too.
  */
 const echo = (value: number) => [{ stat: 'echo', op: 'add', value }] as const;
+
+/** How rare it is in the reliquaries (GDD §6). */
+export const rarity: Rarity = 'epic';
 
 export default defineTower({
   id: 'boreal_mirror',

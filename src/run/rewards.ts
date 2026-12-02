@@ -6,6 +6,8 @@ import { nextAct, type RunState } from './runState';
 import { gainFortune } from './fortune';
 import { keepSanctuary } from './sanctuary';
 import type { PlacedTower } from '@/sim/sanctuaryDefinitions';
+import { placedTowers } from '@/sim/systems/building';
+import type { World } from '@/sim/world';
 
 /**
  * What a won star gives (GDD §5.1, §6, §9): Starshards, Corruption for a red or black star, and
@@ -65,6 +67,19 @@ export interface CombatResult {
   readonly coreHp: number;
   readonly towers: PlacedTower[];
   readonly glimmer: number;
+}
+
+/** What a finished combat leaves to the Night, read from its world. */
+export function resultOf(world: World): CombatResult {
+  return {
+    won: world.outcome === 'victory',
+    fortune: world.fortune,
+    found: world.found,
+    vials: world.vials,
+    coreHp: world.coreHp,
+    towers: placedTowers(world),
+    glimmer: world.glimmer,
+  };
 }
 
 /**

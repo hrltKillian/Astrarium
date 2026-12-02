@@ -1,3 +1,4 @@
+import type { Rarity } from '@/run/definitions';
 import { defineTower, type ProjectileDef } from '@/sim/definitions';
 
 /**
@@ -12,6 +13,9 @@ const shard: ProjectileDef = {
   radius: 0.12,
   visual: 'projectile/starBolt',
 };
+
+/** How rare it is in the reliquaries (GDD §6). */
+export const rarity: Rarity = 'common';
 
 export default defineTower({
   id: 'frost_vigil',

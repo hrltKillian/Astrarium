@@ -1,3 +1,4 @@
+import { healCore } from '@/sim/damage';
 import { defineRelic } from '@/sim/definitions';
 import { count } from '@/sim/owned';
 import { addHook } from '@/sim/triggers';
@@ -22,10 +23,7 @@ export default defineRelic({
       priority: -10,
       handle: (current, { enemy }) => {
         if (count(current, ID) % 1000 !== 1) return;
-        current.coreHp = Math.min(
-          current.setup.rules.coreHp,
-          current.coreHp + enemy.def.leakDamage,
-        );
+        healCore(current, enemy.def.leakDamage);
         current.fx.push({ type: 'relic', relic: ID, at: enemy.position });
       },
     });

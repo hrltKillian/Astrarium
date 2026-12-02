@@ -5,8 +5,7 @@ import { rerollReliquary } from '@/run/fortune';
 import { openReliquary } from '@/run/reliquaries';
 import { corruptionTier } from '@/run/corruption';
 import { isFogged, visibleMap } from '@/run/omens';
-import { placedTowers } from '@/sim/systems/building';
-import { settleCombat } from '@/run/rewards';
+import { resultOf, settleCombat } from '@/run/rewards';
 import { isVisit, leave, staysOpen, take } from '@/run/visits';
 import {
   characterOf,
@@ -281,15 +280,7 @@ export function leaveCombat(game: Game): void {
   if (flow.screen !== 'combat' || !combat || combat.world.outcome === 'playing') return;
   const { run, star } = flow;
   const { world } = combat;
-  const result = {
-    won: world.outcome === 'victory',
-    fortune: world.fortune,
-    found: world.found,
-    vials: world.vials,
-    coreHp: world.coreHp,
-    towers: placedTowers(world),
-    glimmer: world.glimmer,
-  };
+  const result = resultOf(world);
   publishSpoils(settleCombat(run, star, result));
   game.profile = discover(game.profile, sightings(world.met, run.grimoire));
   saveProfile(game.profileSlot, game.profile);

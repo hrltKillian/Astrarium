@@ -71,6 +71,15 @@ describe('run content', () => {
     for (const id of Object.keys(loot.relics)) expect(RELICS[id], id).toBeDefined();
   });
 
+  it('lets every tower be found: in the reliquaries, or in a starting Grimoire', () => {
+    const starting = new Set(
+      RUN_SETUP.characters.flatMap(({ grimoire }) => Object.keys(grimoire.towers)),
+    );
+    for (const id of Object.keys(ACT1_COMBAT.towers)) {
+      expect(id in RUN_SETUP.loot.towers || starting.has(id), id).toBe(true);
+    }
+  });
+
   it('names and tells every Crypt and Altar choice and every Omen', () => {
     const keys = [
       ...['crypt', 'altar', 'merchant'].map((kind) => `visit.${kind}.text`),

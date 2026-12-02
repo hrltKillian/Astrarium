@@ -17,7 +17,7 @@ export const RUN_SETUP: RunSetup = {
   acts: [act1],
   characters: CHARACTERS,
 
-  coreHp: 30,
+  coreHp: ACT1_COMBAT.rules.coreHp,
   glimmer: { start: ACT1_COMBAT.rules.startingGlimmer, reflux: 0.5 },
   loot: LOOT,
   crypt: [

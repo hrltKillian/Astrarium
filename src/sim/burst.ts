@@ -1,6 +1,6 @@
 import { runActions } from './actions';
 import type { Action } from './definitions';
-import { gainMana } from './damage';
+import { gainMana, healCore } from './damage';
 import type { Enemy, World } from './world';
 
 /**
@@ -24,5 +24,5 @@ export function releaseBurst(world: World, burst: Burst, targets: readonly Enemy
   world.glimmer += burst.glimmer ?? 0;
   gainMana(world, burst.mana ?? 0);
   if (burst.refresh) world.spellCooldowns.clear();
-  if (burst.heal) world.coreHp = Math.min(world.setup.rules.coreHp, world.coreHp + burst.heal);
+  healCore(world, burst.heal ?? 0);
 }

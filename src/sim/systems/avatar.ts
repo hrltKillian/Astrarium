@@ -4,7 +4,7 @@ import { distance, lerp, type Point } from '@/core/vec2';
 import { fireAt } from '../archetypes/towers/shooter';
 import { attackWhenReady } from '../cooldown';
 import type { AvatarDef } from '../definitions';
-import { isInsideGrid, tileCenter, tileKey, type Tile } from '../grid';
+import { isInsideGrid, tileCenter, tileKey, tileUnder, type Tile } from '../grid';
 import { refreshTowerStats } from '../towerStats';
 import type { World } from '../world';
 
@@ -54,10 +54,6 @@ function updateAura(world: World): void {
   if (inAura.join() === avatar.inAura.join()) return;
   avatar.inAura = inAura;
   refreshTowerStats(world);
-}
-
-function tileUnder(point: Point): Tile {
-  return [Math.floor(point.x), Math.floor(point.y)];
 }
 
 function walkable(world: World): Walkable {

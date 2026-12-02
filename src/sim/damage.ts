@@ -19,6 +19,11 @@ export interface Hit {
   school?: string;
 }
 
+/** The Star Core mends, never past its maximum. */
+export function healCore(world: World, amount: number): void {
+  world.coreHp = Math.min(world.setup.rules.coreHp, world.coreHp + amount);
+}
+
 export function gainMana(world: World, amount: number): void {
   world.mana = Math.min(world.setup.rules.mana.max, world.mana + amount);
 }

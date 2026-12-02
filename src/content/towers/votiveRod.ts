@@ -1,3 +1,4 @@
+import type { Rarity } from '@/run/definitions';
 import { defineTower } from '@/sim/definitions';
 
 /**
@@ -5,6 +6,9 @@ import { defineTower } from '@/sim/definitions';
  * Branch A, Tempest: more leaps, which weaken less. Branch B, Blessed Rod: fewer leaps, but
  * often critical.
  */
+/** How rare it is in the reliquaries (GDD §6). */
+export const rarity: Rarity = 'common';
+
 export default defineTower({
   id: 'votive_rod',
   archetype: 'chain',

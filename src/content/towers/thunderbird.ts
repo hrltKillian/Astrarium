@@ -1,3 +1,4 @@
+import type { Rarity } from '@/run/definitions';
 import { defineTower, type ProjectileDef } from '@/sim/definitions';
 
 /**
@@ -12,6 +13,9 @@ const bird: ProjectileDef = {
   radius: 0.15,
   visual: 'projectile/starBolt',
 };
+
+/** How rare it is in the reliquaries (GDD §6). */
+export const rarity: Rarity = 'rare';
 
 export default defineTower({
   id: 'thunderbird',
