@@ -1,8 +1,8 @@
 import type { ProphecyDef } from '@/sim/prophecies';
 
 /**
- * Aléa's prophecies (GDD §7.2), provisional until the content phase (P7: about fifteen, the
- * risky ones among them). Each goal is data; its texts are keyed by its id.
+ * Aléa's fifteen prophecies (GDD §7.2; the risky ones come later). Each goal is data; its texts
+ * are keyed by its id.
  */
 export const PROPHECIES: readonly ProphecyDef[] = [
   { id: 'unbroken', goal: { kind: 'noLeak' }, reward: { glimmer: 20, fortune: 10 } },

@@ -252,7 +252,7 @@
   "corruption.tier.0": "The Hollow grow thicker; reliquaries may rise a rarity.",
   "corruption.tier.1": "Plain combats bring affixed Hollow; black stars appear.",
   "corruption.tier.2": "An Eclipse may rise in the last wave; reliquaries rise more often.",
-  "corruption.tier.3": "Black Night: the Hollow grow much thicker, but reliquaries may turn divine.",
+  "corruption.tier.3": "Black Night: the Hollow grow much thicker.",
   "corruption.at": "{at}: {text}",
   "hud.rite": "{rite} ×{power}",
   "hud.riteSpent": "Invoked",

@@ -147,7 +147,7 @@ export interface CombatRules {
   };
 }
 
-/** Shared effects, reused by towers, spells, reactions and later relics (GDD §4.4: actions). */
+/** Shared effects, reused by towers, spells, reactions, relics and Rites (GDD §4.4: actions). */
 export type Action =
   /** A damage action may carry its striker's critical chance (rolled when it lands). */
   | {
@@ -181,7 +181,7 @@ export interface ZoneDef {
   readonly actions: readonly Action[];
 }
 
-/** Enemy stats that statuses (and later affixes) change through modifiers (GDD §14.6). */
+/** Enemy stats that statuses, affixes and relics change through modifiers (GDD §14.6). */
 export type EnemyStat = 'speed' | 'armor' | 'damageTaken';
 
 /** A lasting effect on enemies (GDD §4.5), as data: the systems know no status by name. */

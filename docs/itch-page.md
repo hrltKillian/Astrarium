@@ -24,7 +24,7 @@ The whole first act, **the Shepherd**, with two Astromancers:
 ### Features
 
 - **Real-time tower defense with active pause**: build, upgrade, sell and aim spells while paused; play at ×1, ×2 or ×3.
-- **17 towers** in three schools of magic — Pyre, Rime and Tempest — with resonances, reactions between schools, levels, A/B branches, and ranks raised by fusing duplicates.
+- **15 towers** in three schools of magic — Pyre, Rime and Tempest — plus each Astromancer's own tower, with resonances, reactions between schools, levels, A/B branches, and ranks raised by fusing duplicates.
 - **12 Hollow and a boss**, the Ink Shepherd, who opens a second breach and erases your sanctuary into ink.
 - **Reliquaries to unseal**: break their seals one by one and watch the rarity climb. No real money, ever — the loot tables are open to read in the Atlas.
 - **A constellation that changes the battlefield**: each star's influence reshapes the sanctuary for the rest of the act, your path draws a sigil that grants a Rite against the boss, and Corruption trades danger for richer reliquaries.
@@ -75,7 +75,7 @@ Tout le premier acte, **le Berger**, avec deux Astromanciens :
 ### Points forts
 
 - **Tower defense en temps réel avec pause active** : construire, améliorer, vendre et viser les sorts pendant la pause ; vitesse ×1, ×2 ou ×3.
-- **17 tours** dans trois écoles de magie (Brasier, Givre, Orage), avec résonances, réactions entre écoles, niveaux, branches A/B, et rangs gagnés en fusionnant les doublons.
+- **15 tours** dans trois écoles de magie (Brasier, Givre, Orage), plus la tour propre à chaque Astromancien, avec résonances, réactions entre écoles, niveaux, branches A/B, et rangs gagnés en fusionnant les doublons.
 - **12 Creux et un boss**, le Berger d'Encre, qui ouvre une seconde brèche et efface ton sanctuaire dans l'encre.
 - **Des reliquaires à desceller** : leurs sceaux se brisent un à un et la rareté monte. Jamais d'argent réel ; les tables de butin se lisent dans l'Atlas.
 - **Une constellation qui change le terrain** : l'influence de chaque étoile modifie le sanctuaire jusqu'à la fin de l'acte, ton chemin trace un sigil qui donne un Rite contre le boss, et la Corruption échange du danger contre de meilleurs reliquaires.

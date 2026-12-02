@@ -1,8 +1,8 @@
 import type { EventDef } from '@/run/definitions';
 
 /**
- * The Omens (GDD §5.1), provisional until the content phase (P7): each is a small story whose
- * texts are keyed by its id and its choices' ids. Walking away is always possible.
+ * The Omens (GDD §5.1): each is a small story whose texts are keyed by its id and its choices'
+ * ids. Walking away is always possible.
  */
 export const EVENTS: readonly EventDef[] = [
   {

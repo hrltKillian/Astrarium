@@ -12,7 +12,7 @@ import type { World } from '@/sim/world';
 /**
  * What a won star gives (GDD §5.1, §6, §9): Starshards, Corruption for a red or black star, and
  * a reliquary, always after an elite, a black star or the boss, sometimes after a combat. The
- * black star's divine reward is a legendary reliquary until the divine fragments come (P7).
+ * black star's divine reward is a legendary reliquary until the divine fragments come.
  */
 export interface Spoils {
   starshards: number;
