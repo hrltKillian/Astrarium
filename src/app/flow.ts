@@ -24,6 +24,7 @@ import type { RunSetup } from '@/run/definitions';
 import { stardustOf } from '@/run/stardust';
 import {
   publishCanContinue,
+  publishLoopState,
   publishOmen,
   publishRitual,
   publishRun,
@@ -167,8 +168,12 @@ export function resumeNight(game: Game, run: RunState): void {
   else startCombat(game, run, star);
 }
 
+/** A combat starts running, whatever pause the last one ended in; the chosen speed stays. */
 function startCombat(game: Game, run: RunState, star: Star): void {
   clearScreen(game);
+  game.loop.paused = false;
+  game.loop.accumulatorMs = 0;
+  publishLoopState(game.loop);
   const setup = combatFor(RUN_COMBAT, run, star);
   game.combat = createCombatSession(setup, game.root, {
     look: game.settings,
