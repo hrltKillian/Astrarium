@@ -1,6 +1,7 @@
 import { DIALOGUES } from '@/content/dialogues';
 import { TALENTS } from '@/content/talents';
 import { archived, hasNews, SPEAKERS, type DialogueLine } from '@/meta/dialogues';
+import type { HintMoment } from '@/meta/hints';
 import type { Profile } from '@/meta/profile';
 import { canLearn } from '@/meta/talents';
 import { flowView, type VolumesView } from '@/ui/store';
@@ -42,6 +43,11 @@ export function publishVoices(profile: Profile): void {
     news: hasNews(profile, DIALOGUES, speaker),
   }));
   publishIfChanged(flowView.voices, voices);
+}
+
+/** The Clockmaker's hint on screen, or none (GDD §13: onboarding). */
+export function publishHint(moment: HintMoment | null): void {
+  flowView.hint.value = moment;
 }
 
 /** The line just said in the hub, or none. */
