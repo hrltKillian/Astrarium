@@ -8,7 +8,14 @@ import { isFogged, visibleMap } from '@/run/omens';
 import { placedTowers } from '@/sim/systems/building';
 import { settleCombat } from '@/run/rewards';
 import { isVisit, leave, staysOpen, take } from '@/run/visits';
-import { currentStar, reachableStars, startRun, travel, type RunState } from '@/run/runState';
+import {
+  characterOf,
+  currentStar,
+  reachableStars,
+  startRun,
+  travel,
+  type RunState,
+} from '@/run/runState';
 import { createCombatSession } from './combatSession';
 import { hint, hintsOf } from './hints';
 import type { Game } from './game';
@@ -117,7 +124,8 @@ function showEnd(game: Game, run: RunState): void {
   const stardust = stardustOf(run);
   publishStardust(stardust);
   const won = run.outcome === 'victory';
-  game.profile = afterNight(game.profile, { won, stardust, character: run.character });
+  const character = characterOf(run.setup, run.character).id;
+  game.profile = afterNight(game.profile, { won, stardust, character });
   saveProfile(game.profileSlot, game.profile);
   progress(game, { kind: 'nightEnded', corruption: run.corruption });
 }

@@ -1,4 +1,4 @@
-import { forkRng } from '@/core/rng';
+import { forkRng, hashString } from '@/core/rng';
 import type { CombatRules, CombatSetup, EnemyDef, RelicDef, VialDef } from '@/sim/definitions';
 import type { RiteDef, TerrainEffect } from '@/sim/sanctuaryDefinitions';
 import type { Star } from './constellation';
@@ -71,6 +71,7 @@ export function combatFor(content: CombatContent, run: RunState, star: Star): Co
   const worn = [...run.grimoire.relics, ...run.grimoire.curses].flatMap((id) => relics[id] ?? []);
   return {
     ...base,
+    seed: hashString(`${run.seed}:combat:${run.act}:${star.id}`),
     enemies,
     waves: act ? generateWaves({ act, star, enemies, rng, dark }) : base.waves,
     towers: Object.fromEntries(Object.entries(base.towers).filter(([id]) => id in owned)),

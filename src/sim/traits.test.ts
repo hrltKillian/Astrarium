@@ -128,6 +128,21 @@ describe('traits that reach out', () => {
   });
 });
 
+describe('the Breaker', () => {
+  it('silences the nearest tower still awake', () => {
+    const world = worldWith();
+    queueCommand(world, { type: 'build', tower: 'shooter', tile: [3, 2] });
+    queueCommand(world, { type: 'build', tower: 'shooter', tile: [2, 1] });
+    stepWorld(world);
+    const [far, near] = world.towers;
+    addEnemy(world, carrying({ type: 'saboteur', radius: 4, every: 1, disable: 3 }), 2);
+    run(world, 1);
+    expect([far?.disabled ?? 0, (near?.disabled ?? 0) > 0]).toEqual([0, true]);
+    run(world, 1);
+    expect((far?.disabled ?? 0) > 0).toBe(true);
+  });
+});
+
 describe('swarms, bosses and elites', () => {
   it('bring a swarm as a group spread around the path', () => {
     const world = worldWith();

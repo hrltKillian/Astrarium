@@ -11,7 +11,8 @@ import type { World } from './world';
  */
 const SPREAD = 1000;
 
-function turnsOf(world: World, def: TowerDef): readonly TowerTurn[] {
+/** The turns a tower may take: the schools of the Grimoire's other towers, or all if none. */
+export function turnsOf(world: World, def: TowerDef): readonly TowerTurn[] {
   const turns = def.turns ?? [];
   const schools = new Set(
     Object.values(world.setup.towers)

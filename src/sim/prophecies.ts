@@ -1,6 +1,7 @@
 import { pickFrom } from '@/core/rng';
 import type { Enemy, World } from './world';
 import { addHook } from './triggers';
+import { turnsOf } from './turns';
 
 /**
  * Aléa's prophecies (GDD §7.2): at the start of each wave, an objective is drawn for it. Met,
@@ -65,11 +66,14 @@ function advance(world: World, kind: 'kills' | 'reactions', enemy?: Enemy): void
 const STATUS_IN_ACTIONS = /"status":"(\w+)"/g;
 
 /**
- * Statuses the combat can bring about: those its towers, spells and avatar apply anywhere in
- * their data, and those they turn into.
+ * Statuses the combat can bring about: those its towers (a turning tower, only in the turns it
+ * can take), spells and avatar apply anywhere in their data, and those they turn into.
  */
 function reachableStatuses(world: World): Set<string> {
-  const { towers, spells, avatar, statuses } = world.setup;
+  const { spells, avatar, statuses } = world.setup;
+  const towers = Object.values(world.setup.towers).map((tower) =>
+    tower.turns ? { ...tower, turns: turnsOf(world, tower) } : tower,
+  );
   const text = JSON.stringify([towers, spells, avatar]);
   const found = new Set([...text.matchAll(STATUS_IN_ACTIONS)].flatMap((match) => match[1] ?? []));
   for (const id of [...found]) {

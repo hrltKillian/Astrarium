@@ -41,4 +41,20 @@ describe('turning towers', () => {
     }
     expect([...seen].sort()).toEqual(['pyre:damage', 'rime:damage']);
   });
+
+  it('count for the resonance of the school they took this wave', () => {
+    const frost = defineTower({ ...SHOOTER, id: 'frost', school: 'rime' });
+    const world = createWorld({
+      ...QUIET_SETUP,
+      towers: { wheel: WHEEL, frost },
+      rules: { ...QUIET_SETUP.rules, startingGlimmer: 1000 },
+    });
+    queueCommand(world, { type: 'build', tower: 'wheel', tile: [2, 2] });
+    queueCommand(world, { type: 'build', tower: 'frost', tile: [3, 2] });
+    stepWorld(world);
+    for (let wave = 1; wave <= 6; wave++) {
+      emit(world, { type: 'waveStarted', wave });
+      expect(world.schoolCounts.get('rime')).toBe(2);
+    }
+  });
 });

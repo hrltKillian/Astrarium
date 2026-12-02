@@ -94,4 +94,33 @@ describe('the prophecies drawn', () => {
       expect(world.prophecy?.def.id).toBe('held');
     }
   });
+
+  it('leave out what a turning tower cannot turn to with this Grimoire', () => {
+    const wheel = defineTower({
+      ...SHOOTER,
+      id: 'wheel',
+      school: 'tempest',
+      turns: [
+        { school: 'pyre', onHit: [{ type: 'applyStatus', status: 'scorch' }] },
+        { school: 'rime', onHit: [{ type: 'applyStatus', status: 'chill' }] },
+      ],
+    });
+    const goal = (status: string) => ({ kind: 'kills' as const, count: 1, status });
+    const world = createWorld({
+      ...QUIET_SETUP,
+      towers: { wheel, shooter: SHOOTER },
+      spells: [],
+      augury: {
+        prophecies: [
+          { id: 'scorched', goal: goal('scorch'), reward: {} },
+          { id: 'chilled', goal: goal('chill'), reward: {} },
+        ],
+        leakFortune: 0,
+      },
+    });
+    for (let wave = 1; wave <= 10; wave++) {
+      emit(world, { type: 'waveStarted', wave });
+      expect(world.prophecy?.def.id).toBe('scorched');
+    }
+  });
 });

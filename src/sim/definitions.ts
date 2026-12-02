@@ -423,6 +423,8 @@ export interface CombatSetup {
   /** The vials carried into the combat, and those Carriers may leave (GDD §8). */
   readonly vials?: VialRules;
   readonly rules: CombatRules;
+  /** The combat's own seed (GDD §14.7: one stream per star of the Night); 1 when unset. */
+  readonly seed?: number;
 }
 
 export function defineEnemy(def: EnemyDef): EnemyDef {

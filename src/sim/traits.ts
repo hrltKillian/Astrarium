@@ -83,7 +83,10 @@ const BEHAVIOURS: { readonly [K in TraitDef['type']]: Behaviour<K> } = {
   saboteur: {
     tick: ({ world, enemy, clock }, trait) => {
       if (!every(clock, trait.every)) return;
-      const target = towersAround(world, enemy, trait.radius)[0];
+      const near = towersAround(world, enemy, trait.radius).sort(
+        (a, b) => distance(a.position, enemy.position) - distance(b.position, enemy.position),
+      );
+      const target = near.find((tower) => tower.disabled === 0) ?? near[0];
       if (!target) return;
       silence([target], trait.disable);
       world.fx.push({ type: 'sabotage', at: target.position, radius: 0.5 });

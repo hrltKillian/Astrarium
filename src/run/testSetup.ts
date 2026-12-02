@@ -24,7 +24,7 @@ export const TEST_ACT = defineAct({
   ],
   families: ['runner', 'glider'],
   boss: 'dummy',
-  affixes: ['tough'],
+  affixes: ['tough', 'swift'],
   blackStars: 1,
   pace: { firstWave: 6, perWave: 3, perRow: 2 },
 });

@@ -1,7 +1,7 @@
 import { nextFloat, pickFrom } from '@/core/rng';
 import { corruptionEffects } from './corruption';
 import { gainFortune } from './fortune';
-import type { Rarity } from './definitions';
+import type { LootTable, Rarity } from './definitions';
 import type { RunState } from './runState';
 
 /**
@@ -78,13 +78,21 @@ function withPity(run: RunState, rarity: Rarity): Rarity {
   return final;
 }
 
+/** Divine items exist in the loot: until then, no reliquary rises to the divine (GDD §6). */
+export function holdsDivine(loot: LootTable): boolean {
+  return [loot.towers, loot.spells, loot.relics].some((table) =>
+    Object.values(table).includes('divine'),
+  );
+}
+
 /**
  * The Corruption may lift a reliquary one rarity (GDD §5.2), up to Legendary, or to the divine
- * once the Night is Black. No roll is made while it cannot happen, so loot stays the same.
+ * once the Night is Black and the loot holds divine items. No roll is made while it cannot
+ * happen, so loot stays the same.
  */
 function risen(run: RunState, rarity: Rarity): Rarity {
   const { reliquaryRise, divine } = corruptionEffects(run);
-  const ceiling = divine ? 'divine' : 'legendary';
+  const ceiling = divine && holdsDivine(run.setup.loot) ? 'divine' : 'legendary';
   if (reliquaryRise <= 0 || rank(rarity) >= rank(ceiling)) return rarity;
   if (nextFloat(run.streams.loot) >= reliquaryRise) return rarity;
   return RARITIES[rank(rarity) + 1] ?? rarity;
@@ -107,8 +115,9 @@ export function outcomeOf(run: RunState, offer: Offer): Outcome {
     if (owned === undefined) return 'new';
     return owned < 3 ? 'rankUp' : 'starshards';
   }
-  if (offer.kind === 'spell') return grimoire.spells.includes(offer.id) ? 'starshards' : 'new';
-  return 'new';
+  const owned = offer.kind === 'spell' ? grimoire.spells : grimoire.relics;
+  // A relic cannot be doubled (GDD §6); one drawn twice by two waiting reliquaries pays instead.
+  return owned.includes(offer.id) ? 'starshards' : 'new';
 }
 
 function take(run: RunState, offer: Offer): void {
