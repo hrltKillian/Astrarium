@@ -840,6 +840,7 @@ Tout est généré en code, sans aucun fichier image.
 - **Options :** volumes, vitesse du rituel, tremblement d'écran, flashs, langue, raccourcis.
   - **Fait en P6.3** : un écran d'options, depuis le titre, règle les volumes général, de la musique et des bruitages ; chaque réglage s'entend aussitôt et se sauvegarde avec les paramètres. Le reste des options vient avec le polish (P9).
 - **Onboarding :** tutoriel intégré à la première run avec Merid, et contenu restreint au départ.
+- **Fait en P9.2** (`meta/hints.ts`, `app/hints.ts`) : l'Horlogère donne une courte consigne la première fois que vient chaque moment clé : la carte, le premier combat (construire, la Lueur, appeler la vague), les deux premières vagues (l'avatar au clic droit, la pause active, les sorts ; puis les améliorations et les branches), la première fuite, le premier reliquaire, la première visite et la première Corruption. Une consigne n'est donnée qu'une fois (le profil les garde) ; en combat, elle met la partie en pause, et la fermer la relance. Le contenu restreint au départ, ce sont les jalons de P8.3.
 
 ---
 

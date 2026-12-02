@@ -8,6 +8,7 @@ import type { ActionsSummary, TowerSummary } from '@/sim/summary';
 import type { MessageKey } from '@/i18n/i18n';
 import type { AtlasKind } from '@/meta/atlas';
 import type { Speaker } from '@/meta/dialogues';
+import type { HintMoment } from '@/meta/hints';
 
 /** UI-facing snapshot of the game. Only the app layer writes these signals; components only read them. */
 export const loopView = {
@@ -196,6 +197,8 @@ export const flowView = {
   talents: signal<readonly TalentView[]>([]),
   /** The hub's people, and whether each has something new to say (GDD §2.3). */
   voices: signal<readonly { speaker: Speaker; news: boolean }[]>([]),
+  /** The Clockmaker's hint on screen (GDD §13: onboarding). */
+  hint: signal<HintMoment | null>(null),
   /** The line just said in the hub. */
   speech: signal<SpeechView | null>(null),
   /** The story heard so far, oldest first (GDD §10: the Archives). */
@@ -276,6 +279,7 @@ export interface UiActions {
   /** One of the hub's people says its line. */
   speak: (speaker: Speaker) => void;
   openArchives: () => void;
+  dismissHint: () => void;
   openAtlas: () => void;
   continueNight: () => void;
   openOptions: () => void;

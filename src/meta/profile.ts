@@ -18,6 +18,8 @@ export interface Profile {
   readonly heard: readonly string[];
   /** Entries of the Atlas opened, as `kind:id` (GDD §10). */
   readonly atlas: readonly string[];
+  /** Moments the Clockmaker already gave a hint for (GDD §13: onboarding). */
+  readonly hinted: readonly string[];
   /** How the last Night ended, and with whom: the hub's people speak of it. */
   readonly lastNight?: { readonly outcome: 'victory' | 'defeat'; readonly character: string };
 }
@@ -30,6 +32,7 @@ export const NEW_PROFILE: Profile = {
   milestones: [],
   heard: [],
   atlas: [],
+  hinted: [],
 };
 
 export const PROFILE_SLOT: SlotSpec = { key: 'profile', migrations: [] };

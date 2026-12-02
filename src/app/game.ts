@@ -20,6 +20,7 @@ import { chooseStar, hoverStar, showTitle, type Flow } from './flow';
 import { applyLoopAction } from './loopControls';
 import { letGo, sellSelected, setAim, upgradeSelected } from './playerHand';
 import { loadSettings, SETTINGS_SLOT, type Settings } from './settings';
+import type { HintMoment } from '@/meta/hints';
 import { loadNight, loadProfile } from './nightSave';
 import { publishCanContinue, publishCombat, publishLoopState, publishSelection } from './uiBridge';
 
@@ -49,6 +50,8 @@ export interface Game {
   aim: Aim | null;
   /** The tower chosen on the combat map. */
   selected: number | null;
+  /** The Clockmaker's hint on screen, and whether it paused the combat (GDD §13). */
+  hint: { moment: HintMoment; paused: boolean } | null;
   /** Timings of the last frame, for the performance overlay. */
   frameStats: FrameStats;
   /** Single entry point for key actions, whatever their source (keyboard, debug panel). */
@@ -155,6 +158,7 @@ export async function startGame(host: HTMLElement): Promise<Game> {
     profileSlot,
     aim: null,
     selected: null,
+    hint: null,
     frameStats: { ticks: 0, simMs: 0, renderMs: 0 },
     dispatch: (action) => {
       handleAction(game, action);

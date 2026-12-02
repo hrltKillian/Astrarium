@@ -10,6 +10,7 @@ import { settleCombat } from '@/run/rewards';
 import { isVisit, leave, staysOpen, take } from '@/run/visits';
 import { currentStar, reachableStars, startRun, travel, type RunState } from '@/run/runState';
 import { createCombatSession } from './combatSession';
+import { hint, hintsOf } from './hints';
 import type { Game } from './game';
 import { saveNight, saveProfile } from './nightSave';
 import { letGo } from './playerHand';
@@ -101,6 +102,10 @@ function showMap(game: Game, run: RunState, visit: Star | null = null): void {
   game.root.addChild(game.mapView.view);
   enter(game, { screen: 'map', run, visit });
   if (visit) publishVisit({ run, star: visit });
+  hint(game, 'map');
+  if (visit) hint(game, 'visit');
+  if (run.reliquaries.length > 0) hint(game, 'reliquary');
+  if (run.corruption > 0) hint(game, 'corruption');
 }
 
 /** The end of a Night counts for the profile (GDD §10: Aléa unlocks after the first). */
@@ -168,9 +173,11 @@ function startCombat(game: Game, run: RunState, star: Star): void {
   game.combat = createCombatSession(setup, game.root, {
     listen: (world) => {
       game.audio.hear(world);
+      for (const moment of hintsOf(world)) hint(game, moment);
     },
   });
   enter(game, { screen: 'combat', run, star });
+  hint(game, 'combat');
 }
 
 export function chooseStar(game: Game, starId: string): void {

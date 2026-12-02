@@ -23,6 +23,7 @@ import {
   speak,
 } from './hubFlow';
 import type { Game } from './game';
+import { dismissHint } from './hints';
 import { loadNight } from './nightSave';
 import { sellSelected, setAim, upgradeSelected } from './playerHand';
 
@@ -114,6 +115,9 @@ function nightActions(game: Game): NightActions {
     },
     leaveVisit: () => {
       leaveVisit(game);
+    },
+    dismissHint: () => {
+      dismissHint(game);
     },
   };
 }

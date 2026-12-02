@@ -12,6 +12,7 @@ import { TopBar } from './hud/TopBar';
 import { VialPanel } from './hud/VialPanel';
 import { ArchivesScreen } from './screens/ArchivesScreen';
 import { AtlasScreen } from './screens/AtlasScreen';
+import { HintPanel } from './hud/HintPanel';
 import { CharacterScreen } from './screens/CharacterScreen';
 import { HubScreen } from './screens/HubScreen';
 import { MapScreen } from './screens/MapScreen';
@@ -58,5 +59,10 @@ const SCREENS: Readonly<Record<Screen, ScreenView>> = {
 
 export function App({ actions }: { actions: UiActions }) {
   const View = SCREENS[flowView.screen.value];
-  return <View actions={actions} />;
+  return (
+    <>
+      <View actions={actions} />
+      <HintPanel actions={actions} />
+    </>
+  );
 }

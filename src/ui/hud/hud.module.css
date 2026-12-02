@@ -272,3 +272,20 @@
 .prophecy[data-state='failed'] {
   opacity: 0.55;
 }
+
+/* The Clockmaker's hint: top left of the stage, clear of the HUD (GDD §13: onboarding). */
+.hint {
+  position: absolute;
+  top: calc(var(--hud-top-height) + 1em);
+  left: 1.5em;
+  width: 26em;
+  display: grid;
+  gap: 0.5em;
+  padding: 1em 1.2em;
+  justify-items: start;
+}
+
+.hint p {
+  margin: 0;
+  line-height: 1.4;
+}

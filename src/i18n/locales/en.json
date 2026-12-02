@@ -597,5 +597,14 @@
   "enemy.ink_swarm.description": "Small and quick, they come in a cloud and spread around the path.",
   "enemy.splitter.description": "Splits in two when it dies.",
   "enemy.ink_shepherd.description": "The act's Mother Star. Calls its flocks, opens a second breach, then erases the sanctuary into ink.",
-  "atlas.unmet": "{count} not yet met"
+  "atlas.unmet": "{count} not yet met",
+  "hint.dismiss": "Understood",
+  "hint.map": "This is the act's constellation. Travel to a glowing star; hover any star to read its omen: the Hollow it hides, what it changes in your sanctuary, and the house it belongs to.",
+  "hint.combat": "Build from the bar below, on the tiles beside the dotted line: the Hollow walk it to the Star Core. Towers cost Glimmer. Call the wave when you are ready, or let the countdown run out.",
+  "hint.wave1": "Right-click to move your avatar: it strikes too, and its aura quickens the towers around it. Space pauses, and you can still build and aim while paused. Your spells wait on Q, W, E and R.",
+  "hint.wave2": "Click a tower to upgrade it with Glimmer. At level 3 it takes a branch, A or B, for good.",
+  "hint.leak": "A Hollow reached the Star Core and wounded it. The wound lasts the whole Night; Altars can mend it.",
+  "hint.reliquary": "You won a reliquary. Unseal it from the map: its seals break one by one, then you keep one of its offers. A tower you already own climbs a rank instead.",
+  "hint.visit": "Not every star is a fight. Crypts, Altars, Omens and the Peddler trade with your Night; leave when you are done.",
+  "hint.corruption": "Your Corruption rises. Past each threshold the Hollow grow stronger, and the reliquaries richer. Altars can lower it."
 }
