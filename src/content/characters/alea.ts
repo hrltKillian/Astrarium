@@ -11,13 +11,18 @@ import { PROPHECIES } from '../prophecies';
  * turns school at every wave. Her own towers pay for it: 10% less damage.
  */
 const TOLL = 'augurs_toll';
-const STARTING_TOWERS = ['votive_rod', 'augurs_wheel'];
+const GRIMOIRE = {
+  towers: { votive_rod: 1, augurs_wheel: 1 },
+  spells: ['targeted_bolt'],
+  relics: [],
+  curses: [],
+} as const;
 
 const augursToll = defineRelic({
   id: TOLL,
   equip: (world) => {
     const modifiers = [{ stat: 'damage', op: 'increased', value: -0.1 }] as const;
-    lendTowerModifiers(world, TOLL, { towers: STARTING_TOWERS, modifiers });
+    lendTowerModifiers(world, TOLL, { towers: Object.keys(GRIMOIRE.towers), modifiers });
   },
 });
 
@@ -45,11 +50,6 @@ export default defineCharacter({
   },
   passive: augursToll,
   augury: { prophecies: PROPHECIES, leakFortune: 3 },
-  grimoire: {
-    towers: { votive_rod: 1, augurs_wheel: 1 },
-    spells: ['targeted_bolt'],
-    relics: [],
-    curses: [],
-  },
+  grimoire: GRIMOIRE,
   unlock: 'firstNight',
 });

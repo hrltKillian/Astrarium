@@ -1,3 +1,4 @@
+import type { Rarity } from '@/run/definitions';
 import { defineTower, type ProjectileDef } from '@/sim/definitions';
 
 /**
@@ -13,6 +14,9 @@ const ember: ProjectileDef = {
   radius: 0.15,
   visual: 'projectile/ember',
 };
+
+/** How rare it is in the reliquaries (GDD §6). */
+export const rarity: Rarity = 'common';
 
 export default defineTower({
   id: 'penitent_lantern',

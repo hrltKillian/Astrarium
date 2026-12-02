@@ -1,12 +1,4 @@
-import { defineRelic } from '@/sim/definitions';
-import { lendEnemyModifiers } from '@/sim/owned';
+import { hollowRelic } from '@/sim/relics';
 
 /** Restless Dark (GDD §8, a curse): the Hollow hurry. */
-const ID = 'restless_dark';
-
-export default defineRelic({
-  id: ID,
-  equip: (world) => {
-    lendEnemyModifiers(world, ID, [{ stat: 'speed', op: 'increased', value: 0.1 }]);
-  },
-});
+export default hollowRelic('restless_dark', [{ stat: 'speed', op: 'increased', value: 0.1 }]);

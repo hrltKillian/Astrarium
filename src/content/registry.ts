@@ -1,4 +1,4 @@
-import type { CharacterDef } from '@/run/definitions';
+import type { CharacterDef, Rarity } from '@/run/definitions';
 import type { EnemyDef, RelicDef, TowerDef } from '@/sim/definitions';
 
 /**
@@ -9,8 +9,24 @@ function byId<T extends { id: string }>(modules: Record<string, T>): Readonly<Re
   return Object.fromEntries(Object.values(modules).map((def) => [def.id, def]));
 }
 
-export const TOWERS = byId(
-  import.meta.glob<TowerDef>('./towers/*.ts', { eager: true, import: 'default' }),
+const towerModules = import.meta.glob<TowerDef>('./towers/*.ts', {
+  eager: true,
+  import: 'default',
+});
+
+export const TOWERS = byId(towerModules);
+
+/**
+ * Each tower's rarity in the reliquaries, from its own file (GDD §6, §16); every tower file
+ * must name one (the build checks it), null for an Astromancer's own tower.
+ */
+export const TOWER_RARITIES: Readonly<Record<string, Rarity>> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<Rarity | null>('./towers/*.ts', { eager: true, import: 'rarity' }),
+  ).flatMap(([path, rarity]) => {
+    const tower = towerModules[path];
+    return tower && rarity ? [[tower.id, rarity]] : [];
+  }),
 );
 
 export const ENEMIES = byId(

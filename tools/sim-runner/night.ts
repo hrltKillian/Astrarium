@@ -2,12 +2,12 @@ import { RUN_COMBAT, RUN_SETUP } from '@/content/run';
 import type { Star } from '@/run/constellation';
 import { combatFor } from '@/run/combatSetup';
 import { openReliquary } from '@/run/reliquaries';
-import { settleCombat } from '@/run/rewards';
+import { resultOf, settleCombat } from '@/run/rewards';
 import { reachableStars, startRun, travel, type RunState } from '@/run/runState';
 import { canTake, choicesAt, isVisit, leave, take } from '@/run/visits';
 import type { Tile } from '@/sim/grid';
 import { MAX_TICKS } from '@/sim/headless';
-import { buildRefusal, placedTowers } from '@/sim/systems/building';
+import { buildRefusal } from '@/sim/systems/building';
 import { upgradeRefusal } from '@/sim/towerProgress';
 import { abilityRefusal } from '@/sim/systems/ability';
 import { distanceToCore } from '@/sim/systems/movement';
@@ -123,15 +123,7 @@ function fight(run: RunState, star: Star, tally: Tally): void {
     tallied(world, tally);
   }
   tally.links = Math.max(tally.links, world.links.length);
-  settleCombat(run, star, {
-    won: world.outcome === 'victory',
-    fortune: world.fortune,
-    found: world.found,
-    vials: world.vials,
-    coreHp: world.coreHp,
-    towers: placedTowers(world),
-    glimmer: world.glimmer,
-  });
+  settleCombat(run, star, resultOf(world));
 }
 
 function visit(run: RunState, star: Star): void {

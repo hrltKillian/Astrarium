@@ -2,14 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { ACT1_COMBAT } from '@/content/combat';
 import { everyStage } from '@/sim/towerStages';
 import { hasProjectileVisual } from './projectileView';
-import { AFFIX_TINTS, AVATAR_VISUALS, CREATURE_VISUALS, towerVisual } from './visuals';
+import {
+  AFFIX_TINTS,
+  AVATAR_VISUALS,
+  CREATURE_VISUALS,
+  TOWER_VISUALS,
+  towerVisual,
+} from './visuals';
 
 /** Content validation, rendering side (GDD §14.6): every tower and enemy has its visual recipe. */
 describe('visuals', () => {
   it('give every tower and enemy of the content a recipe', () => {
     for (const tower of Object.values(ACT1_COMBAT.towers)) {
-      const visual = towerVisual(tower);
-      expect([visual.id, visual.school], tower.id).toEqual([tower.visual, tower.school]);
+      expect(TOWER_VISUALS[tower.visual], tower.id).toBeDefined();
+      expect(towerVisual(tower).school, tower.id).toBe(tower.school);
     }
     for (const enemy of Object.values(ACT1_COMBAT.enemies)) {
       expect(CREATURE_VISUALS[enemy.visual], enemy.id).toBeDefined();

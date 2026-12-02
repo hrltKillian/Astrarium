@@ -41,6 +41,8 @@ export interface ActDef {
   readonly families: readonly string[];
   /** Families that only show up from a row on, once the player has found their feet. */
   readonly laterFamilies?: { readonly fromRow: number; readonly families: readonly string[] };
+  /** Enemies that only come as the elites of red and black stars (GDD §4.8: the Ink Mother). */
+  readonly elites?: readonly string[];
   /** The Mother Star's enemy, met in the last wave of the boss combat. */
   readonly boss: string;
   /** Affixes drawn for the elites of the red stars (GDD §4.8). */

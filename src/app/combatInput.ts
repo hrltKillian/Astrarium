@@ -1,6 +1,6 @@
 import type { FederatedPointerEvent } from 'pixi.js';
 import type { Point } from '@/core/vec2';
-import { isInsideGrid, tileCenter, type Tile } from '@/sim/grid';
+import { isInsideGrid, tileCenter, tileUnder, type Tile } from '@/sim/grid';
 import { buildRefusal } from '@/sim/systems/building';
 import type { Command } from '@/sim/commands';
 import { abilityRadius, abilityRefusal, abilityTarget } from '@/sim/systems/ability';
@@ -24,12 +24,7 @@ export interface CombatInput {
 /** The pointer on the map, in tile units, or null when it is off the map. */
 function pointedAt(game: Game, event: FederatedPointerEvent): Point | null {
   const position = toSimulation(game.root.toLocal(event.global));
-  const tile: Tile = [Math.floor(position.x), Math.floor(position.y)];
-  return isInsideGrid(tile) ? position : null;
-}
-
-function tileOf(position: Point): Tile {
-  return [Math.floor(position.x), Math.floor(position.y)];
+  return isInsideGrid(tileUnder(position)) ? position : null;
 }
 
 function previewOf(world: World, aim: Aim, pointer: Point): AimPreview | null {
@@ -48,7 +43,7 @@ function previewOf(world: World, aim: Aim, pointer: Point): AimPreview | null {
   }
   const tower = world.setup.towers[aim.id];
   if (!tower) return null;
-  const tile = tileOf(pointer);
+  const tile = tileUnder(pointer);
   const valid = buildRefusal(world, { tower: aim.id, tile }) === undefined;
   return { center: tileCenter(tile), radius: tower.range, valid, tile };
 }
@@ -67,7 +62,7 @@ function selectedReach(game: Game): AimPreview | null {
 function commandOf(aim: Aim, pointer: Point): Command {
   switch (aim.kind) {
     case 'build':
-      return { type: 'build', tower: aim.id, tile: tileOf(pointer) };
+      return { type: 'build', tower: aim.id, tile: tileUnder(pointer) };
     case 'spell':
       return { type: 'castSpell', spell: aim.id, at: pointer };
     case 'ability':
@@ -98,12 +93,12 @@ export function listenToCombatPointer(game: Game): CombatInput {
     const world = game.combat?.world;
     if (event.button !== 0 || !pointer || !world) return;
     if (game.aim) act(game, game.aim, pointer);
-    else selectTower(game, towerAt(world, tileOf(pointer))?.id ?? null);
+    else selectTower(game, towerAt(world, tileUnder(pointer))?.id ?? null);
   });
   stage.on('rightdown', (event) => {
     pointer = pointedAt(game, event);
     if (pointer)
-      game.combat?.command({ type: 'moveAvatar', tile: tileOf(pointer) }, game.loop.paused);
+      game.combat?.command({ type: 'moveAvatar', tile: tileUnder(pointer) }, game.loop.paused);
   });
   return {
     preview() {

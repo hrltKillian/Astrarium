@@ -1,6 +1,6 @@
 import type { Container } from 'pixi.js';
 import type { Point, Rect } from '@/core/vec2';
-import { GRID_COLUMNS, GRID_ROWS, tileCenter as tileCenterInTiles, type Tile } from '@/sim/grid';
+import { GRID_COLUMNS, GRID_ROWS, tileCenter as tileCenterInTiles } from '@/sim/grid';
 
 /**
  * Screen layout at the reference resolution (GDD §13, §14.4). Everything is placed in these
@@ -56,12 +56,6 @@ export function toScreen(position: Point): Point {
 /** Converts logical pixels back into a simulation position (tile units). */
 export function toSimulation(point: Point): Point {
   return { x: (point.x - MAP_AREA.x) / TILE_SIZE, y: (point.y - MAP_AREA.y) / TILE_SIZE };
-}
-
-/** Tile under a point given in logical pixels. */
-export function toTile(point: Point): Tile {
-  const position = toSimulation(point);
-  return [Math.floor(position.x), Math.floor(position.y)];
 }
 
 /** Centre of a tile, in logical pixels. */

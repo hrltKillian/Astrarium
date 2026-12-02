@@ -4,6 +4,9 @@ import { defineTower } from '@/sim/definitions';
  * Wheel of Augurs (GDD §7.2, Aléa's own tower): a shooter whose school turns at every wave,
  * drawn among the schools of the Grimoire, its hits burning, chilling or electrifying with it.
  */
+/** No reliquary holds it: it is Aléa's own tower (GDD §7). */
+export const rarity = null;
+
 export default defineTower({
   id: 'augurs_wheel',
   archetype: 'shooter',

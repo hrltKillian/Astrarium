@@ -2,7 +2,7 @@ import { pathLength } from '@/core/polyline';
 import type { Point } from '@/core/vec2';
 import type { CombatSetup, EnemyStat, TowerStat } from './definitions';
 import type { TerrainEffect } from './sanctuaryDefinitions';
-import { isInsideGrid, pathTileKeys, tileCenter, tileKey, type Tile } from './grid';
+import { isInsideGrid, pathTileKeys, tileCenter, tileKey, tileUnder, type Tile } from './grid';
 import type { Modifier } from './stats';
 import { addHook } from './triggers';
 import type { Enemy, Tower, World } from './world';
@@ -68,10 +68,6 @@ const NOTHING: readonly TerrainEffect[] = [];
 
 export function terrainAt(world: World, tile: Tile): readonly TerrainEffect[] {
   return world.terrain.get(tileKey(tile)) ?? NOTHING;
-}
-
-function tileUnder(point: Point): Tile {
-  return [Math.floor(point.x), Math.floor(point.y)];
 }
 
 export function isBuildable(world: World, tile: Tile): boolean {

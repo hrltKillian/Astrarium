@@ -1,9 +1,13 @@
+import type { Rarity } from '@/run/definitions';
 import { defineTower } from '@/sim/definitions';
 
 /**
  * Frozen Bell (pulse, GDD §4.5): a slow, deep toll that freezes every Hollow around it.
  * Branch A, Great Bell: tolls wider. Branch B, Carillon: tolls twice as often, more gently.
  */
+/** How rare it is in the reliquaries (GDD §6). */
+export const rarity: Rarity = 'epic';
+
 export default defineTower({
   id: 'frozen_bell',
   archetype: 'pulse',

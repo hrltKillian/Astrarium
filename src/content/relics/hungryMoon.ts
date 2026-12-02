@@ -1,3 +1,4 @@
+import { healCore } from '@/sim/damage';
 import { defineRelic } from '@/sim/definitions';
 import { count } from '@/sim/owned';
 import { corePosition } from '@/sim/terrain';
@@ -16,7 +17,7 @@ export default defineRelic({
       priority: 2,
       handle: (current) => {
         if (count(current, ID) % KILLS_PER_MEND !== 0) return;
-        current.coreHp = Math.min(current.setup.rules.coreHp, current.coreHp + 1);
+        healCore(current, 1);
         current.fx.push({ type: 'relic', relic: ID, at: corePosition(current) });
       },
     });

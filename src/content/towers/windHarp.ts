@@ -1,3 +1,4 @@
+import type { Rarity } from '@/run/definitions';
 import { defineTower } from '@/sim/definitions';
 
 /**
@@ -5,6 +6,9 @@ import { defineTower } from '@/sim/definitions';
  * Branch A, Storm Harp: much quicker. Branch B, Far Harp: reaches further and lends range too.
  */
 const quicken = (value: number) => [{ stat: 'attackSpeed', op: 'increased', value }] as const;
+
+/** How rare it is in the reliquaries (GDD §6). */
+export const rarity: Rarity = 'rare';
 
 export default defineTower({
   id: 'wind_harp',

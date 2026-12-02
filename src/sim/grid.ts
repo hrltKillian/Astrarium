@@ -6,6 +6,11 @@ export const GRID_ROWS = 14;
 
 export type Tile = readonly [column: number, row: number];
 
+/** The tile a point (in tile units) stands on. */
+export function tileUnder(point: Point): Tile {
+  return [Math.floor(point.x), Math.floor(point.y)];
+}
+
 /** Centre of a tile, in tile units. */
 export function tileCenter(tile: Tile): Point {
   return { x: tile[0] + 0.5, y: tile[1] + 0.5 };

@@ -1,3 +1,4 @@
+import type { Rarity } from '@/run/definitions';
 import { defineTower, type ProjectileDef } from '@/sim/definitions';
 
 /**
@@ -13,6 +14,9 @@ const arrow: ProjectileDef = {
   radius: 0.12,
   visual: 'projectile/lance',
 };
+
+/** How rare it is in the reliquaries (GDD §6). */
+export const rarity: Rarity = 'rare';
 
 export default defineTower({
   id: 'tempest_bow',

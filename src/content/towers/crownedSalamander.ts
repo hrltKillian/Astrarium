@@ -1,9 +1,13 @@
+import type { Rarity } from '@/run/definitions';
 import { defineTower } from '@/sim/definitions';
 
 /**
  * Crowned Salamander (cone, GDD §4.5): a short-range breath of fire.
  * Branch A, Wide Breath: a much wider cone. Branch B, Fire Dart: a narrow, long and fierce jet.
  */
+/** How rare it is in the reliquaries (GDD §6). */
+export const rarity: Rarity = 'epic';
+
 export default defineTower({
   id: 'crowned_salamander',
   archetype: 'cone',
