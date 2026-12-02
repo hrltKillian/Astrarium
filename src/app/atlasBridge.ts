@@ -2,7 +2,7 @@ import { RUN_COMBAT, RUN_SETUP } from '@/content/run';
 import { isDiscovered, type AtlasKind } from '@/meta/atlas';
 import type { Profile } from '@/meta/profile';
 import type { Rarity } from '@/run/definitions';
-import { choicesOf, RARITIES, sealsOf } from '@/run/reliquaries';
+import { choicesOf, holdsDivine, RARITIES, sealsOf } from '@/run/reliquaries';
 import { flowView, type LootView } from '@/ui/store';
 import { publishIfChanged } from './uiBridge';
 
@@ -44,9 +44,12 @@ function lootView(): LootView {
       chance: star === 'combat' ? rewards.combatReliquary : 1,
     })),
     pity: reliquaries.pity,
-    rises: corruption.flatMap(({ at, reliquaryRise, divine }) =>
-      reliquaryRise || divine ? [{ at, chance: reliquaryRise ?? 0, divine: divine === true }] : [],
-    ),
+    rises: corruption.flatMap(({ at, reliquaryRise, divine }) => {
+      const reachesDivine = divine === true && holdsDivine(loot);
+      return reliquaryRise || reachesDivine
+        ? [{ at, chance: reliquaryRise ?? 0, divine: reachesDivine }]
+        : [];
+    }),
   };
 }
 

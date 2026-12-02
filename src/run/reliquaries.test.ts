@@ -25,6 +25,13 @@ describe('reliquaries', () => {
     expect(rarities[9]).toBe('common');
   });
 
+  it('pay Starshards for a relic another reliquary already gave', () => {
+    const run = fresh();
+    run.grimoire = { ...run.grimoire, relics: ['charm'] };
+    expect(outcomeOf(run, { kind: 'relic', id: 'charm', rarity: 'rare' })).toBe('starshards');
+    expect(outcomeOf(run, { kind: 'relic', id: 'crown', rarity: 'rare' })).toBe('new');
+  });
+
   it('never offer a relic already owned', () => {
     const run = fresh();
     run.grimoire = { ...run.grimoire, relics: ['charm', 'crown'] };

@@ -113,7 +113,7 @@ function tallied(world: World, tally: Tally): void {
 }
 
 function fight(run: RunState, star: Star, tally: Tally): void {
-  const world = createWorld(combatFor(RUN_COMBAT, run, star), run.seed);
+  const world = createWorld(combatFor(RUN_COMBAT, run, star));
   while (world.outcome === 'playing' && world.tick < MAX_TICKS) {
     if (world.tick % THINK_EVERY === 0) {
       think(world);

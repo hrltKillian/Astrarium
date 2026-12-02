@@ -15,6 +15,7 @@ function kept(world: World, tower: Tower): Enemy | undefined {
     (enemy) =>
       enemy.id === focus.targetId &&
       enemy.alive &&
+      !enemy.hidden &&
       distance(enemy.position, tower.position) <= tower.stats.range + enemy.def.radius,
   );
 }

@@ -33,7 +33,7 @@ describe('Corruption', () => {
     });
   });
 
-  it('thickens the Hollow and lifts reliquaries, up to the divine at 100', () => {
+  it('thickens the Hollow and lifts reliquaries, up to the divine at 100 once loot is divine', () => {
     const run = fresh();
     run.corruption = 30;
     const star = run.map.stars[0];
@@ -43,7 +43,13 @@ describe('Corruption', () => {
     expect(grantReliquary(run, 'common').rarity).toBe('rare');
     expect(grantReliquary(run, 'legendary').rarity).toBe('legendary');
     run.corruption = 100;
-    expect(grantReliquary(run, 'legendary').rarity).toBe('divine');
+    expect(grantReliquary(run, 'legendary').rarity).toBe('legendary');
+    const { loot } = run.setup;
+    const divine = {
+      ...run,
+      setup: { ...run.setup, loot: { ...loot, relics: { relic: 'divine' as const } } },
+    };
+    expect(grantReliquary(divine, 'legendary').rarity).toBe('divine');
   });
 
   it('affixes plain combats from the second tier, and brings an Eclipse from the third', () => {
@@ -58,7 +64,9 @@ describe('Corruption', () => {
     run.corruption = 50;
     expect(affixed().every((group) => group.affixes?.length === 1)).toBe(true);
     run.corruption = 75;
-    expect(affixed().some((group) => group.affixes?.length === 2)).toBe(true);
+    const doubled = affixed().filter((group) => group.affixes?.length === 2);
+    expect(doubled.length).toBeGreaterThan(0);
+    expect(doubled.every(({ affixes = [] }) => affixes[0] !== affixes[1])).toBe(true);
   });
 
   it('hides the black star until the second tier', () => {

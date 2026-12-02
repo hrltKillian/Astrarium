@@ -1,9 +1,10 @@
 import type { SchoolId } from '@/core/tokens';
 import { runActionsAround } from './actions';
-import type { ResonanceDef, ResonanceTier, TowerStat } from './definitions';
+import type { ResonanceDef, ResonanceTier, TowerDef, TowerStat } from './definitions';
 import type { Modifier } from './stats';
 import { addHook, removeByOwner } from './triggers';
 import type { TowerGrowth } from './towerStages';
+import { turned } from './turns';
 import type { World } from './world';
 
 /**
@@ -15,11 +16,17 @@ const OWNER = 'resonance';
 const TIERS = [2, 4, 6] as const;
 const LAST_TIER = 6;
 
+/** A tower counts for the school it fights with this wave (the Wheel turns, GDD §7.2). */
+function schoolOf(world: World, base: TowerDef): SchoolId {
+  return turned(world, base).school;
+}
+
 /** Towers of each school on the map. */
 function countSchools(world: World): Map<SchoolId, number> {
   const counts = new Map<SchoolId, number>();
   for (const tower of world.towers) {
-    counts.set(tower.def.school, (counts.get(tower.def.school) ?? 0) + 1);
+    const school = schoolOf(world, tower.base);
+    counts.set(school, (counts.get(school) ?? 0) + 1);
   }
   return counts;
 }
@@ -76,6 +83,6 @@ export function refreshResonances(world: World): void {
 /** Modifiers a tower owes to its school's resonance. */
 export function resonanceModifiers(world: World, tower: TowerGrowth): Modifier<TowerStat>[] {
   return activeTiers(world)
-    .filter(({ school }) => school === tower.base.school)
+    .filter(({ school }) => school === schoolOf(world, tower.base))
     .flatMap(({ tier }) => tier.towerModifiers ?? []);
 }

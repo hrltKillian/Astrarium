@@ -169,7 +169,7 @@ export interface World extends Ground {
 }
 
 /** The avatar starts at the Star Core (GDD §4.7). */
-export function createWorld(setup: CombatSetup, seed = 1): World {
+export function createWorld(setup: CombatSetup, seed = setup.seed ?? 1): World {
   const ground = groundOf(setup);
   const core = corePosition(ground);
   const world: World = {

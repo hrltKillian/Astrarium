@@ -49,7 +49,8 @@ describe('star waves', () => {
 
   it('bring elites at the end of a red star, and the boss at the end of the Mother Star', () => {
     const elite = wavesOf('elite').at(-1)?.groups.at(-1);
-    expect(elite?.affixes).toEqual(['tough']);
+    expect(elite?.affixes).toHaveLength(1);
+    expect(TEST_ACT.affixes).toContain(elite?.affixes?.[0]);
     const boss = wavesOf('boss', 6).at(-1)?.groups.at(-1);
     expect(boss?.enemy).toBe(TEST_ACT.boss);
   });
