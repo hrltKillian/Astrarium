@@ -8,15 +8,19 @@ import {
   leaveVisit,
   rerollOffers,
   resumeNight,
-  setVolume,
-  learnTalent,
   nightSetup,
-  showHub,
-  showMechanism,
-  showOptions,
   showTitle,
   unseal,
 } from './flow';
+import {
+  learnTalent,
+  setVolume,
+  showArchives,
+  showHub,
+  showMechanism,
+  showOptions,
+  speak,
+} from './hubFlow';
 import type { Game } from './game';
 import { loadNight } from './nightSave';
 import { sellSelected, setAim, upgradeSelected } from './playerHand';
@@ -27,7 +31,14 @@ const SEAL_STEP = 2 ** (2 / 12);
 /** What the UI may ask of the game (GDD §14.8): the Astrarium, the Night, then the combat. */
 type HubActions = Pick<
   UiActions,
-  'enterHub' | 'openMechanism' | 'learnTalent' | 'openOptions' | 'setVolume' | 'backToTitle'
+  | 'enterHub'
+  | 'openMechanism'
+  | 'learnTalent'
+  | 'speak'
+  | 'openArchives'
+  | 'openOptions'
+  | 'setVolume'
+  | 'backToTitle'
 >;
 type NightActions = Omit<UiActions, keyof CombatActions | keyof HubActions>;
 type CombatActions = Pick<
@@ -45,6 +56,12 @@ function hubActions(game: Game): HubActions {
     },
     learnTalent: (id) => {
       learnTalent(game, id);
+    },
+    speak: (speaker) => {
+      speak(game, speaker);
+    },
+    openArchives: () => {
+      showArchives(game);
     },
     openOptions: () => {
       showOptions(game);

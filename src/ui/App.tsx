@@ -9,6 +9,7 @@ import { SpellPanel } from './hud/SpellPanel';
 import { Toast } from './hud/Toast';
 import { TopBar } from './hud/TopBar';
 import { VialPanel } from './hud/VialPanel';
+import { ArchivesScreen } from './screens/ArchivesScreen';
 import { CharacterScreen } from './screens/CharacterScreen';
 import { HubScreen } from './screens/HubScreen';
 import { MapScreen } from './screens/MapScreen';
@@ -46,6 +47,8 @@ export function App({ actions }: { actions: UiActions }) {
       return <HubScreen actions={actions} />;
     case 'mechanism':
       return <MechanismScreen actions={actions} />;
+    case 'archives':
+      return <ArchivesScreen actions={actions} />;
     case 'options':
       return <OptionsScreen actions={actions} />;
     case 'characters':

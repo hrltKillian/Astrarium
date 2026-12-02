@@ -80,7 +80,7 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto 1fr auto;
   padding: 2em 3em;
   box-sizing: border-box;
 }
@@ -119,4 +119,43 @@
 .talent {
   min-height: 0;
   width: 13em;
+}
+
+/* The hub's people: who to speak to on the left, what was said on the right (GDD §2.3). */
+.voices {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.speech {
+  width: 24em;
+  padding: 1.2em;
+}
+
+.news {
+  margin-left: 0.5em;
+  color: var(--palette-gold);
+}
+
+.quote {
+  margin: 0;
+  display: grid;
+  gap: 0.4em;
+}
+
+.quote p {
+  margin: 0;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+/* The Archives: the story heard so far, scrolling when long. */
+.archives {
+  display: grid;
+  gap: 1.2em;
+  width: 40em;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 1.5em;
 }
